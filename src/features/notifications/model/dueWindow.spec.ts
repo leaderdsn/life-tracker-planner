@@ -32,4 +32,20 @@ describe('due window with a throttled tick', () => {
     expect(onToast).toHaveBeenCalledTimes(2)
     scheduler.stop()
   })
+
+  it('reminds about a Tuesday event two hours before it, on Monday evening', () => {
+    const store = useScheduleStore()
+    store.addEvent({ participantIds: ['misha'], day: 'tue', start: '00:30', title: 'Поездка', category: 'activity', remindBefore: 120 })
+    vi.setSystemTime(new Date(2024, 2, 4, 22, 29))
+    const onToast = vi.fn()
+    const scheduler = useReminderScheduler({ onToast })
+    try {
+      expect(onToast).not.toHaveBeenCalled()
+      vi.setSystemTime(new Date(2024, 2, 4, 22, 30))
+      scheduler.tick()
+      expect(onToast).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Через 120 мин: Поездка'))
+    } finally {
+      scheduler.stop()
+    }
+  })
 })

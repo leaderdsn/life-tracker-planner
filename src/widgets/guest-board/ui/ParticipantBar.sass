@@ -2,11 +2,14 @@
 
 .participant-bar
   display: flex
-  flex-wrap: wrap
   gap: 0.6em
+  min-width: 0
+  padding: 3px
+  overflow-x: auto
 
   &__pill
     display: inline-flex
+    flex: none
     align-items: center
     gap: 0.6em
     min-width: 4.5em
@@ -39,3 +42,17 @@
       border-color: var(--app-accent)
       background: var(--app-accent-soft)
       box-shadow: var(--app-glow)
+
+  &__name
+    max-width: 12em
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+  &.is-compact &__pill:not(:first-child)
+    justify-content: center
+    min-width: 3.5rem
+    padding: .25em
+
+  &.is-compact &__name
+    +ds.visually-hidden

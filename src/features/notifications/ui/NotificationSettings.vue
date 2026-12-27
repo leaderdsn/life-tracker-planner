@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { REMIND_OPTIONS, TimeInput, useScheduleStore } from '@/entities/schedule'
+import { REMIND_OPTIONS, ReminderLeadInput, TimeInput, useScheduleStore } from '@/entities/schedule'
 import { validateTime } from '@/shared/lib'
 
 import { requestNotificationPermission } from '../model/notify'
@@ -11,11 +11,6 @@ const store = useScheduleStore()
 const permission = ref<NotificationPermission | 'unsupported'>(
   typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
 )
-
-const remindOptions = REMIND_OPTIONS.map((value) => ({
-  label: value === 0 ? 'В момент начала' : `За ${value} мин`,
-  value,
-}))
 
 const quietOn = computed({
   get: () => store.settings.quietHours !== null,
@@ -66,17 +61,13 @@ async function toggleEnabled(on: boolean) {
       {{ status.text }}
     </p>
 
-    <div class="notification-settings__row">
-      <label for="notify-lead">Напоминать заранее</label>
-      <Select
-        input-id="notify-lead"
-        :model-value="store.settings.defaultRemindBefore"
-        :options="remindOptions"
-        option-label="label"
-        option-value="value"
-        @update:model-value="store.updateSettings({ defaultRemindBefore: $event })"
-      />
-    </div>
+    <ReminderLeadInput
+      input-id="notify-lead"
+      label="Напоминать заранее"
+      :model-value="store.settings.defaultRemindBefore"
+      :presets="REMIND_OPTIONS"
+      @update:model-value="$event !== null && store.updateSettings({ defaultRemindBefore: $event })"
+    />
 
     <div class="notification-settings__row">
       <label for="notify-sound">Короткий сигнал</label>

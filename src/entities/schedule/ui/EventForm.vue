@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 
 import { parseIsoDate, toIsoDate } from '@/shared/lib'
 import { useIsMobile } from '@/shared/ui'
 
-import { CATEGORY_LABELS, REMIND_OPTIONS, WEEKDAYS, WEEKDAY_NAMES, WEEKDAY_SHORT } from '../config'
+import { CATEGORY_LABELS, MAX_EVENT_NOTE_LENGTH, REMIND_OPTIONS, WEEKDAYS, WEEKDAY_NAMES, WEEKDAY_SHORT } from '../config'
 import { ValidationError } from '../lib'
 import { useScheduleStore } from '../model/scheduleStore'
 import { createDraft, draftToEvents, eventToDraft, toggleDay, WORKDAYS } from './eventDraft'
+import ReminderLeadInput from './ReminderLeadInput.vue'
 import TimeInput from './TimeInput.vue'
 
 import type { EventDraft, NewEvent } from './eventDraft'
@@ -16,6 +17,7 @@ import type { EventCategory, ScheduleEvent, Weekday } from '../model/types'
 const props = defineProps<{
   participantIds: string[]
   initial?: ScheduleEvent
+  lockVisibility?: boolean
   submitLabel: string
 }>()
 
@@ -30,13 +32,10 @@ const isMobile = useIsMobile()
 const draft = ref<EventDraft>(props.initial ? eventToDraft(props.initial) : createDraft())
 const error = ref<{ field: string; message: string } | null>(null)
 const suggestions = ref<string[]>([])
+const reminder = useTemplateRef('reminder')
 
 const editing = computed(() => Boolean(props.initial))
 
-const remindOptions = [
-  { label: 'Как в настройках', value: null },
-  ...REMIND_OPTIONS.map((value) => ({ label: value === 0 ? 'В момент начала' : `За ${value} мин`, value })),
-]
 const categoryOptions = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({
   value: value as EventCategory,
   label,
@@ -76,6 +75,8 @@ function isBlank() {
 }
 
 function submit(): boolean {
+  error.value = null
+  if (reminder.value && !reminder.value.commit()) return false
   try {
     const events = draftToEvents(draft.value, props.participantIds, props.initial)
     error.value = null
@@ -164,7 +165,6 @@ defineExpose({ submit, isBlank })
         :input-id="`${uid}-date`"
         :invalid="error?.field === 'date'"
         :touch-ui="isMobile"
-        date-format="dd.mm.yy"
         :manual-input="false"
         placeholder="Выберите дату"
         show-icon
@@ -184,19 +184,18 @@ defineExpose({ submit, isBlank })
     </div>
 
     <div class="event-form__times">
+      <ReminderLeadInput
+        :key="initial?.id ?? 'new'"
+        ref="reminder"
+        v-model="draft.remindBefore"
+        :input-id="`${uid}-remind`"
+        :presets="REMIND_OPTIONS"
+        label="Напоминание"
+        allow-default
+        deferred
+      />
       <div class="event-form__field">
-        <label class="event-form__label" :for="`${uid}-remind`">Напоминание</label>
-        <Select
-          v-model="draft.remindBefore"
-          :input-id="`${uid}-remind`"
-          :options="remindOptions"
-          option-label="label"
-          option-value="value"
-          fluid
-        />
-      </div>
-      <div class="event-form__field">
-        <label class="event-form__label" :for="`${uid}-category`">Тип</label>
+        <label class="event-form__label" :for="`${uid}-category`">Категория</label>
         <Select
           v-model="draft.category"
           :input-id="`${uid}-category`"
@@ -208,7 +207,12 @@ defineExpose({ submit, isBlank })
       </div>
     </div>
 
-    <div class="event-form__oneoff">
+    <div class="event-form__field">
+      <label class="event-form__label" :for="`${uid}-note`">Описание</label>
+      <Textarea :id="`${uid}-note`" v-model="draft.note" :maxlength="MAX_EVENT_NOTE_LENGTH" placeholder="Необязательно: детали занятия или что взять с собой" rows="3" fluid />
+    </div>
+
+    <div v-if="!lockVisibility" class="event-form__oneoff">
       <ToggleSwitch v-model="draft.showInAll" :input-id="`${uid}-show-all`" />
       <label :for="`${uid}-show-all`">Показывать во вкладке «Все»</label>
     </div>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="185" viewBox="0 0 246 185">
+  <g fill="none" stroke="#d6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".31">
+    <path id="chute" d="M23 41c3-20 36-20 39 0q-10-5-20 0-10-5-19 0Zm4-1 15 16 16-16M33 39q1-9 9-13 7 4 9 13M42 54v4"/>
+    <use href="#chute" transform="translate(150 85)"/>
+    <path d="M183 24q7-4 14 0m-9 8q7-4 14 0M53 132q7-4 14 0m-9 8q7-4 14 0"/>
+  </g>
+  <g stroke="#c8e7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".5">
+    <path fill="#4d9dde" d="M106 87c-3-7 1-15 8-19 8-5 22-6 35-3 11 2 20 7 23 12 4 6 0 11-7 12-12 2-19-4-29-4-10 0-17 7-25 6Z"/>
+    <path fill="#1f4771" d="M106 87c8 1 18-6 30-6 11 0 19 6 31 5l-3 5c-12 1-18-5-28-5-11 0-21 7-28 5Z"/>
+    <path fill="none" d="M125 68c11-3 29-1 39 5"/>
+    <ellipse cx="116" cy="78" rx="3.5" ry="4.7" transform="rotate(12 116 78)" fill="#f7cb83"/>
+  </g>
+</svg>

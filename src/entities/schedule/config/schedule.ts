@@ -60,15 +60,44 @@ export const COLOR_NAMES: Record<string, string> = {
   '#8FD3D0': 'Морской',
 }
 
+export const VIVID_COLOR_NAMES: Readonly<Record<string, string>> = {
+  '#C62828': 'Красный',
+  '#D94717': 'Коралловый',
+  '#F57C00': 'Оранжевый',
+  '#E5A900': 'Золотой',
+  '#73A300': 'Лаймовый',
+  '#27833A': 'Зелёный',
+  '#00844D': 'Изумрудный',
+  '#00897B': 'Бирюзовый',
+  '#008CC4': 'Голубой',
+  '#235BCC': 'Синий',
+  '#4337A9': 'Индиго',
+  '#7937BF': 'Фиолетовый',
+  '#A423AF': 'Пурпурный',
+  '#CB2869': 'Малиновый',
+  '#842848': 'Бордовый',
+  '#875024': 'Каштановый',
+}
+
+export const VIVID_COLORS: readonly string[] = Object.keys(VIVID_COLOR_NAMES)
+
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
   activity: 'Занятие',
   study: 'Учёба',
   routine: 'Режим',
   logistics: 'Дорога',
   work: 'Работа',
+  leisure: 'Досуг',
+  sport: 'Спорт',
+  health: 'Здоровье',
+  household: 'Домашние дела',
 }
 
+export const MAX_EVENT_NOTE_LENGTH = 4000
+
 export const REMIND_OPTIONS = [0, 5, 10, 15, 30, 60]
+export const MAX_REMINDER_MINUTES = 24 * 60
+export const MAX_REMINDER_LEAD_MS = MAX_REMINDER_MINUTES * 60_000
 
 export const STORAGE_KEY = 'life-tracker:v1'
 
@@ -79,9 +108,10 @@ export const DEVICE_STORAGE_KEY = 'life-tracker:device'
 export const GUEST_CACHE_KEY = 'life-tracker:guest-cache'
 
 export const SOUND_GROUPS: { label: string; sounds: AlarmSound[] }[] = [
-  { label: 'Мелодичные', sounds: ['chime', 'bell', 'marimba', 'xylophone', 'cuckoo'] },
-  { label: 'Спокойные', sounds: ['harp', 'piano', 'soft', 'birds', 'drops'] },
-  { label: 'Громкие', sounds: ['beep', 'digital'] },
+  { label: 'Мелодичные', sounds: ['chime', 'bell', 'marimba', 'xylophone', 'cuckoo', 'glass', 'gong', 'celesta', 'handpan', 'vibraphone'] },
+  { label: 'Спокойные', sounds: ['harp', 'piano', 'soft', 'birds', 'drops', 'bubbles', 'wind', 'flute', 'shimmer', 'nightwave'] },
+  { label: 'Короткие', sounds: ['woodblock', 'ticktock', 'doubletone', 'click', 'tap', 'pluck', 'pop', 'token', 'snap', 'knock'] },
+  { label: 'Громкие', sounds: ['beep', 'digital', 'pulse', 'radar', 'buzzer', 'sweep', 'klaxon', 'pager', 'tripleburst', 'rise'] },
 ]
 
 export const ALARM_SOUNDS: AlarmSound[] = SOUND_GROUPS.flatMap((group) => group.sounds)
@@ -99,9 +129,37 @@ export const SOUND_LABELS: Record<AlarmSound, string> = {
   drops: 'Капли',
   beep: 'Сигнал',
   digital: 'Будильник',
+  glass: 'Хрустальный звон',
+  gong: 'Гонг',
+  woodblock: 'Деревянный стук',
+  ticktock: 'Тик-так',
+  bubbles: 'Пузырьки',
+  wind: 'Дуновение',
+  pulse: 'Пульс',
+  radar: 'Радар',
+  doubletone: 'Двойной тон',
+  celesta: 'Челеста',
+  handpan: 'Хэндпан',
+  vibraphone: 'Вибрафон',
+  flute: 'Флейта',
+  shimmer: 'Мерцание',
+  nightwave: 'Ночная волна',
+  click: 'Щелчок',
+  tap: 'Лёгкое постукивание',
+  pluck: 'Щипок струны',
+  pop: 'Хлопок',
+  token: 'Жетон',
+  snap: 'Треск',
+  knock: 'Стук в дверь',
+  buzzer: 'Зуммер',
+  sweep: 'Частотный сигнал',
+  klaxon: 'Клаксон',
+  pager: 'Пейджер',
+  tripleburst: 'Серия импульсов',
+  rise: 'Нарастающий сигнал',
 }
 
-export const GUEST_LEAD_OPTIONS = [5, 10, 15, 30, 45, 60]
+export const GUEST_LEAD_OPTIONS = [0, 5, 10, 15, 30, 45, 60]
 
 export const GUEST_IDLE_OPTIONS = [30, 60, 120, 300]
 

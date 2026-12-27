@@ -2,11 +2,11 @@
 
 @keyframes guest-card-pulse
   0%
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-now) 60%, transparent), var(--app-shadow)
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-now) 60%, transparent), var(--app-card-shadow)
   70%
-    box-shadow: 0 0 0 0.9em color-mix(in srgb, var(--app-now) 0%, transparent), var(--app-shadow)
+    box-shadow: 0 0 0 0.9em color-mix(in srgb, var(--app-now) 0%, transparent), var(--app-card-shadow)
   100%
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-now) 0%, transparent), var(--app-shadow)
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-now) 0%, transparent), var(--app-card-shadow)
 
 @keyframes guest-card-ring
   0%, 100%
@@ -25,25 +25,15 @@
   width: 100%
   min-height: 3.5em
   padding: 0
-  border: 2px solid color-mix(in srgb, var(--card-ink, var(--app-chip-ink)) 14%, transparent)
+  border: 2px solid transparent
   border-radius: 1em
-  box-shadow: var(--app-shadow-1)
-  isolation: isolate
-  color: var(--card-ink, var(--app-chip-ink))
+  +ds.schedule-card-surface
   font: inherit
   line-height: ds.$line-height-tight
   text-align: left
   touch-action: manipulation
   user-select: none
   -webkit-tap-highlight-color: transparent
-
-  &::before
-    content: ""
-    position: absolute
-    inset: 0
-    z-index: -1
-    border-radius: inherit
-    background: var(--card-bg)
 
   &__row
     display: flex
@@ -65,38 +55,63 @@
     gap: 0.25em
     min-width: 0
 
+  &__heading
+    display: flex
+    align-items: baseline
+    gap: .35em
+
   &__title
+    min-width: 0
     font-size: 1.15em
     font-weight: 700
     overflow-wrap: break-word
 
   &__place
+    color: var(--app-card-muted)
     font-size: 0.9em
-    opacity: 0.85
+    overflow-wrap: anywhere
+
+  &__description
+    display: -webkit-box
+    overflow: hidden
+    color: var(--app-card-muted)
+    font-size: 0.9em
+    overflow-wrap: anywhere
+    white-space: pre-line
+    -webkit-box-orient: vertical
+    -webkit-line-clamp: 2
 
   &__who
-    flex-shrink: 0
+    --aero-color: var(--chip-bg)
+    +ds.aero-color-surface
+    min-width: 0
+    max-width: 100%
     padding: 0.1em 0.5em
+    overflow: hidden
     border-radius: ds.$radius-full
-    background: rgb(255 255 255 / 65%)
+    color: var(--chip-ink, var(--app-chip-ink))
     font-size: 0.85em
     font-weight: 700
+    text-overflow: ellipsis
+    white-space: nowrap
 
   &__tag
+    --aero-color: color-mix(in srgb, var(--app-accent) 30%, #14111f)
+    +ds.aero-color-surface
     position: absolute
     top: -0.7em
     right: 0.7em
     padding: 0.1em 0.7em
     border-radius: ds.$radius-full
-    background: var(--app-accent)
-    color: var(--app-background)
+    color: #fff
     font-size: 0.8em
     font-weight: 800
     letter-spacing: 0.03em
+    text-shadow: 0 1px 1px rgb(0 0 0 / 28%)
 
   &__seen
     flex-shrink: 0
-    color: color-mix(in srgb, var(--card-ink, var(--app-chip-ink)) 70%, transparent)
+    color: var(--app-card-muted)
     font-size: 1.4em
     line-height: 1
 
@@ -108,37 +123,39 @@
     clip-path: inset(50%)
 
   &__hint
+    --aero-color: linear-gradient(110deg, color-mix(in srgb, var(--app-now) 44%, #241523), color-mix(in srgb, var(--app-now) 23%, #241523))
+    +ds.aero-color-surface
     display: flex
     align-items: center
     justify-content: center
     gap: 0.5em
     padding: 0.6em 0.5em
     border-radius: 0 0 0.55em 0.55em
-    background: color-mix(in srgb, var(--app-now) 22%, rgb(255 255 255 / 70%))
+    color: #fff
     font-size: 0.8em
-    white-space: nowrap
     font-weight: 800
+    overflow-wrap: anywhere
     text-align: center
+    text-shadow: 0 1px 2px rgb(0 0 0 / 55%)
 
   &__bell
+    flex-shrink: 0
     font-size: 1.3em
     transform-origin: 50% 0
 
   &.is-current
     border-color: var(--app-accent)
     border-width: 0.2em
-    box-shadow: var(--app-glow), var(--app-shadow)
+    box-shadow: var(--app-glow), var(--app-card-shadow)
 
   &.is-next
     border-style: dashed
     border-color: var(--app-accent)
     border-width: 0.2em
 
-  &.is-past
-    color: var(--app-past-ink)
-
-    &::before
-      opacity: var(--app-past-opacity)
+  &.is-past:not(.is-ringing)
+    opacity: 0.6
+    box-shadow: none
 
   &.is-seen
     .guest-card__title

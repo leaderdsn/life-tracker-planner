@@ -82,3 +82,12 @@ export function startOfWeek(d: Date): Date {
 export function weekdayOf(d: Date): string {
   return WEEKDAY_KEYS[d.getDay()] as string
 }
+export function isBirthdayOn(birthday: string, date: Date): boolean {
+  const iso = toIsoDate(date)
+  return birthday <= iso && birthday.slice(5) === iso.slice(5)
+}
+
+export function isBirthDate(value: unknown): value is string {
+  return typeof value === 'string' && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value) &&
+    toIsoDate(parseIsoDate(value)) === value && value <= toIsoDate(new Date())
+}

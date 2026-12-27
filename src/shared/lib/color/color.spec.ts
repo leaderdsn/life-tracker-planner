@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { normalizeHex, readableInk, readableInkForAll } from './color'
+import { normalizeHex, readableInk, readableInkForAll, richColor } from './color'
 
 describe('readableInk', () => {
   it('тёмный текст на светлом', () => expect(readableInk('#ffe9f0')).toBe('#1f2937'))
@@ -25,4 +25,15 @@ describe('normalizeHex', () => {
 
 describe('readableInkForAll', () => {
   it('пустой список даёт null', () => expect(readableInkForAll([])).toBeNull())
+})
+
+describe('richColor', () => {
+  it('делает насыщенный тёмный тон из пастельного цвета', () => {
+    expect(richColor('#cfe2ff')).toBe('#1c4e9c')
+    expect(richColor('#fce8b2')).toBe('#8f6f19')
+    expect(readableInk(richColor('#cfe2ff'))).toBe('#ffffff')
+    expect(readableInk(richColor('#fce8b2'))).toBe('#ffffff')
+  })
+
+  it('не портит неверный цвет', () => expect(richColor('nope')).toBe('nope'))
 })

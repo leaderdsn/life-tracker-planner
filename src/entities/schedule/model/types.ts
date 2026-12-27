@@ -1,6 +1,8 @@
+import type { AlarmSoundName } from '@/shared/lib'
+
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
-export type EventCategory = 'activity' | 'study' | 'routine' | 'logistics' | 'work'
+export type EventCategory = 'activity' | 'study' | 'routine' | 'logistics' | 'work' | 'leisure' | 'sport' | 'health' | 'household'
 
 /** 'YYYY-MM-DD' in local time */
 export type IsoDate = string
@@ -17,6 +19,7 @@ export type Participant = {
   pinHash?: string | null
   avatar?: string
   alarmSound?: AlarmSound
+  birthDate?: IsoDate
 }
 
 /** Fields a participant may edit about themself; synced separately from the schedule. */
@@ -32,6 +35,10 @@ export type ScheduleEvent = {
   participantIds: string[]
   day?: Weekday
   date?: IsoDate
+  /** Calendar dates skipped by this weekly series. */
+  excludedDates?: IsoDate[]
+  /** Shared series remain shared if only one member is left. */
+  shared?: true
   start: Time
   end?: Time
   title: string
@@ -108,19 +115,7 @@ export type Settings = {
   autoComplete: boolean
 }
 
-export type AlarmSound =
-  | 'chime'
-  | 'bell'
-  | 'marimba'
-  | 'xylophone'
-  | 'harp'
-  | 'piano'
-  | 'cuckoo'
-  | 'soft'
-  | 'birds'
-  | 'drops'
-  | 'beep'
-  | 'digital'
+export type AlarmSound = AlarmSoundName
 
 export type ScheduleSnapshot = {
   version: number
@@ -174,7 +169,11 @@ export type SyncTransport = {
   disconnect(): void
   getStatus(): SyncStatus
   onStatus(cb: (status: SyncStatus) => void): Unsubscribe
-  pushSchedule(schedule: SharedSchedule): Promise<void>
+  pushSchedule(schedule: SharedSchedule, baseline?: SharedSchedule): Promise<void>
+  updateEventDetails?(event: ScheduleEvent): Promise<void>
+  createOwnEvents?(events: ScheduleEvent[], participantId: string): Promise<void>
+  deleteOwnEvent?(eventId: string, dates?: IsoDate[]): Promise<void>
+  leaveSharedEvent?(eventId: string, participantId: string): Promise<void>
   onSchedule(cb: (schedule: SharedSchedule | null) => void): Unsubscribe
   setRinging(key: AlarmKey, info: RingingInfo | null): Promise<void>
   onRinging(cb: (ringing: Record<AlarmKey, RingingInfo>) => void): Unsubscribe

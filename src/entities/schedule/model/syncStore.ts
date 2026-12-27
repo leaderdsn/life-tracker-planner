@@ -14,6 +14,7 @@ import type {
   Participant,
   ParticipantProfile,
   RingingInfo,
+  ScheduleEvent,
   SharedSchedule,
   SyncedCompletion,
   SyncStatus,
@@ -118,8 +119,34 @@ export const useSyncStore = defineStore('sync', () => {
     return id
   }
 
-  function pushSchedule(schedule: SharedSchedule) {
-    return transport?.pushSchedule(schedule).catch(() => undefined)
+  function pushSchedule(schedule: SharedSchedule, baseline?: SharedSchedule) {
+    const result = baseline ? transport?.pushSchedule(schedule, baseline) : transport?.pushSchedule(schedule)
+    return result?.catch(() => undefined)
+  }
+
+  async function prepareSchedule(snapshot: SharedSchedule) {
+    if (!transport) throw new Error('Нет подключения к комнате')
+    await transport.pushSchedule(snapshot, snapshot)
+  }
+
+  async function createOwnEvents(events: ScheduleEvent[], participantId: string) {
+    if (!transport?.createOwnEvents) throw new Error('Нет подключения к комнате')
+    await transport.createOwnEvents(events, participantId)
+  }
+
+  async function deleteOwnEvent(eventId: string, dates?: string[]) {
+    if (!transport?.deleteOwnEvent) throw new Error('Нет подключения к комнате')
+    await transport.deleteOwnEvent(eventId, dates)
+  }
+
+  async function leaveSharedEvent(eventId: string, participantId: string) {
+    if (!transport?.leaveSharedEvent) throw new Error('Нет подключения к комнате')
+    await transport.leaveSharedEvent(eventId, participantId)
+  }
+
+  async function updateEventDetails(event: ScheduleEvent) {
+    if (!transport?.updateEventDetails) throw new Error('Нет подключения к комнате')
+    await transport.updateEventDetails(event)
   }
 
   function pushProfile(participantId: string, profile: ParticipantProfile) {
@@ -175,6 +202,11 @@ export const useSyncStore = defineStore('sync', () => {
     stop,
     enableSync,
     pushSchedule,
+    prepareSchedule,
+    createOwnEvents,
+    deleteOwnEvent,
+    leaveSharedEvent,
+    updateEventDetails,
     pushProfile,
     setCompletion,
     setRinging,

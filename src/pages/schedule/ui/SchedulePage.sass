@@ -32,6 +32,27 @@
     min-width: 0
     +ds.fade-slide-in(8px, 260ms)
 
+  &__guest-link
+    display: inline-flex
+    flex-shrink: 0
+    align-items: center
+    justify-content: center
+    gap: ds.$space-2
+    min-height: 2.5rem
+    padding-inline: ds.$space-3
+    border-radius: ds.$radius-full
+    background: rgb(0 0 0 / 18%)
+    color: var(--app-on-board)
+    font-weight: 650
+    text-decoration: none
+
+    &:hover
+      background: rgb(0 0 0 / 28%)
+      color: var(--app-on-board)
+
+    &:focus-visible
+      +ds.focus-ring
+
   &__personal
     display: flex
     flex-wrap: wrap

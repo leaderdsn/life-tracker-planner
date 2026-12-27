@@ -13,6 +13,7 @@ export type EventDraft = {
   start: string
   end: string
   place: string
+  note: string
   remindBefore: number | null
   category: EventCategory
   showInAll: boolean
@@ -29,6 +30,7 @@ export function createDraft(overrides: Partial<EventDraft> = {}): EventDraft {
     start: '',
     end: '',
     place: '',
+    note: '',
     remindBefore: null,
     category: 'activity',
     showInAll: true,
@@ -45,6 +47,7 @@ export function eventToDraft(event: ScheduleEvent): EventDraft {
     start: event.start,
     end: event.end ?? '',
     place: event.place ?? '',
+    note: event.note ?? '',
     remindBefore: event.remindBefore ?? null,
     category: event.category,
     showInAll: event.showInAll !== false,
@@ -65,6 +68,7 @@ export function draftToEvents(
     start: draft.start,
     end: draft.end,
     place: draft.place,
+    note: draft.note,
     category: draft.category,
     remindBefore: draft.remindBefore ?? undefined,
     showInAll: draft.showInAll ? undefined : false,

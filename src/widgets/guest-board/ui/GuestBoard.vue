@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, toValue, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, toValue, watch } from 'vue'
 
 import { alarmKey, eventStatus, initialLabels, occurrences, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import type { Occurrence, Participant } from '@/entities/schedule'
 import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { SyncBadge } from '@/features/sync-settings'
+import { CalendarThemeBanner } from '@/features/toggle-theme'
 import { env } from '@/shared/config'
 import { parseIsoDate, toIsoDate } from '@/shared/lib'
 
@@ -19,6 +20,7 @@ import type { BoardItem } from '../model/types'
 
 const clockFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' })
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
+const alarmDateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
 
 const store = useScheduleStore()
 const sync = useSyncStore()
@@ -27,6 +29,37 @@ const now = useNow()
 
 const selected = ref('all')
 const labels = computed(() => initialLabels(store.sortedParticipants))
+const columnGrid = ref<HTMLElement | null>(null)
+const page = ref(0)
+const pageSize = ref(1)
+const pageCount = computed(() => Math.max(1, Math.ceil(store.sortedParticipants.length / pageSize.value)))
+const currentPage = computed(() => Math.min(page.value, pageCount.value - 1))
+const pageStart = computed(() => currentPage.value * pageSize.value)
+const visiblePeople = computed(() => selected.value === 'all'
+  ? store.sortedParticipants.slice(pageStart.value, pageStart.value + pageSize.value)
+  : store.sortedParticipants.filter((participant) => participant.id === selected.value))
+const visibleIds = computed(() => new Set(visiblePeople.value.map((participant) => participant.id)))
+let resizeObserver: ResizeObserver | undefined
+
+onMounted(() => {
+  const grid = columnGrid.value
+  if (!grid) return
+  const fit = () => {
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const previousStart = pageStart.value
+    // Allow 17rem per column and a 1rem gap between columns.
+    const capacity = Math.max(1, Math.floor((grid.clientWidth + rem) / (18 * rem)))
+    if (capacity === pageSize.value) return
+    pageSize.value = capacity
+    page.value = Math.floor(previousStart / capacity)
+  }
+  fit()
+  if (typeof ResizeObserver === 'undefined') return
+  resizeObserver = new ResizeObserver(fit)
+  resizeObserver.observe(grid)
+})
+onUnmounted(() => resizeObserver?.disconnect())
+watch(pageCount, (count) => { page.value = Math.min(page.value, count - 1) })
 
 const todayIso = computed(() => toIsoDate(new Date(now.value)))
 const dayOccurrences = computed(() => {
@@ -58,20 +91,21 @@ function toItem(occ: Occurrence, among: Occurrence[]): BoardItem {
 }
 
 const columns = computed(() => {
-  const people = store.sortedParticipants.filter((p) => selected.value === 'all' || p.id === selected.value)
-  return people.map((participant: Participant) => {
+  return visiblePeople.value.map((participant: Participant) => {
     const own = dayOccurrences.value.filter((occ) => occ.event.participantIds.includes(participant.id))
     return { participant, items: own.map((occ) => toItem(occ, own)) }
   })
 })
 
-const hiddenRinging = computed(() => {
-  if (selected.value === 'all') return []
-  return dayOccurrences.value
-    .filter((occ) => ringingKeys.value.has(alarmKey(occ.event.id, occ.date)))
-    .filter((occ) => !occ.event.participantIds.includes(selected.value))
+const hiddenRinging = computed(() =>
+  alarms.ringing.value
+    .filter((occ) => occ.date !== todayIso.value || !occ.event.participantIds.some((id) => visibleIds.value.has(id)))
     .map((occ) => toItem(occ, dayOccurrences.value))
-})
+)
+
+function alarmTime(occ: Occurrence) {
+  return occ.date === todayIso.value ? occ.event.start : `${alarmDateFormat.format(occ.startAt)}, ${occ.event.start}`
+}
 
 watch(
   () => store.sortedParticipants.map((p) => p.id),
@@ -132,19 +166,30 @@ function dismiss(key: string) {
       </div>
     </header>
 
-    <ParticipantBar
-      :participants="store.sortedParticipants"
-      :selected="selected"
-      :labels="labels"
-      @select="selected = $event"
-    />
+    <CalendarThemeBanner />
+
+    <div class="guest-board__navigation">
+      <ParticipantBar
+        :participants="store.sortedParticipants"
+        :selected="selected"
+        :labels="labels"
+        @select="selected = $event"
+      />
+      <nav v-if="selected === 'all' && pageCount > 1" class="guest-board__pages" aria-label="Страницы участников">
+        <Button icon="pi pi-chevron-left" aria-label="Предыдущая страница участников" text :disabled="currentPage === 0" @click="page = currentPage - 1" />
+        <span aria-live="polite">{{ pageStart + 1 }}–{{ pageStart + visiblePeople.length }} из {{ store.sortedParticipants.length }}</span>
+        <Button icon="pi pi-chevron-right" aria-label="Следующая страница участников" text :disabled="currentPage === pageCount - 1" @click="page = currentPage + 1" />
+      </nav>
+    </div>
 
     <ul v-if="hiddenRinging.length" class="guest-board__alarms" aria-label="Сейчас звенит">
       <li v-for="item in hiddenRinging" :key="item.key">
         <GuestEventCard
           :title="item.occ.event.title"
-          :time="item.occ.event.start"
+          :category="item.occ.event.category"
+          :time="alarmTime(item.occ)"
           :place="item.occ.event.place"
+          :description="item.occ.event.note"
           :participants="item.participants"
           :status="item.status"
           ringing
@@ -155,7 +200,7 @@ function dismiss(key: string) {
       </li>
     </ul>
 
-    <main class="guest-board__columns" :class="{ 'is-single': selected !== 'all' }">
+    <main ref="columnGrid" class="guest-board__columns" :class="{ 'is-single': selected !== 'all' }" :style="{ '--guest-column-count': columns.length || 1 }">
       <p v-if="!columns.length" class="guest-board__empty">Участников пока нет</p>
       <GuestColumn
         v-for="col in columns"

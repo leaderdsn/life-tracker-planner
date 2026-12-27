@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="225" height="176" viewBox="0 0 225 176">
+  <defs>
+    <path id="fern-arm" d="M0 0v-24m0 4-4-4m4 4 4-4m-4 10-7-6m7 6 7-6m-7 12-5-4m5 4 5-4"/>
+    <g id="fern">
+      <use href="#fern-arm"/>
+      <use href="#fern-arm" transform="rotate(60)"/>
+      <use href="#fern-arm" transform="rotate(120)"/>
+      <use href="#fern-arm" transform="rotate(180)"/>
+      <use href="#fern-arm" transform="rotate(240)"/>
+      <use href="#fern-arm" transform="rotate(300)"/>
+      <path d="m0-6 5.2 3v6L0 6l-5.2-3v-6Z"/>
+    </g>
+    <path id="crystal-arm" d="M0-6v-8m0 0-5-5 5-6 5 6Zm0 3-7-4m7 4 7-4"/>
+    <g id="crystal">
+      <use href="#crystal-arm"/>
+      <use href="#crystal-arm" transform="rotate(60)"/>
+      <use href="#crystal-arm" transform="rotate(120)"/>
+      <use href="#crystal-arm" transform="rotate(180)"/>
+      <use href="#crystal-arm" transform="rotate(240)"/>
+      <use href="#crystal-arm" transform="rotate(300)"/>
+      <path d="m0-7 6 3.5v7L0 7l-6-3.5v-7Z"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#e3f7ff" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#fern" transform="translate(36 41) rotate(15)" opacity=".3"/>
+    <use href="#crystal" transform="translate(151 36) rotate(28) scale(.8)" opacity=".24"/>
+    <use href="#crystal" transform="translate(185 120) rotate(8)" opacity=".28"/>
+    <use href="#fern" transform="translate(88 134) rotate(43) scale(.62)" opacity=".25"/>
+    <use href="#fern" transform="translate(110 79) scale(.36)" opacity=".21"/>
+  </g>
+</svg>

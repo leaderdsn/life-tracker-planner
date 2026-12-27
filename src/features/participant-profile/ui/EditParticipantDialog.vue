@@ -4,9 +4,11 @@ import { computed, ref, watch } from 'vue'
 import { useRoomStore } from '@/entities/room'
 import { ColorSwatches, hashParticipantPin, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { AppDialog } from '@/shared/ui'
+import { isBirthDate, parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import AvatarPicker from './AvatarPicker.vue'
 import ParticipantAccess from './ParticipantAccess.vue'
+import ParticipantPermissions from './ParticipantPermissions.vue'
 import SoundPicker from './SoundPicker.vue'
 
 const props = defineProps<{
@@ -23,6 +25,15 @@ const rooms = useRoomStore()
 
 const participant = computed(() => (props.participantId ? store.participantById(props.participantId) : undefined))
 const hasPin = computed(() => Boolean(participant.value?.pinHash))
+const birthDateError = ref('')
+const birthday = computed(() => participant.value?.birthDate ? parseIsoDate(participant.value.birthDate) : null)
+
+function saveBirthday(date: Date | null) {
+  if (!participant.value) return
+  const value = date ? toIsoDate(date) : ''
+  birthDateError.value = value && !isBirthDate(value) ? 'Укажите действительную дату рождения' : ''
+  if (!birthDateError.value) store.updateParticipant(participant.value.id, { birthDate: value || undefined })
+}
 
 const pinFormOpen = ref(false)
 const pin = ref('')
@@ -32,6 +43,7 @@ const pinMessage = ref('')
 
 watch(visible, (open) => {
   if (!open) return
+  birthDateError.value = ''
   pinFormOpen.value = false
   pinError.value = ''
   pinMessage.value = ''
@@ -91,6 +103,23 @@ function removePin() {
         />
       </section>
 
+      <section aria-labelledby="ep-birthday-label">
+        <h3 id="ep-birthday-label" class="edit-participant__title">День рождения</h3>
+        <label class="edit-participant__label" for="ep-birthday">Дата рождения (необязательно)</label>
+        <DatePicker
+          input-id="ep-birthday"
+          :model-value="birthday"
+          :max-date="new Date()"
+          :invalid="!!birthDateError"
+          placeholder="ДД.ММ.ГГГГ"
+          show-icon
+          show-button-bar
+          fluid
+          @update:model-value="saveBirthday($event instanceof Date ? $event : null)"
+        />
+        <p v-if="birthDateError" role="alert">{{ birthDateError }}</p>
+      </section>
+
       <section aria-labelledby="ep-sound">
         <h3 id="ep-sound" class="edit-participant__title">Сигнал</h3>
         <label class="edit-participant__label" for="ep-sound-select">Звук напоминаний для этого участника</label>
@@ -101,7 +130,10 @@ function removePin() {
         />
       </section>
 
-      <ParticipantAccess v-if="rooms.enabled && visible" :participant-id="participant.id" />
+      <template v-if="rooms.enabled && visible">
+        <ParticipantAccess :participant-id="participant.id" />
+        <ParticipantPermissions :participant-id="participant.id" />
+      </template>
       <section v-else-if="!rooms.enabled" aria-labelledby="ep-pin">
         <h3 id="ep-pin" class="edit-participant__title">PIN для входа</h3>
         <p class="edit-participant__hint">

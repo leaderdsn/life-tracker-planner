@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="182" viewBox="0 0 246 182">
+  <g fill="none" stroke="#ffe0f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" opacity=".30">
+    <path id="flower" d="M44 33c-5-11-17-4-11 4-10-1-13 10-3 12 2 8 13 7 15-1 8 6 16-4 8-10 3-10-7-15-9-5Zm-1 17v18m0-5q10-8 18-5m-18 8q-8-6-15-4"/>
+    <use href="#flower" transform="translate(128 42) rotate(12 44 45)"/>
+    <path d="M97 127q7-13 14 0-7 10-14 0Zm54-100q7-13 14 0-7 10-14 0Z"/>
+  </g>
+</svg>

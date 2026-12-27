@@ -1,4 +1,7 @@
 export { DARK_MODE_CLASS } from './config/theme'
 export type { Theme, ThemeMode } from './config/theme'
 export { useThemeStore } from './model/themeStore'
+export { useCalendarAppearance, useCalendarThemeStore } from './model/calendarThemeStore'
+export { default as CalendarThemeSettings } from './ui/CalendarThemeSettings.vue'
+export { default as CalendarThemeBanner } from './ui/CalendarThemeBanner.vue'
 export { default as ThemeToggle } from './ui/ThemeToggle.vue'

@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { useGuestRingingNotifier, useReminderScheduler } from '@/features/notifications'
-import { useThemeStore } from '@/features/toggle-theme'
+import { useCalendarAppearance, useThemeStore } from '@/features/toggle-theme'
 import { ROUTE_NAMES } from '@/shared/config'
 import { useIsMobile, UndoToast } from '@/shared/ui'
 
@@ -14,6 +14,7 @@ const REMINDER_TOAST_MS = 10_000
 
 // Initializes theme (reads saved choice and applies the dark-mode class) before first paint.
 useThemeStore()
+useCalendarAppearance()
 
 const store = useScheduleStore()
 const device = useDeviceStore()
@@ -25,7 +26,10 @@ const router = useRouter()
 const route = useRoute()
 
 if (rooms.enabled) {
-  watch(() => rooms.session, (session) => {
+  watch(() => rooms.canEditAssigned, (allowed) => { device.canEditAssigned = allowed }, { immediate: true, flush: 'sync' })
+  watch(() => rooms.eventManagement, (value) => { device.eventManagement = value }, { immediate: true, flush: 'sync' })
+  watch(() => rooms.session, (session, previous) => {
+    if (previous?.role === 'admin' && session?.role === 'admin' && previous.room === session.room && previous.owner === session.owner) return
     device.useRoomSession(session)
     if (!session) void router.replace({ name: ROUTE_NAMES.login })
     else if (session.role === 'participant') {

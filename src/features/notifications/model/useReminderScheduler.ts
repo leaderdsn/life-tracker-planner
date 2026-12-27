@@ -1,7 +1,7 @@
 import { getCurrentScope, onScopeDispose } from 'vue'
 
-import { occurrences, useDeviceStore, useScheduleStore } from '@/entities/schedule'
-import { playOnce } from '@/shared/lib'
+import { MAX_REMINDER_LEAD_MS, occurrences, useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import { isBirthdayOn, playOnce } from '@/shared/lib'
 
 import { loadFired, saveFired } from './firedStorage'
 import { beep, showNotification } from './notify'
@@ -20,7 +20,8 @@ export function useReminderScheduler({ onToast }: Options) {
     const now = Date.now()
     const fired = loadFired(now)
     const today = new Date(now)
-    const occs = store.isParticipant ? store.ownOccurrences(today, today) : occurrences(store.events, today, today)
+    const until = new Date(now + MAX_REMINDER_LEAD_MS)
+    const occs = store.isParticipant ? store.ownOccurrences(today, until) : occurrences(store.events, today, until)
     const due = dueReminders(occs, store.settings, now, new Set(Object.keys(fired)))
     if (!due.length) return
 
@@ -33,7 +34,9 @@ export function useReminderScheduler({ onToast }: Options) {
     saveFired(fired)
     if (!store.settings.sound || device.soundOff) return
     if (store.isParticipant) {
-      playOnce(store.ownParticipant?.alarmSound ?? store.settings.alarmSound, store.settings.alarmVolume)
+      const participant = store.ownParticipant
+      const birthday = participant?.birthDate && isBirthdayOn(participant.birthDate, today)
+      playOnce(birthday ? 'birthday' : (participant?.alarmSound ?? store.settings.alarmSound), store.settings.alarmVolume)
     } else beep()
   }
 

@@ -22,7 +22,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'open-event': [eventId: string]
+  'open-event': [eventId: string, date: string]
   'open-day': [date: string]
 }>()
 
@@ -41,6 +41,11 @@ const grid = computed(() => {
   const events = eventsForWeek(props.participantId === 'all' ? source.filter(visibleInAll) : source, weekStart.value)
   return buildGrid(events)
 })
+
+function onScroll(event: Event) {
+  const viewport = event.currentTarget as HTMLElement
+  viewport.style.setProperty('--week-scroll-top', `${Math.max(0, viewport.scrollTop)}px`)
+}
 
 const columns = computed(() =>
   grid.value.days.map((day) => {
@@ -99,7 +104,14 @@ function eventsAt(rowIndex: number, day: Weekday): ScheduleEvent[] {
       {{ readOnly ? 'Можно отдохнуть.' : 'Добавьте их в расписание участника.' }}
     </p>
   </div>
-  <div v-else class="schedule-week" tabindex="0" role="region" aria-label="Расписание на неделю">
+  <div
+    v-else
+    class="schedule-week"
+    tabindex="0"
+    role="region"
+    aria-label="Расписание на неделю"
+    @scroll.passive="onScroll"
+  >
     <table class="schedule-week__table" :style="{ '--cols': columns.length }">
       <thead>
         <tr>
@@ -154,9 +166,9 @@ function eventsAt(rowIndex: number, day: Weekday): ScheduleEvent[] {
                   :completion="stateFor(event, col.date, pidFor(event)).completion"
                   :conflict="stateFor(event, col.date, pidFor(event)).conflict"
                   :can-toggle="canToggle(col.date, event)"
-                  :readonly="readOnly"
+                  :readonly="readOnly && !store.canEditEvent(event) && !store.canDeleteOwnEvent(event) && !store.canLeaveSharedEvent(event)"
                   :mark-hidden="participantId !== 'all' && !readOnly"
-                  @open="emit('open-event', event.id)"
+                  @open="emit('open-event', event.id, col.date)"
                   @toggle="toggle(event.id, col.date, pidFor(event))"
                 />
               </li>

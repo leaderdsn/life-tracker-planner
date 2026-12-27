@@ -16,7 +16,8 @@ export function eventsForWeek(events: ScheduleEvent[], weekStart: Date): Schedul
     if (e.date) {
       if (e.date >= from && e.date <= to) result.push({ ...e, day: weekdayOf(parseIsoDate(e.date)) as Weekday })
     } else if (e.day) {
-      result.push(e)
+      const date = toIsoDate(addDays(weekStart, WEEKDAYS.indexOf(e.day)))
+      if (!e.excludedDates?.includes(date)) result.push(e)
     }
   }
   return result

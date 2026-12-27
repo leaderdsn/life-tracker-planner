@@ -48,6 +48,7 @@ describe('ALARM_SOUNDS', () => {
   })
 
   it('lists each sound in exactly one group', () => {
+    expect(SOUND_GROUPS.map(({ sounds }) => sounds.length)).toEqual([10, 10, 10, 10])
     expect(SOUND_GROUPS.flatMap((g) => g.sounds).sort()).toEqual([...ALARM_SOUNDS].sort())
     expect(new Set(ALARM_SOUNDS).size).toBe(ALARM_SOUNDS.length)
     expect(Object.keys(SOUND_GENERATORS).sort()).toEqual([...ALARM_SOUNDS].sort())

@@ -1,10 +1,16 @@
-import { minutes, normalizeTitle, validateTime } from '@/shared/lib'
+import { minutes, normalizeTitle, parseIsoDate, toIsoDate, validateTime } from '@/shared/lib'
 
-import { WEEKDAYS } from '../config'
+import { MAX_REMINDER_MINUTES, WEEKDAYS } from '../config'
 
 import type { ScheduleEvent } from '../model/types'
 
-export type ValidationField = 'title' | 'start' | 'end' | 'participants' | 'day' | 'date'
+export type ValidationField = 'title' | 'start' | 'end' | 'participants' | 'day' | 'date' | 'remindBefore'
+
+export const reminderLeadError = `Введите целое число от 0 до ${MAX_REMINDER_MINUTES} минут`
+
+export function isReminderLead(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_REMINDER_MINUTES
+}
 
 export class ValidationError extends Error {
   field: ValidationField
@@ -52,13 +58,21 @@ export function normalizeEvent(e: ScheduleEvent): ScheduleEvent {
   }
   if (e.day) out.day = e.day
   if (e.date) out.date = e.date
+  if (e.day && !e.date && Array.isArray(e.excludedDates)) {
+    const dates = e.excludedDates.filter((date) => typeof date === 'string' && ISO_DATE.test(date) && toIsoDate(parseIsoDate(date)) === date)
+    if (dates.length) out.excludedDates = [...new Set(dates)].sort()
+  }
   if (end) out.end = end
   const place = clean(e.place)
   if (place) out.place = place
   const note = e.note?.trim()
   if (note) out.note = note
-  if (e.remindBefore !== undefined && e.remindBefore !== null) out.remindBefore = e.remindBefore
+  if (e.remindBefore !== undefined && e.remindBefore !== null) {
+    if (!isReminderLead(e.remindBefore)) throw new ValidationError('remindBefore', reminderLeadError)
+    out.remindBefore = e.remindBefore
+  }
   if (e.showInAll === false) out.showInAll = false
+  if (e.shared === true) out.shared = true
   if (e.needsReview) out.needsReview = e.needsReview
   return out
 }

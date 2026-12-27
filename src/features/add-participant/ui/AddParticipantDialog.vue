@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 
-import { roomError, useRoomStore, validateParticipantCredentials } from '@/entities/room'
-import { ColorSwatches, EventForm, initialOf, PASTEL_COLORS, useScheduleStore, WEEKDAY_SHORT } from '@/entities/schedule'
+import { ParticipantCredentialsError, roomError, useRoomStore, validateParticipantCredentials } from '@/entities/room'
+import { ColorSwatches, EventForm, initialOf, useScheduleStore, VIVID_COLORS, WEEKDAY_SHORT } from '@/entities/schedule'
 import type { NewEvent } from '@/entities/schedule'
 import { readableInk } from '@/shared/lib'
 import { AppDialog } from '@/shared/ui'
@@ -21,8 +21,11 @@ const form = useTemplateRef<InstanceType<typeof EventForm>>('form')
 
 const step = ref<1 | 2>(1)
 const name = ref('')
-const color = ref<string>(PASTEL_COLORS[0] ?? '#cdb4db')
+const color = ref<string>(VIVID_COLORS[0] ?? '#C62828')
 const nameError = ref('')
+const loginError = ref('')
+const passwordError = ref('')
+const formError = ref('')
 const pending = ref<NewEvent[]>([])
 const login = ref('')
 const password = ref('')
@@ -31,27 +34,47 @@ const busy = ref(false)
 const header = computed(() => (step.value === 1 ? 'Новый участник' : `Занятия: ${name.value.trim()}`))
 const previewInitial = computed(() => initialOf(name.value) || '?')
 
+function clearErrors() {
+  nameError.value = loginError.value = passwordError.value = formError.value = ''
+}
+
+function showError(error: unknown) {
+  const message = roomError(error)
+  if (error instanceof ParticipantCredentialsError) {
+    if (error.field === 'login') loginError.value = message
+    else passwordError.value = message
+    return
+  }
+  const code = (error as { code?: string } | null)?.code
+  if (code === 'auth/weak-password' || code === 'auth/password-does-not-meet-requirements') passwordError.value = message
+  else formError.value = message
+}
+
+watch(name, () => { nameError.value = '' })
+watch(login, () => { loginError.value = '' })
+watch(password, () => { passwordError.value = '' })
+
 watch(visible, (open) => {
   if (!open) return
   step.value = 1
   name.value = ''
-  color.value = PASTEL_COLORS[store.participants.length % PASTEL_COLORS.length] ?? color.value
-  nameError.value = ''
+  color.value = VIVID_COLORS[store.participants.length % VIVID_COLORS.length] ?? color.value
+  clearErrors()
   login.value = ''
   password.value = ''
   pending.value = []
 })
 
 function toStepTwo() {
+  clearErrors()
   if (!name.value.trim()) {
     nameError.value = 'Как зовут участника?'
     return
   }
   if (rooms.enabled) {
     try { validateParticipantCredentials(login.value.trim().toLowerCase(), password.value) }
-    catch (error) { nameError.value = roomError(error); return }
+    catch (error) { showError(error); return }
   }
-  nameError.value = ''
   step.value = 2
 }
 
@@ -69,7 +92,7 @@ async function finish() {
   if (busy.value) return
   if (form.value && !form.value.isBlank() && !form.value.submit()) return
   busy.value = true
-  nameError.value = ''
+  clearErrors()
   const id = rooms.enabled ? crypto.randomUUID() : undefined
   try {
     if (id) await rooms.saveAccount(id, login.value, password.value)
@@ -81,7 +104,7 @@ async function finish() {
     visible.value = false
     emit('created', participant.id)
   } catch (error) {
-    nameError.value = roomError(error)
+    showError(error)
     step.value = 1
   } finally {
     busy.value = false
@@ -100,21 +123,39 @@ async function finish() {
           autocomplete="off"
           placeholder="Например, Аня"
           :invalid="Boolean(nameError)"
+          :aria-describedby="nameError ? 'participant-name-error' : undefined"
           autofocus
           fluid
         />
-        <p v-if="nameError" class="add-participant__error" role="alert">{{ nameError }}</p>
+        <p v-if="nameError" id="participant-name-error" class="add-participant__error" role="alert">{{ nameError }}</p>
       </div>
 
       <template v-if="rooms.enabled">
         <div class="add-participant__field">
           <label for="participant-login">Логин для входа</label>
-          <InputText id="participant-login" v-model="login" autocomplete="off" fluid />
+          <InputText
+            id="participant-login"
+            v-model="login"
+            :invalid="Boolean(loginError)"
+            :aria-describedby="loginError ? 'participant-login-error' : undefined"
+            autocomplete="off"
+            fluid
+          />
+          <p v-if="loginError" id="participant-login-error" class="add-participant__error" role="alert">{{ loginError }}</p>
         </div>
         <div class="add-participant__field">
           <label for="participant-password">Пароль (необязательно)</label>
-          <InputText id="participant-password" v-model="password" type="password" autocomplete="new-password" fluid />
-          <small>Без пароля участник войдёт по коду комнаты и логину после подтверждения устройства.</small>
+          <InputText
+            id="participant-password"
+            v-model="password"
+            type="password"
+            :invalid="Boolean(passwordError)"
+            :aria-describedby="passwordError ? 'participant-password-error participant-password-hint' : 'participant-password-hint'"
+            autocomplete="new-password"
+            fluid
+          />
+          <p v-if="passwordError" id="participant-password-error" class="add-participant__error" role="alert">{{ passwordError }}</p>
+          <small id="participant-password-hint">Без пароля участник войдёт по коду комнаты и логину после подтверждения устройства.</small>
         </div>
       </template>
 
@@ -124,12 +165,13 @@ async function finish() {
       </div>
 
       <div class="add-participant__preview" aria-label="Так будет выглядеть метка">
-        <span class="add-participant__chip" :style="{ background: color, color: readableInk(color) }">
+        <span class="add-participant__chip" :style="{ '--aero-color': color, color: readableInk(color) }">
           <span class="add-participant__initial" aria-hidden="true">{{ previewInitial }}</span>
           {{ name.trim() || 'Имя участника' }}
         </span>
       </div>
 
+      <p v-if="formError" class="add-participant__error" role="alert">{{ formError }}</p>
       <Button type="submit" label="Дальше" icon="pi pi-arrow-right" icon-pos="right" fluid />
     </form>
 

@@ -3,14 +3,18 @@ import { computed, ref, watch } from 'vue'
 
 import { normalizeHex, readableInk } from '@/shared/lib'
 
-import { COLOR_NAMES, PASTEL_COLORS } from '../config'
+import { COLOR_NAMES, PASTEL_COLORS, VIVID_COLOR_NAMES, VIVID_COLORS } from '../config'
 
 const model = defineModel<string>({ required: true })
 
-const colors: readonly string[] = PASTEL_COLORS
+const palettes = [
+  { title: 'Насыщенные', colors: VIVID_COLORS, names: VIVID_COLOR_NAMES },
+  { title: 'Пастельные', colors: PASTEL_COLORS, names: COLOR_NAMES },
+]
 
-const isPreset = computed(() => colors.some((c) => c.toLowerCase() === model.value.toLowerCase()))
-const customHex = computed(() => normalizeHex(model.value) ?? '#ffffff')
+const selectedHex = computed(() => normalizeHex(model.value))
+const isPreset = computed(() => palettes.some(({ colors }) => colors.some((color) => color.toLowerCase() === selectedHex.value)))
+const customHex = computed(() => selectedHex.value ?? '#ffffff')
 const hexText = ref(isPreset.value ? '' : model.value)
 const hexError = ref(false)
 
@@ -40,38 +44,44 @@ function commitText(): void {
 
 <template>
   <div class="color-swatches-field">
-    <div class="color-swatches" role="radiogroup" aria-label="Цвет участника">
-      <button
-        v-for="(color, index) in colors"
-        :key="color"
-        type="button"
-        role="radio"
-        class="color-swatches__item"
-        :class="{ 'is-selected': model.toLowerCase() === color.toLowerCase() }"
-        :style="{ background: color }"
-        :aria-checked="model.toLowerCase() === color.toLowerCase()"
-        :title="COLOR_NAMES[color]"
-        :aria-label="`Цвет: ${COLOR_NAMES[color] ?? index + 1}`"
-        @click="model = color"
-      >
-        <i v-if="model.toLowerCase() === color.toLowerCase()" class="pi pi-check" aria-hidden="true" />
-      </button>
-      <label
+    <div class="color-swatches-field" role="radiogroup" aria-label="Цвет участника">
+      <div v-for="palette in palettes" :key="palette.title" class="color-swatches__palette" role="group" :aria-label="palette.title">
+        <span class="color-swatches__title" aria-hidden="true">{{ palette.title }}</span>
+        <div class="color-swatches">
+          <button
+            v-for="color in palette.colors"
+            :key="color"
+            type="button"
+            role="radio"
+            class="color-swatches__item"
+            :class="{ 'is-selected': selectedHex === color.toLowerCase() }"
+            :style="{ '--aero-color': color, '--swatch-ink': readableInk(color) }"
+            :aria-checked="selectedHex === color.toLowerCase()"
+            :title="palette.names[color]"
+            :aria-label="`Цвет: ${palette.names[color] ?? color}`"
+            @click="model = color"
+          >
+            <i v-if="selectedHex === color.toLowerCase()" class="pi pi-check" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+    <label class="color-swatches__picker">
+      <span
         class="color-swatches__item color-swatches__custom"
-        :class="{ 'is-selected': !isPreset, 'is-custom': !isPreset }"
-        :style="!isPreset ? { background: customHex, '--swatch-ink': readableInk(customHex) } : undefined"
-        title="Свой цвет"
+        :class="{ 'is-selected': !isPreset }"
+        :style="{ '--aero-color': customHex, '--swatch-ink': readableInk(customHex) }"
       >
         <input
           class="color-swatches__native"
           type="color"
           :value="customHex"
-          aria-label="Выбрать свой цвет"
           @input="pick(($event.target as HTMLInputElement).value)"
         >
-        <i :class="isPreset ? 'pi pi-palette' : 'pi pi-check'" aria-hidden="true" />
-      </label>
-    </div>
+        <i class="pi pi-palette" aria-hidden="true" />
+      </span>
+      <span>Выбрать свой цвет</span>
+    </label>
     <label class="color-swatches__hex">
       <span>Свой цвет, HEX</span>
       <input

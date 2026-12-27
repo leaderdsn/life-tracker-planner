@@ -23,7 +23,7 @@ export function occurrences(events: ScheduleEvent[], from: Date, to: Date): Occu
     const date = toIsoDate(d)
     const weekday = weekdayOf(d)
     for (const e of events) {
-      if (e.date ? e.date === date : e.day === weekday) result.push(occurrenceOn(e, date))
+      if (e.date ? e.date === date : e.day === weekday && !e.excludedDates?.includes(date)) result.push(occurrenceOn(e, date))
     }
   }
   return result.sort((a, b) => a.startAt - b.startAt || a.event.title.localeCompare(b.event.title, 'ru'))

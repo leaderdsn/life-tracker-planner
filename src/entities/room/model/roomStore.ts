@@ -1,9 +1,9 @@
 import { deleteApp, initializeApp } from 'firebase/app'
 import {
   createUserWithEmailAndPassword, deleteUser, getAuth, initializeAuth, inMemoryPersistence,
-  onAuthStateChanged, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
 } from 'firebase/auth'
-import { get, getDatabase, onValue, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
+import { equalTo, get, getDatabase, onValue, orderByChild, query, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 
@@ -13,6 +13,7 @@ import { databaseKey } from '@/shared/lib'
 import type { User } from 'firebase/auth'
 
 const DEVICE_ROOM = 'life-tracker:device-room'
+const DELEGATED_ROOM = 'life-tracker:delegated-room'
 const MEMBER_DOMAIN = '@participant.life-tracker.invalid'
 const roomPattern = /^[A-Za-z0-9_-]{20,128}$/
 const loginPattern = /^[a-z0-9][a-z0-9_-]{2,31}$/
@@ -32,7 +33,8 @@ export type DeviceRequest = {
   participantKey?: string
 }
 
-type Session = { role: 'admin'; room: string } | { role: 'participant'; room: string; participantId: string }
+type Session = { role: 'admin'; room: string; owner: boolean; email: string; emailVerified: boolean } | { role: 'participant'; room: string; participantId: string }
+const THEME_OWNER_EMAIL = 'leaderdsn@yandex.ru'
 
 const auth = () => getAuth(firebaseApp())
 const path = (room: string, suffix: string) => dbRef(getDatabase(firebaseApp()), `rooms/${room}/${suffix}`)
@@ -48,13 +50,21 @@ async function withCredentials<T>(action: (app: ReturnType<typeof initializeApp>
 
 function adminEmail(email: string) {
   const value = email.trim().toLowerCase()
-  if (!value || value.endsWith(MEMBER_DOMAIN)) throw new Error('Введите свой адрес электронной почты')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254 || value.endsWith(MEMBER_DOMAIN)) {
+    throw new Error('Введите действительный адрес электронной почты')
+  }
   return value
 }
 
+export class ParticipantCredentialsError extends Error {
+  constructor(readonly field: 'login' | 'password', message: string) {
+    super(message)
+  }
+}
+
 export function validateParticipantCredentials(login: string, password: string) {
-  if (!loginPattern.test(login)) throw new Error('Логин: 3–32 латинские буквы, цифры, дефисы или подчёркивания. Первый символ — буква или цифра')
-  if (password && password.length < 6) throw new Error('Пароль должен содержать не менее 6 символов')
+  if (!loginPattern.test(login)) throw new ParticipantCredentialsError('login', 'Логин: 3–32 латинские буквы, цифры, дефисы или подчёркивания. Первый символ — буква или цифра')
+  if (password && password.length < 6) throw new ParticipantCredentialsError('password', 'Пароль должен содержать не менее 6 символов')
 }
 
 export function roomError(error: unknown): string {
@@ -77,9 +87,42 @@ export const useRoomStore = defineStore('room', () => {
   const session = shallowRef<Session | null>(null)
   const pending = shallowRef<{ room: string; device: string } | null>(null)
   const notice = ref('')
+  const canEditAssigned = ref(false)
+  const eventManagement = ref<'own' | 'own-and-leave' | null>(null)
+  const verificationEmail = ref('')
   let init: Promise<void> | undefined
   let stops: (() => void)[] = []
   let generation = 0
+
+  async function observeDelegated(user: User, room: string, round: number) {
+    const reject = () => {
+      if (round !== generation) return
+      session.value = null
+      notice.value = 'Нет прав администратора в этой комнате. Проверьте код комнаты и email у владельца.'
+    }
+    try {
+      if (!user.emailVerified) {
+        verificationEmail.value = user.email ?? ''
+        return
+      }
+      const email = user.email
+      if (!email || !roomPattern.test(room)) return reject()
+      const invites = await get(query(path(room, 'administrators'), orderByChild('email'), equalTo(email)))
+      if (round !== generation) return
+      const candidates: string[] = []
+      invites.forEach((invite) => { if (invite.key) candidates.push(invite.key) })
+      const participantKey = candidates[0]
+      if (!participantKey) return reject()
+      await set(path(room, `administratorClaims/${user.uid}`), participantKey)
+      if (round !== generation) return
+      stops.push(onValue(path(room, `administrators/${participantKey}`), (snap) => {
+        if (round !== generation) return
+        if (snap.child('email').val() !== email) return reject()
+        if (!session.value) session.value = { role: 'admin', room, owner: false, email, emailVerified: true }
+        notice.value = ''
+      }, reject))
+    } catch { reject() }
+  }
 
   function observe(user: User | null) {
     const round = ++generation
@@ -87,27 +130,44 @@ export const useRoomStore = defineStore('room', () => {
     stops = []
     session.value = null
     pending.value = null
+    verificationEmail.value = ''
+    canEditAssigned.value = false
+    eventManagement.value = null
     if (!user) return Promise.resolve()
     if (!user.isAnonymous) {
-      if (user.email && !user.email.endsWith(MEMBER_DOMAIN)) session.value = { role: 'admin', room: user.uid }
+      const delegated = localStorage.getItem(DELEGATED_ROOM)
+      if (delegated) return observeDelegated(user, delegated, round)
+      if (user.email && !user.email.endsWith(MEMBER_DOMAIN)) session.value = { role: 'admin', room: user.uid, owner: true, email: user.email, emailVerified: user.emailVerified }
+      void publishRestrictedThemeEligibility().catch(() => undefined)
       return Promise.resolve()
     }
     const room = localStorage.getItem(DEVICE_ROOM)
     if (!room || !roomPattern.test(room)) return Promise.resolve()
     const device = user.uid
     let stopAccount: (() => void) | undefined
+    let stopEditor: (() => void) | undefined
+    let stopManagement: (() => void) | undefined
+    const resetManagement = () => { stopManagement?.(); stopManagement = undefined; eventManagement.value = null }
     const reject = () => {
       if (round !== generation) return
       session.value = null
       pending.value = null
+      canEditAssigned.value = false
+      stopEditor?.()
+      stopEditor = undefined
+      resetManagement()
       notice.value = 'Запрос не найден или доступ отозван. Войдите заново, чтобы отправить новый запрос.'
     }
     return new Promise<void>((ready) => {
       const timeout = setTimeout(ready, 5000)
       const finish = () => { clearTimeout(timeout); ready() }
-      stops.push(() => { stopAccount?.(); finish() })
+      stops.push(() => { stopAccount?.(); stopEditor?.(); resetManagement(); finish() })
       stops.push(onValue(path(room, `requests/${device}`), (snap) => {
         stopAccount?.()
+        stopEditor?.()
+        stopEditor = undefined
+        canEditAssigned.value = false
+        resetManagement()
         const request = snap.val() as DeviceRequest | null
         if (!request) { reject(); finish(); return }
         stopAccount = onValue(path(room, `accounts/${request.login}/directory`), (directory) => {
@@ -123,6 +183,12 @@ export const useRoomStore = defineStore('room', () => {
             }
             pending.value = null
             notice.value = ''
+            stopEditor ??= onValue(path(room, `data/eventEditors/${databaseKey(participantId)}`), (snap) => {
+              if (round === generation) canEditAssigned.value = snap.val() === true
+            }, () => { if (round === generation) canEditAssigned.value = false })
+            stopManagement ??= onValue(path(room, `data/eventManagement/${databaseKey(participantId)}`), (snap) => {
+              if (round === generation) eventManagement.value = managementValue(snap.val())
+            }, () => { if (round === generation) eventManagement.value = null })
           } else reject()
           finish()
         }, () => { reject(); finish() })
@@ -137,12 +203,42 @@ export const useRoomStore = defineStore('room', () => {
     })
   }
 
-  async function loginAdmin(email: string, password: string, register: boolean) {
+  async function loginAdmin(email: string, password: string, register: boolean, delegatedRoom = '') {
     await initialize()
     notice.value = ''
     const value = adminEmail(email)
-    if (register) await createUserWithEmailAndPassword(auth(), value, password)
-    else await signInWithEmailAndPassword(auth(), value, password)
+    const room = delegatedRoom.trim()
+    if (room && !roomPattern.test(room)) throw new Error('Проверьте код комнаты')
+    if (room) localStorage.setItem(DELEGATED_ROOM, room)
+    else localStorage.removeItem(DELEGATED_ROOM)
+    const { user } = register ? await createUserWithEmailAndPassword(auth(), value, password)
+      : await signInWithEmailAndPassword(auth(), value, password)
+    if (room) {
+      await user.reload()
+      if (user.emailVerified) await user.getIdToken(true)
+      await observe(user)
+      if (register && !user.emailVerified) await sendEmailVerification(user)
+    }
+  }
+
+  async function refreshVerification() {
+    const user = auth().currentUser
+    if (!user || user.isAnonymous) return
+    await user.reload()
+    if (!user.emailVerified) throw new Error('Email ещё не подтверждён. Откройте ссылку из письма.')
+    await user.getIdToken(true)
+    const active = session.value
+    if (active?.role === 'admin' && active.owner && active.room === user.uid && active.email === user.email) {
+      session.value = { ...active, emailVerified: true }
+      await publishRestrictedThemeEligibility()
+      return
+    }
+    await observe(user)
+  }
+
+  async function sendVerification() {
+    const user = auth().currentUser
+    if (user && !user.isAnonymous) await sendEmailVerification(user)
   }
 
   async function resetAdminPassword(email: string) {
@@ -182,6 +278,7 @@ export const useRoomStore = defineStore('room', () => {
     const user = auth().currentUser
     const room = localStorage.getItem(DEVICE_ROOM)
     localStorage.removeItem(DEVICE_ROOM)
+    localStorage.removeItem(DELEGATED_ROOM)
     // Drop the local session immediately; an anonymous identity is not reused after sign-out.
     await observe(null)
     if (user?.isAnonymous && room && roomPattern.test(room)) {
@@ -223,7 +320,7 @@ export const useRoomStore = defineStore('room', () => {
         if (Object.prototype.hasOwnProperty.call(accounts, login) && accounts[login]?.participantId !== participantId) return
         return { ...Object.fromEntries(Object.entries(accounts).filter(([, a]) => a.participantId !== participantId)), [login]: account }
       }, { applyLocally: false })
-      if (!result.committed) throw new Error('Этот логин уже занят в комнате')
+      if (!result.committed) throw new ParticipantCredentialsError('login', 'Этот логин уже занят в комнате')
     }
     if (!password) return publish()
     await withCredentials(async (_app, temporaryAuth) => {
@@ -246,6 +343,67 @@ export const useRoomStore = defineStore('room', () => {
 
   function removeDevice(device: string) { return remove(path(ownerRoom(), `requests/${device}`)) }
 
-  return { enabled, session, pending, notice, initialize, loginAdmin, resetAdminPassword, loginParticipant, logout,
-    watchAccounts, watchRequests, saveAccount, removeAccount, approveDevice, removeDevice }
+  function watchEditor(participantId: string, callback: (allowed: boolean) => void, onError: (error: Error) => void) {
+    return onValue(path(ownerRoom(), `data/eventEditors/${databaseKey(participantId)}`), (snap) => callback(snap.val() === true), onError)
+  }
+
+  function setEditor(participantId: string, allowed: boolean) {
+    return set(path(ownerRoom(), `data/eventEditors/${databaseKey(participantId)}`), allowed ? true : null)
+  }
+
+  function managementValue(value: unknown): 'own' | 'own-and-leave' | null {
+    return value === 'own' || value === 'own-and-leave' ? value : null
+  }
+
+  function watchEventManagement(participantId: string, callback: (value: typeof eventManagement.value) => void, onError: (error: Error) => void) {
+    return onValue(path(ownerRoom(), `data/eventManagement/${databaseKey(participantId)}`), (snap) => callback(managementValue(snap.val())), onError)
+  }
+
+  function setEventManagement(participantId: string, value: typeof eventManagement.value) {
+    return set(path(ownerRoom(), `data/eventManagement/${databaseKey(participantId)}`), value)
+  }
+
+  function watchRestrictedThemes(room: string, callback: (enabled: boolean) => void) {
+    return onValue(path(room, 'themeOptions/restricted'), (snap) => callback(snap.val() === true), () => callback(false))
+  }
+
+  function isThemeOwner() {
+    const active = session.value
+    return active?.role === 'admin' && active.owner && active.email.toLowerCase() === THEME_OWNER_EMAIL
+  }
+
+  async function publishRestrictedThemeEligibility() {
+    const active = session.value
+    if (!isThemeOwner() || active?.role !== 'admin' || !active.emailVerified) return
+    const target = path(active.room, 'themeOptions/restricted')
+    const existing = await get(target)
+    if (session.value === active && existing.val() !== true) await set(target, true)
+  }
+
+  function primaryRoom() {
+    if (session.value?.role !== 'admin' || !session.value.owner) throw new Error('Доступно только владельцу комнаты')
+    return session.value.room
+  }
+
+  function watchAdministrator(participantId: string, callback: (email: string) => void, onError: (error: Error) => void) {
+    return onValue(path(primaryRoom(), `administrators/${databaseKey(participantId)}`), (snap) => callback(snap.child('email').val() ?? ''), onError)
+  }
+
+  async function setAdministrator(participantId: string, email: string | null) {
+    const room = primaryRoom()
+    const key = databaseKey(participantId)
+    const value = email === null ? null : adminEmail(email)
+    const result = await runTransaction(path(room, 'administrators'), (invites: Record<string, { email: string }> | null) => {
+      const entries = Object.entries(invites ?? {}).filter(([id]) => id !== key)
+      if (value && entries.some(([, invite]) => invite.email === value)) return
+      if (value) entries.push([key, { email: value }])
+      return Object.fromEntries(entries)
+    }, { applyLocally: false })
+    if (!result.committed) throw new Error('Эта почта уже назначена другому профилю')
+  }
+
+  return { enabled, session, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, resetAdminPassword,
+    loginParticipant, logout, refreshVerification, sendVerification, watchAccounts, watchRequests, saveAccount,
+    removeAccount, approveDevice, removeDevice, watchEditor, setEditor, watchEventManagement, setEventManagement, watchAdministrator, setAdministrator,
+    isThemeOwner, watchRestrictedThemes }
 })

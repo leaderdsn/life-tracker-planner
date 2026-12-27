@@ -14,7 +14,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'open-event': [eventId: string]
+  'open-event': [eventId: string, date: string]
 }>()
 
 const store = useScheduleStore()
@@ -71,10 +71,10 @@ function participantsOf(occ: Occurrence): Participant[] {
           :completion="stateFor(entry.occ.event, anchor, pidFor(entry.occ.event)).completion"
           :conflict="stateFor(entry.occ.event, anchor, pidFor(entry.occ.event)).conflict"
           :can-toggle="canToggle(anchor, entry.occ.event)"
-          :readonly="readOnly"
+          :readonly="readOnly && !store.canEditEvent(entry.occ.event) && !store.canDeleteOwnEvent(entry.occ.event) && !store.canLeaveSharedEvent(entry.occ.event)"
           :mark-hidden="participantId !== 'all' && !readOnly"
           show-time
-          @open="emit('open-event', entry.occ.event.id)"
+          @open="emit('open-event', entry.occ.event.id, entry.occ.date)"
           @toggle="toggle(entry.occ.event.id, anchor, pidFor(entry.occ.event))"
         />
       </li>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="39" viewBox="0 0 310 39" preserveAspectRatio="none">
+  <defs>
+    <path id="flag" d="M0 0h18v19l-9-3-9 3Z"/>
+  </defs>
+  <path d="M0 4Q155 31 310 4" fill="none" stroke="#f9d1c2" stroke-width="1.15"/>
+  <g font-family="Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+    <g transform="translate(10 5) rotate(9)"><use href="#flag" fill="#ffc0d6"/><text x="9" y="12" fill="#6c2948">С</text></g>
+    <g transform="translate(36 9) rotate(8)"><use href="#flag" fill="#ffcfdb"/><text x="9" y="12" fill="#6c2948">Д</text></g>
+    <g transform="translate(58 12) rotate(6)"><use href="#flag" fill="#ffd69b"/><text x="9" y="12" fill="#633d37">Н</text></g>
+    <g transform="translate(80 14) rotate(4)"><use href="#flag" fill="#ffc0d6"/><text x="9" y="12" fill="#6c2948">Ё</text></g>
+    <g transform="translate(102 16) rotate(3)"><use href="#flag" fill="#ffcfdb"/><text x="9" y="12" fill="#6c2948">М</text></g>
+    <g transform="translate(128 17)"><use href="#flag" fill="#ffd69b"/><text x="9" y="12" fill="#633d37">Р</text></g>
+    <g transform="translate(150 17.5)"><use href="#flag" fill="#ffc0d6"/><text x="9" y="12" fill="#6c2948">О</text></g>
+    <g transform="translate(172 17) rotate(-2)"><use href="#flag" fill="#ffcfdb"/><text x="9" y="12" fill="#6c2948">Ж</text></g>
+    <g transform="translate(194 16) rotate(-3)"><use href="#flag" fill="#ffd69b"/><text x="9" y="12" fill="#633d37">Д</text></g>
+    <g transform="translate(216 14) rotate(-5)"><use href="#flag" fill="#ffc0d6"/><text x="9" y="12" fill="#6c2948">Е</text></g>
+    <g transform="translate(238 12) rotate(-6)"><use href="#flag" fill="#ffcfdb"/><text x="9" y="12" fill="#6c2948">Н</text></g>
+    <g transform="translate(260 9) rotate(-8)"><use href="#flag" fill="#ffd69b"/><text x="9" y="12" fill="#633d37">И</text></g>
+    <g transform="translate(282 6) rotate(-9)"><use href="#flag" fill="#ffc0d6"/><text x="9" y="12" fill="#6c2948">Я</text></g>
+  </g>
+</svg>

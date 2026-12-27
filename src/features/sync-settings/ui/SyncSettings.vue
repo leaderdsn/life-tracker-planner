@@ -2,13 +2,12 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { hashPin, SOUND_GROUPS, SOUND_LABELS, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
+import { GUEST_LEAD_OPTIONS, hashPin, ReminderLeadInput, SOUND_GROUPS, SOUND_LABELS, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { env, ROUTE_NAMES } from '@/shared/config'
 import { playOnce, unlockAudio } from '@/shared/lib'
 
 import SyncBadge from './SyncBadge.vue'
 
-const LEAD_OPTIONS = [5, 10, 15, 30, 45, 60].map((value) => ({ label: `За ${value} мин`, value }))
 const IDLE_OPTIONS = [
   { label: '30 секунд', value: 30 },
   { label: '1 минута', value: 60 },
@@ -93,17 +92,13 @@ function openGuestHere() {
       <SyncBadge />
     </div>
 
-    <div class="sync-settings__row">
-      <label for="guest-lead">Звонить заранее</label>
-      <Select
-        input-id="guest-lead"
-        :model-value="store.settings.guestAlarmLead"
-        :options="LEAD_OPTIONS"
-        option-label="label"
-        option-value="value"
-        @update:model-value="store.updateSettings({ guestAlarmLead: $event })"
-      />
-    </div>
+    <ReminderLeadInput
+      input-id="guest-lead"
+      label="Звонить заранее"
+      :model-value="store.settings.guestAlarmLead"
+      :presets="GUEST_LEAD_OPTIONS"
+      @update:model-value="$event !== null && store.updateSettings({ guestAlarmLead: $event })"
+    />
 
     <div class="sync-settings__row">
       <label for="guest-idle">Возврат к «Все» через</label>

@@ -32,6 +32,16 @@
     +ds.media(xl)
       display: contents
 
+  &__brand
+    display: grid
+    min-width: 0
+    gap: ds.$space-1
+
+    +ds.media(xl)
+      grid-column: 1
+      grid-row: 1
+      max-width: 17rem
+
   &__title
     display: inline-flex
     align-items: center
@@ -42,13 +52,29 @@
     font-weight: 750
     letter-spacing: ds.$tracking-tight
 
-    +ds.media(xl)
-      grid-column: 1
-      grid-row: 1
-
     img
       border-radius: ds.$radius-sm
       box-shadow: var(--app-shadow-1)
+
+  &__identity
+    display: flex
+    flex-wrap: wrap
+    align-items: baseline
+    gap: 0 ds.$space-2
+    min-width: 0
+    margin: 0
+    font-size: ds.$font-size-sm
+    line-height: 1.2
+
+  &__identity-role
+    font-weight: 650
+
+  &__identity-name
+    min-width: 0
+    max-width: 100%
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
 
   &__actions
     display: flex
@@ -71,13 +97,6 @@
     min-width: 0
     padding: 2px
     overflow-x: auto
-    scrollbar-width: none
-    padding-right: ds.$space-8
-    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent)
-
-    +ds.media(md)
-      padding-right: 2px
-      mask-image: none
 
     +ds.media(xl)
       grid-column: 2
@@ -120,6 +139,20 @@
       color: #172b4d
       box-shadow: var(--app-shadow-1)
 
+    &.is-birthday
+      border-color: #ffd166
+      box-shadow: 0 0 0 2px rgb(255 209 102 / 24%), 0 0 16px rgb(255 187 92 / 42%)
+
+      &:not(.is-active)
+        background: rgb(255 209 102 / 14%)
+
+        &:hover
+          background: rgb(255 209 102 / 23%)
+
+      &.is-active
+        background: #fff8e6
+        color: #4b2e05
+
     &--add
       padding-inline: ds.$space-3
       border: 1px dashed rgb(255 255 255 / 70%)
@@ -131,6 +164,24 @@
       &:hover
         border-color: #ffffff
         color: var(--app-on-board)
+
+  &__tab-text
+    display: grid
+    gap: 1px
+    min-width: 0
+
+  &__tab-name
+    line-height: 1.15
+
+  &__tab-greeting
+    color: #ffe08a
+    font-size: .66rem
+    font-weight: 700
+    line-height: 1.1
+    white-space: nowrap
+
+    .is-active &
+      color: #a55a00
 
   &__add-label
     +ds.visually-hidden

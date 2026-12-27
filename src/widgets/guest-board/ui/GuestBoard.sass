@@ -70,22 +70,44 @@
 
   &__alarms
     display: grid
-    grid-template-columns: repeat(auto-fit, minmax(18em, 1fr))
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr))
     gap: 0.8em
+    max-height: 36dvh
+    overflow-y: auto
     margin: 0
     padding: 0
     list-style: none
 
+  &__navigation
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: 0.5rem 1rem
+
+    > :first-child
+      flex: 1 1 18rem
+
+  &__pages
+    display: flex
+    flex-shrink: 0
+    align-items: center
+    gap: .25rem
+    padding-inline: .25rem
+    border-radius: ds.$radius-full
+    background: var(--app-surface)
+    color: var(--app-ink)
+    font-size: .85em
+    font-variant-numeric: tabular-nums
+
   &__columns
     display: grid
     flex: 1
-    grid-template-columns: repeat(auto-fit, minmax(15em, 1fr))
+    grid-template-columns: repeat(var(--guest-column-count), minmax(0, 1fr))
     grid-auto-rows: minmax(0, 1fr)
-    gap: 0.9em
+    gap: 1rem
     min-height: 0
-
-    @media (orientation: portrait)
-      grid-template-columns: repeat(auto-fit, minmax(20em, 1fr))
+    min-width: 0
 
     &.is-single
       display: flex

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="180" viewBox="0 0 250 180">
+  <g fill="none" stroke-linecap="round" stroke-width="2" opacity=".3">
+    <path stroke="#f6f2e9" d="M26 73V26m3 4c13-6 25 6 39 0M150 123c18-12 31 12 48 0"/>
+    <path stroke="#9ccaff" d="M29 37c13-6 25 6 39 0m82 93c18-12 31 12 48 0"/>
+    <path stroke="#ff9aad" d="M29 44c13-6 25 6 39 0m82 93c18-12 31 12 48 0"/>
+    <path stroke="#f6f2e9" d="M177 39v12m-6-6h12M74 120v10m-5-5h10"/>
+  </g>
+  <g opacity=".34">
+    <clipPath id="heart">
+      <path d="M128 79c-7-6-27-18-27-31 0-14 18-17 27-5 9-12 27-9 27 5 0 13-20 25-27 31Z"/>
+    </clipPath>
+    <g clip-path="url(#heart)">
+      <path fill="#f6f2e9" d="M101 34h54v18h-54z"/>
+      <path fill="#9ccaff" d="M101 52h54v11h-54z"/>
+      <path fill="#ff9aad" d="M101 63h54v16h-54z"/>
+    </g>
+  </g>
+  <text x="45" y="152" fill="#f6f2e9" opacity=".28" font-family="Arial, sans-serif" font-size="14" font-weight="700">12 ИЮНЯ</text>
+</svg>

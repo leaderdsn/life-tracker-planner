@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import Select from 'primevue/select'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import EventForm from './EventForm.vue'
@@ -52,4 +53,38 @@ describe('EventForm «Показывать во вкладке «Все»»', ()
   it('у скрытого события при редактировании выключен', () => {
     expect((toggle(mountForm({ ...base, showInAll: false })).element as HTMLInputElement).checked).toBe(false)
   })
+})
+
+describe('EventForm «Своё время»', () => {
+  it('сохраняет 120 минут при отправке формы без отдельного подтверждения', async () => {
+    const wrapper = mountForm(base)
+    const select = wrapper.findAllComponents(Select).find((component) => component.props('inputId')?.endsWith('-remind'))!
+    select.vm.$emit('update:modelValue', 'custom')
+    await wrapper.vm.$nextTick()
+    await wrapper.get('input[id$="-remind-custom"]').setValue('120')
+    await wrapper.get('form').trigger('submit')
+    expect(submitted(wrapper)).toHaveProperty('remindBefore', 120)
+  })
+
+  it('показывает сохранённый интервал и не принимает дробное значение', async () => {
+    const wrapper = mountForm({ ...base, remindBefore: 120 })
+    const input = wrapper.get<HTMLInputElement>('input[id$="-remind-custom"]')
+    expect(input.element.value).toBe('120')
+    await input.setValue('2.5')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    expect(wrapper.get('[role="alert"]').text()).toContain('Введите целое число')
+  })
+})
+
+it('редактирует многострочное описание и может очистить его', async () => {
+  const wrapper = mountForm({ ...base, note: 'Старая заметка', category: 'leisure' })
+  const field = wrapper.get<HTMLTextAreaElement>('textarea[id$="-note"]')
+  expect(field.element.value).toBe('Старая заметка')
+  await field.setValue('Билеты в телефоне\nВстречаемся у входа')
+  await wrapper.get('form').trigger('submit')
+  expect(submitted(wrapper)).toMatchObject({ note: 'Билеты в телефоне\nВстречаемся у входа', category: 'leisure' })
+  await field.setValue('')
+  await wrapper.get('form').trigger('submit')
+  expect(wrapper.emitted('submit')?.[1]?.[0]).toEqual([expect.not.objectContaining({ note: expect.anything() })])
 })

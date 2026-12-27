@@ -1,6 +1,6 @@
 import { ALARM_SOUNDS, DEFAULT_SETTINGS, SCHEMA_VERSION, STORAGE_KEY } from '../config'
 
-import { normalizeEvent } from './validation'
+import { isReminderLead, normalizeEvent } from './validation'
 
 import type { AlarmSound, Completion, Participant, ScheduleEvent, ScheduleSnapshot, Settings } from '../model/types'
 
@@ -26,6 +26,7 @@ function parseParticipants(raw: unknown): Participant[] {
       ...(typeof p.pinHash === 'string' && p.pinHash ? { pinHash: p.pinHash } : {}),
       ...(typeof p.avatar === 'string' && p.avatar.startsWith('data:image/') ? { avatar: p.avatar } : {}),
       ...(ALARM_SOUNDS.find((x) => x === p.alarmSound) ? { alarmSound: p.alarmSound as AlarmSound } : {}),
+      ...(isBirthDate(p.birthDate) ? { birthDate: p.birthDate } : {}),
     }
   })
 }
@@ -70,7 +71,7 @@ function parseSettings(raw: unknown): Settings {
     notificationsEnabled:
       typeof s.notificationsEnabled === 'boolean' ? s.notificationsEnabled : DEFAULT_SETTINGS.notificationsEnabled,
     defaultRemindBefore:
-      typeof s.defaultRemindBefore === 'number' ? s.defaultRemindBefore : DEFAULT_SETTINGS.defaultRemindBefore,
+      isReminderLead(s.defaultRemindBefore) ? s.defaultRemindBefore : DEFAULT_SETTINGS.defaultRemindBefore,
     sound: typeof s.sound === 'boolean' ? s.sound : DEFAULT_SETTINGS.sound,
     quietHours:
       q === null
@@ -78,7 +79,7 @@ function parseSettings(raw: unknown): Settings {
         : isObj(q) && typeof q.from === 'string' && typeof q.to === 'string'
           ? { from: q.from, to: q.to }
           : DEFAULT_SETTINGS.quietHours && { ...DEFAULT_SETTINGS.quietHours },
-    guestAlarmLead: num(s.guestAlarmLead, DEFAULT_SETTINGS.guestAlarmLead, 0),
+    guestAlarmLead: isReminderLead(s.guestAlarmLead) ? s.guestAlarmLead : DEFAULT_SETTINGS.guestAlarmLead,
     guestIdleReturn: num(s.guestIdleReturn, DEFAULT_SETTINGS.guestIdleReturn, 1),
     alarmSound: ALARM_SOUNDS.find((x) => x === s.alarmSound) ?? DEFAULT_SETTINGS.alarmSound,
     alarmVolume: Math.min(1, num(s.alarmVolume, DEFAULT_SETTINGS.alarmVolume, 0)),
@@ -130,3 +131,4 @@ export function save(snapshot: ScheduleSnapshot): void {
     // Storage may be full or unavailable; the app keeps working in memory.
   }
 }
+import { isBirthDate } from '@/shared/lib'

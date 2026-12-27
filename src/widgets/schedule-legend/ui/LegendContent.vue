@@ -19,14 +19,14 @@ function sampleEvent(title: string, extra: Partial<ScheduleEvent> = {}): Schedul
 }
 
 const events = {
-  current: sampleEvent('Алгебра'),
-  next: sampleEvent('Бассейн'),
+  current: sampleEvent('Алгебра', { category: 'study' }),
+  next: sampleEvent('Бассейн', { category: 'sport' }),
   past: sampleEvent('Вокал'),
   done: sampleEvent('Танцы'),
   auto: sampleEvent('Чтение'),
   skipped: sampleEvent('Йога'),
   open: sampleEvent('Химия'),
-  conflict: sampleEvent('Футбол'),
+  conflict: sampleEvent('Футбол', { category: 'sport' }),
   review: sampleEvent('Музыка', { needsReview: 'Проверьте' }),
   hidden: sampleEvent('Рисование', { showInAll: false }),
 }
@@ -119,7 +119,7 @@ const SHARED_NOTE = 'Два значка рядом: общее занятие �
       <h3 id="legend-guest" class="legend__heading">Гостевой экран</h3>
       <ul class="legend__list">
         <LegendRow decorative stack text="Звенит у гостя: можно отключить на панели сверху">
-          <GuestEventCard title="Бассейн" time="10:00" :participants="[sample]" status="current" ringing />
+          <GuestEventCard title="Бассейн" category="sport" time="10:00" :participants="[sample]" status="current" ringing />
         </LegendRow>
       </ul>
     </section>

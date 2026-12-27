@@ -9,7 +9,7 @@ const participant: Participant = { id: 'r', name: 'Миша', color: '#cfe2ff', 
 
 function mountCard(props: { status?: EventStatus; seen?: boolean; ringing?: boolean } = {}) {
   return mount(GuestEventCard, {
-    props: { title: 'Вокал', time: '09:00', place: 'Студия', participants: [participant], status: 'upcoming', ...props },
+    props: { title: 'Вокал', category: 'activity', time: '09:00', place: 'Студия', participants: [participant], status: 'upcoming', ...props },
   })
 }
 

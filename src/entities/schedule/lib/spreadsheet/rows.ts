@@ -2,7 +2,7 @@ import { parseIsoDate, toIsoDate, validateTime, weekdayOf } from '@/shared/lib'
 
 import { CATEGORY_LABELS, PASTEL_COLORS, WEEKDAY_NAMES, WEEKDAY_SHORT, WEEKDAYS } from '../../config'
 import { slugify, uniqueId } from '../ids'
-import { normalizeEvent, ValidationError } from '../validation'
+import { isReminderLead, normalizeEvent, ValidationError } from '../validation'
 
 import { columnOf, COLUMN_ORDER, EVENT_HEADERS, headerKey, PARTICIPANT_HEADERS } from './columns'
 import type { Column } from './columns'
@@ -309,7 +309,7 @@ function parseRow(get: Partial<Record<Column, unknown>>, roster: Roster): RowRes
   let remindBefore: number | undefined
   if (!isBlank(get.remind)) {
     const n = Number(String(get.remind).replace(',', '.'))
-    if (Number.isInteger(n) && n >= 0 && n <= 1440) remindBefore = n
+    if (isReminderLead(n)) remindBefore = n
     else review.push(`Напоминание «${text(get.remind)}» не распознано`)
   }
 

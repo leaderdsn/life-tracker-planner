@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
 import { env } from '@/shared/config'
-import { parseIsoDate } from '@/shared/lib'
+import { parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { createEmptySnapshot, GUEST_CACHE_KEY, PUSH_DELAY_MS, SCHEMA_VERSION, STORAGE_KEY, UNDO_TIMEOUT_MS } from '../config'
 import {
@@ -28,6 +28,7 @@ import {
   uniqueId,
 } from '../lib'
 import type { CompletionSyncState, ImportPlan } from '../lib'
+import { editableEventDetails } from '../lib/sync/sharedSchedule'
 
 import { useDeviceStore } from './deviceStore'
 import { useSyncStore } from './syncStore'
@@ -134,6 +135,7 @@ export const useScheduleStore = defineStore('schedule', () => {
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let pushTimer: ReturnType<typeof setTimeout> | undefined
   let applyingCloud = false
+  let pendingBase: SharedSchedule | undefined
   watch(
     [participants, events, completions, settings],
     () => {
@@ -146,7 +148,9 @@ export const useScheduleStore = defineStore('schedule', () => {
 
   function pushNow() {
     pushTimer = undefined
-    if (isAdmin.value && sync.remoteReceived) void sync.pushSchedule(clone(toShared(snapshot())))
+    const baseline = pendingBase
+    pendingBase = undefined
+    if (isAdmin.value && sync.remoteReceived) void sync.pushSchedule(clone(toShared(snapshot())), baseline)
   }
 
   // Admin publishes changes (last write wins); profiles and completions travel separately.
@@ -154,6 +158,7 @@ export const useScheduleStore = defineStore('schedule', () => {
     [participants, events, settings],
     () => {
       if (!isAdmin.value || applyingCloud) return
+      if (cloud && sync.remoteReceived) pendingBase ??= clone(sync.remoteSchedule ?? toShared(createEmptySnapshot()))
       clearTimeout(pushTimer)
       pushTimer = setTimeout(pushNow, PUSH_DELAY_MS)
     },
@@ -330,6 +335,7 @@ export const useScheduleStore = defineStore('schedule', () => {
     if (!cloud) return
     clearTimeout(pushTimer)
     pushTimer = undefined
+    pendingBase = undefined
     clearTimeout(undoTimer)
     undoSnapshot.value = null
     syncState.stamps = {}
@@ -457,6 +463,62 @@ export const useScheduleStore = defineStore('schedule', () => {
     events.value[index] = normalizeEvent({ ...current, ...patch, id, needsReview: undefined })
   }
 
+  function canEditEvent(event: Pick<ScheduleEvent, 'participantIds'> | undefined) {
+    return Boolean(event && (isAdmin.value || (isParticipant.value && device.canEditAssigned &&
+      device.participantId && event.participantIds.includes(device.participantId))))
+  }
+
+  const canManageOwnEvents = computed(() => cloud && isParticipant.value && !!device.participantId && device.eventManagement !== null)
+
+  function canDeleteOwnEvent(event: ScheduleEvent | undefined) {
+    return Boolean(canManageOwnEvents.value && event && !event.shared && event.participantIds.length === 1 && event.participantIds[0] === device.participantId)
+  }
+
+  function canLeaveSharedEvent(event: ScheduleEvent | undefined) {
+    return Boolean(canManageOwnEvents.value && device.eventManagement === 'own-and-leave' && event &&
+      event.participantIds.length > 1 && device.participantId && event.participantIds.includes(device.participantId))
+  }
+
+  async function prepareRoomEvents() {
+    if (!isAdmin.value || !sync.remoteReceived) throw new Error('Расписание комнаты ещё не загружено')
+    await sync.prepareSchedule(clone(sync.remoteSchedule ?? toShared(createEmptySnapshot())))
+  }
+
+  async function addOwnEvents(list: NewEvent[]) {
+    const id = device.participantId
+    if (!canManageOwnEvents.value || !id) throw new Error('Нет права добавлять занятия')
+    const created = list.map((event) => normalizeEvent({ ...editableEventDetails({ ...event, id: '' }), id: crypto.randomUUID(), participantIds: [id] }))
+    await sync.createOwnEvents(created, id)
+  }
+
+  function canExcludeDates(event: ScheduleEvent | undefined, dates: IsoDate[]) {
+    return !!event?.day && !event.date && dates.length > 0 && dates.every((date) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
+      const day = parseIsoDate(date)
+      return toIsoDate(day) === date && occurrences([event], day, day).length > 0
+    })
+  }
+
+  async function deleteOwnEvent(id: string, dates?: IsoDate[]) {
+    const event = events.value.find((item) => item.id === id)
+    if (!event || !canDeleteOwnEvent(event)) throw new Error('Нет права удалять это занятие')
+    if (dates && !canExcludeDates(event, dates)) throw new Error('На одну из выбранных дат занятия уже нет')
+    await sync.deleteOwnEvent(id, dates ? [...new Set(dates)] : undefined)
+  }
+
+  async function leaveSharedEvent(id: string) {
+    const participantId = device.participantId
+    if (!participantId || !canLeaveSharedEvent(events.value.find((item) => item.id === id))) throw new Error('Нельзя выйти из этого занятия')
+    await sync.leaveSharedEvent(id, participantId)
+  }
+
+  async function editAssignedEvent(id: string, patch: Partial<Omit<ScheduleEvent, 'id'>>) {
+    const event = events.value.find((item) => item.id === id)
+    if (!cloud || !isParticipant.value || !event || !canEditEvent(event)) throw new Error('Нет права редактировать это занятие')
+    const next = normalizeEvent({ ...event, ...editableEventDetails({ ...event, ...patch }) })
+    await sync.updateEventDetails(next)
+  }
+
   function confirmEvent(id: string) {
     assertEditable()
     const e = events.value.find((x) => x.id === id)
@@ -468,6 +530,21 @@ export const useScheduleStore = defineStore('schedule', () => {
     rememberForUndo()
     events.value = events.value.filter((e) => e.id !== id)
     commitCompletions(completions.value.filter((c) => c.eventId !== id))
+  }
+
+  function removeEventOccurrence(id: string, date: IsoDate): boolean {
+    return removeEventOccurrences(id, [date])
+  }
+
+  function removeEventOccurrences(id: string, dates: IsoDate[]): boolean {
+    assertEditable()
+    const event = events.value.find((item) => item.id === id)
+    if (!event || !canExcludeDates(event, dates)) return false
+    rememberForUndo()
+    const selected = new Set(dates)
+    event.excludedDates = [...new Set([...(event.excludedDates ?? []), ...selected])].sort()
+    commitCompletions(completions.value.filter((c) => c.eventId !== id || !selected.has(c.date)))
+    return true
   }
 
   function completionFor(eventId: string, date: IsoDate): Completion | undefined {
@@ -569,8 +646,19 @@ export const useScheduleStore = defineStore('schedule', () => {
     addEvent,
     addEvents,
     updateEvent,
+    canEditEvent,
+    canManageOwnEvents,
+    canDeleteOwnEvent,
+    canLeaveSharedEvent,
+    prepareRoomEvents,
+    addOwnEvents,
+    deleteOwnEvent,
+    leaveSharedEvent,
+    editAssignedEvent,
     confirmEvent,
     removeEvent,
+    removeEventOccurrence,
+    removeEventOccurrences,
     toggleCompletion,
     completionFor,
     updateSettings,

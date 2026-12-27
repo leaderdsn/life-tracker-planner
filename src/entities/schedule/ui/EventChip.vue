@@ -3,7 +3,9 @@ import { computed } from 'vue'
 
 import { readableInkForAll } from '@/shared/lib'
 
+import { CATEGORY_LABELS } from '../config'
 import { isDoneState } from '../lib'
+import EventCategoryIcon from './EventCategoryIcon.vue'
 import { chipBackground, initialsOf } from './participantView'
 
 import type { EffectiveCompletion } from '../lib'
@@ -68,8 +70,9 @@ const stateNotes = computed(() => {
 const ariaLabel = computed(() => {
   const who = props.participants.map((p) => p.name).join(', ')
   const place = props.event.place ? `, ${props.event.place}` : ''
+  const description = props.event.note ? `. Описание: ${props.event.note}` : ''
   const notes = stateNotes.value.length ? `, ${stateNotes.value.join(', ')}` : ''
-  return `${props.event.title}, ${who}, ${timeLabel.value}${place}${notes}${props.readonly ? '' : '. Открыть'}`
+  return `${props.event.title}, ${CATEGORY_LABELS[props.event.category]}, ${who}, ${timeLabel.value}${place}${notes}${description}${props.readonly ? '' : '. Открыть'}`
 })
 </script>
 
@@ -99,11 +102,15 @@ const ariaLabel = computed(() => {
       :aria-label="ariaLabel"
       @click="readonly ? undefined : emit('open')"
     >
-      <span class="event-chip__initials" aria-hidden="true">{{ initials }}</span>
+      <span class="event-chip__markers">
+        <span class="event-chip__initials" aria-hidden="true">{{ initials }}</span>
+        <EventCategoryIcon :category="event.category" />
+      </span>
       <span class="event-chip__body">
         <span class="event-chip__title">{{ event.title }}</span>
         <span v-if="showTime" class="event-chip__meta">{{ timeLabel }}</span>
         <span v-if="event.place" class="event-chip__meta">{{ event.place }}</span>
+        <span v-if="event.note" class="event-chip__description" :title="event.note">{{ event.note }}</span>
       </span>
     </component>
     <span v-if="conflict" class="event-chip__badge event-chip__badge--conflict" title="Пересекается с другим занятием">

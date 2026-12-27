@@ -3,6 +3,7 @@ import { computed, getCurrentScope, onScopeDispose, ref, watch } from 'vue'
 import {
   activeAlarms,
   alarmKey,
+  MAX_REMINDER_LEAD_MS,
   occurrences,
   useDeviceStore,
   useScheduleStore,
@@ -27,7 +28,8 @@ export function useGuestAlarms(roomScreen = false) {
   const ringing = computed(() => {
     if (!roomScreen && device.role !== 'guest') return []
     const today = new Date(now.value)
-    return activeAlarms(occurrences(schedule.events, today, today), sync.acks, schedule.settings, now.value)
+    const until = new Date(now.value + MAX_REMINDER_LEAD_MS)
+    return activeAlarms(occurrences(schedule.events, today, until), sync.acks, schedule.settings, now.value)
   })
 
   // Publish start/stop of each alarm so the admin can see and silence it.
@@ -61,9 +63,9 @@ export function useGuestAlarms(roomScreen = false) {
     for (const key of published) void sync.setRinging(key, null)
   })
 
-  /** The ringing occurrence's sound: first participant's own, else the admin default. */
+  /** Resolve the sound on the local day of playback, including reminders for tomorrow. */
   const soundOf = (occ: Occurrence) =>
-    alarmSoundFor(occ.event, schedule.participants, schedule.settings.alarmSound)
+    alarmSoundFor(occ.event, schedule.participants, schedule.settings.alarmSound, new Date(now.value))
 
   function ack(key: AlarmKey) {
     void sync.ack(key, 'guest')

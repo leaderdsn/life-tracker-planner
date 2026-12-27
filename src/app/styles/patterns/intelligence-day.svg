@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="245" height="178" viewBox="0 0 245 178">
+  <path id="bat" fill="#d5dcff" opacity=".25" d="M18 45c1-10 6-16 16-21-1 7 4 9 8 10l2-5 3 4 3-4 2 5c4-1 9-3 8-10 10 5 15 11 16 21-7-6-13-6-18 0-4-2-8 0-11 8-3-8-7-10-11-8-5-6-11-6-18 0Z"/>
+  <use href="#bat" transform="translate(112 84) rotate(-8 47 39)"/>
+  <use href="#bat" transform="translate(144 8) scale(.65)"/>
+  <path fill="none" stroke="#d5dcff" stroke-width="1.4" opacity=".23" d="M111 67a13 13 0 1 0 26 0 13 13 0 0 0-26 0Zm0 0h26m-13-13q-13 13 0 26m0-26q13 13 0 26"/>
+</svg>

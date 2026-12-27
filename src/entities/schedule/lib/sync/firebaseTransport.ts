@@ -3,7 +3,7 @@ import { databaseKey as encodeKey } from '@/shared/lib'
 import { ALARM_SOUNDS } from '../../config'
 
 import { createEmitter } from './emitter'
-import { parseShared } from './sharedSchedule'
+import { editableEventDetails, encodeEntry, encodeRoomSchedule, mergeScheduleChanges, parseShared } from './sharedSchedule'
 
 import type { FirebaseConfig } from '@/shared/config'
 
@@ -14,6 +14,7 @@ import type {
   DeviceRole,
   ParticipantProfile,
   RingingInfo,
+  ScheduleEvent,
   SharedSchedule,
   SyncStatus,
   SyncedCompletion,
@@ -50,6 +51,7 @@ export class FirebaseTransport implements SyncTransport {
   private config: FirebaseConfig
   private db: Database | null = null
   private base = ''
+  private normalized = false
   private session = 0
   private status: SyncStatus = 'off'
   private unsubs: Unsubscribe[] = []
@@ -99,7 +101,10 @@ export class FirebaseTransport implements SyncTransport {
       }
 
       watch('.info/connected', (on) => this.setStatus(on ? 'online' : 'offline'))
-      watch(`${this.base}/schedule`, (v) => this.scheduleEmitter.emit(parseShared(v)))
+      watch(`${this.base}/schedule`, (v) => {
+        this.normalized = (v as { entriesVersion?: number } | null)?.entriesVersion === 1
+        this.scheduleEmitter.emit(parseShared(v))
+      })
       watch(`${this.base}/ringing`, (v) =>
         this.ringingEmitter.emit(
           decodeMap(v, (r) => ({
@@ -135,6 +140,7 @@ export class FirebaseTransport implements SyncTransport {
     this.unsubs.forEach((u) => u())
     this.unsubs = []
     this.db = null
+    this.normalized = false
     this.setStatus('off')
   }
 
@@ -148,24 +154,64 @@ export class FirebaseTransport implements SyncTransport {
   onCompletions = (cb: (completions: Record<string, SyncedCompletion>) => void) => this.completionsEmitter.on(cb)
 
   private async write(path: string, value: unknown) {
-    if (!this.db) return
+    if (!this.db) throw new Error('Нет подключения к комнате')
     const savedDb = this.db
     const session = this.session
     const base = this.base
     const { ref, set } = await import('firebase/database')
-    if (this.session !== session) return
+    if (this.session !== session) throw new Error('Подключение к комнате изменилось')
     // the database rejects undefined; a JSON round trip drops it
     await set(ref(savedDb, `${base}/${path}`), value === null ? null : JSON.parse(JSON.stringify(value)))
   }
 
-  pushSchedule(schedule: SharedSchedule): Promise<void> {
-    const participants = schedule.participants.map((p) => ({ ...p, pinHash: null }))
-    const settings = { ...schedule.settings, adminPinHash: null }
-    const roster = Object.fromEntries(participants.map((p) => [encodeKey(p.id), p.id]))
-    const assignments = Object.fromEntries(schedule.events.map((e) => [encodeKey(e.id),
-      Object.fromEntries(e.participantIds.filter((id) => Object.prototype.hasOwnProperty.call(roster, encodeKey(id))).map((id) => [encodeKey(id), true])),
-    ]))
-    return this.write('schedule', { ...schedule, participants, settings, roster, assignments })
+  async pushSchedule(schedule: SharedSchedule, baseline?: SharedSchedule): Promise<void> {
+    const db = this.db
+    if (!db) throw new Error('Нет подключения к комнате')
+    const session = this.session
+    const base = this.base
+    const { ref, get, runTransaction } = await import('firebase/database')
+    const target = ref(db, `${base}/schedule`)
+    await get(target) // Hydrate the transaction's local view even when joining a room for the first time.
+    if (session !== this.session) throw new Error('Подключение к комнате изменилось')
+    // Firebase retries on concurrent updates; do not overwrite unrelated participant changes.
+    await runTransaction(target, (raw: unknown) => {
+      const current = parseShared(raw)
+      return encodeRoomSchedule(current && baseline ? mergeScheduleChanges(current, baseline, schedule) : schedule)
+    }, { applyLocally: false })
+  }
+
+  updateEventDetails(event: ScheduleEvent): Promise<void> {
+    const key = encodeKey(event.id)
+    // Keep an explicit empty note so clearing also overrides legacy notes stored outside details.
+    return this.write(this.normalized ? `schedule/entries/${key}/details` : `schedule/eventDetails/${key}`, { ...editableEventDetails(event), note: event.note ?? '' })
+  }
+
+  async createOwnEvents(events: ScheduleEvent[], participantId: string): Promise<void> {
+    const db = this.db
+    if (!db) throw new Error('Нет подключения к комнате')
+    const session = this.session
+    const base = this.base
+    const { ref, update } = await import('firebase/database')
+    if (session !== this.session) throw new Error('Подключение к комнате изменилось')
+    const entries = events.map((event) => [encodeKey(event.id), encodeEntry({ ...event, participantIds: [participantId], shared: undefined })])
+    await update(ref(db, `${base}/schedule/entries`), JSON.parse(JSON.stringify(Object.fromEntries(entries))))
+  }
+
+  async deleteOwnEvent(eventId: string, dates?: string[]): Promise<void> {
+    const entry = `schedule/entries/${encodeKey(eventId)}`
+    if (!dates) return this.write(entry, null)
+    if (!dates.length) return
+    const db = this.db
+    if (!db) throw new Error('Нет подключения к комнате')
+    const session = this.session
+    const base = this.base
+    const { ref, update } = await import('firebase/database')
+    if (session !== this.session) throw new Error('Подключение к комнате изменилось')
+    await update(ref(db, `${base}/${entry}/excluded`), Object.fromEntries(dates.map((date) => [encodeKey(date), true])))
+  }
+
+  leaveSharedEvent(eventId: string, participantId: string): Promise<void> {
+    return this.write(`schedule/entries/${encodeKey(eventId)}/members/${encodeKey(participantId)}`, null)
   }
 
   setRinging(key: AlarmKey, info: RingingInfo | null): Promise<void> {

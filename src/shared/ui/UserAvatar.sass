@@ -20,6 +20,10 @@
   line-height: 1
   user-select: none
 
+  &:has(> .avatar__text)
+    --aero-color: var(--avatar-bg)
+    +ds.aero-color-surface
+
   &--xs
     --avatar-size: 1.25rem
 

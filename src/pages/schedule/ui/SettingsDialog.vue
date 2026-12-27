@@ -8,6 +8,7 @@ import { ImportExportPanel } from '@/features/import-export'
 import { NotificationSettings } from '@/features/notifications'
 import { RoomDevices } from '@/features/room-access'
 import { SyncSettings } from '@/features/sync-settings'
+import { CalendarThemeSettings } from '@/features/toggle-theme'
 import { ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 
@@ -42,6 +43,10 @@ function switchUser() {
 <template>
   <AppDialog v-model:visible="visible" header="Настройки" wide>
     <div class="settings-dialog">
+      <section aria-labelledby="settings-theme">
+        <h3 id="settings-theme" class="settings-dialog__title">Оформление</h3>
+        <CalendarThemeSettings />
+      </section>
       <section aria-labelledby="settings-marks">
         <h3 id="settings-marks" class="settings-dialog__title">Отметки о выполнении</h3>
         <div class="settings-dialog__row">

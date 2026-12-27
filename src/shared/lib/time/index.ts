@@ -1,6 +1,8 @@
 export {
   addDays,
   fromMinutes,
+  isBirthDate,
+  isBirthdayOn,
   minutes,
   normalizeTime,
   parseIsoDate,

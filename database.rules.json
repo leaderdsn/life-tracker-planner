@@ -4,12 +4,38 @@
       "$room": {
         ".read": "auth != null && auth.uid === $room && auth.token.firebase.sign_in_provider === 'password' && auth.token.email != null && !auth.token.email.matches(/.*@participant[.]life-tracker[.]invalid$/)",
         ".write": "auth != null && auth.uid === $room && auth.token.firebase.sign_in_provider === 'password' && auth.token.email != null && !auth.token.email.matches(/.*@participant[.]life-tracker[.]invalid$/)",
+        "themeOptions": {
+          "restricted": {
+            ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists()) || (auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()))",
+            ".validate": "auth != null && auth.uid === $room && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && auth.token.email === 'leaderdsn@yandex.ru' && newData.val() === true"
+          }
+        },
+        "administrators": {
+          ".indexOn": "email",
+          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && query.orderByChild === 'email' && query.equalTo === auth.token.email",
+          "$participant": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && data.child('email').val() === auth.token.email",
+            ".validate": "newData.hasChildren(['email']) && root.child('rooms/'+$room+'/data/schedule/roster/'+$participant).exists()",
+            "email": { ".validate": "newData.isString() && newData.val().length <= 254 && newData.val().matches(/^[^ @]+@[^ @]+[.][^ @]+$/) && !newData.val().matches(/.*@participant[.]life-tracker[.]invalid$/)" },
+            "$other": { ".validate": false }
+          }
+        },
+        "administratorClaims": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && newData.isString() && root.child('rooms/'+$room+'/administrators/'+newData.val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+newData.val()).exists()",
+            ".validate": "newData.isString()"
+          }
+        },
         "accounts": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()",
           "$login": {
             "directory": { ".read": "auth != null" }
           }
         },
         "requests": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()",
           "$device": {
             ".read": "auth != null && auth.uid === $device && auth.token.firebase.sign_in_provider === 'anonymous'",
             ".write": "auth != null && ((!newData.exists() && auth.uid === $device && auth.token.firebase.sign_in_provider === 'anonymous') || (!data.exists() && newData.child('login').isString() && newData.child('login').val().matches(/^[a-z0-9_-]{3,32}$/) && newData.child('status').val() === 'pending' && !newData.child('participantId').exists() && !newData.child('participantKey').exists() && root.child('rooms/'+$room+'/accounts/'+newData.child('login').val()+'/directory/id').isString() && (root.child('rooms/'+$room+'/accounts/'+newData.child('login').val()+'/credential').exists() ? auth.uid === root.child('rooms/'+$room+'/accounts/'+newData.child('login').val()+'/credential').val() && auth.token.firebase.sign_in_provider === 'password' : auth.uid === $device && auth.token.firebase.sign_in_provider === 'anonymous')))",
@@ -24,11 +50,73 @@
           }
         },
         "data": {
-          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && data.child('schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists()",
+          ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && data.child('schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()) || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && data.child('schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists()))",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()",
+          "eventEditors": {
+            "$participant": { ".validate": "newData.val() === true && root.child('rooms/'+$room+'/data/schedule/roster/'+$participant).exists()" }
+          },
+          "eventManagement": {
+            "$participant": { ".validate": "(newData.val() === 'own' || newData.val() === 'own-and-leave') && root.child('rooms/'+$room+'/data/schedule/roster/'+$participant).exists()" }
+          },
+          "schedule": {
+            ".validate": "data.child('entriesVersion').val() !== 1 || newData.child('entriesVersion').val() === 1",
+            "entries": {
+              "$event": {
+                ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/data/schedule/entriesVersion').val() === 1 && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && root.child('rooms/'+$room+'/data/eventManagement/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && ((!data.exists() && newData.child('id').val() === $event && $event.matches(/^[a-f0-9-]{36}$/) && newData.child('owner').val() === root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() && !newData.child('members').exists() && !newData.child('meta').exists() && !newData.child('excluded').exists()) || (!newData.exists() && data.child('owner').val() === root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() && !data.child('members').exists()))",
+                ".validate": "auth.token.firebase.sign_in_provider !== 'anonymous' || (newData.hasChildren(['id','details']) && ((newData.child('owner').isString() && !newData.child('members').exists()) || (!newData.child('owner').exists() && newData.child('members').hasChildren())))",
+                "id": { ".validate": "newData.isString()" },
+                "owner": { ".validate": "newData.isString()" },
+                "meta": {},
+                "members": {
+                  "$member": {
+                    ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && data.val() === true && !newData.exists() && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() === $member && root.child('rooms/'+$room+'/data/schedule/roster/'+$member).exists() && root.child('rooms/'+$room+'/data/eventManagement/'+$member).val() === 'own-and-leave' && !root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/owner').exists()",
+                    ".validate": "newData.val() === true"
+                  }
+                },
+                "excluded": {
+                  "$date": {
+                    ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && newData.val() === true && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && root.child('rooms/'+$room+'/data/eventManagement/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/owner').val() === root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() && root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/details/day').exists()",
+                    ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.val() === true"
+                  }
+                },
+                "details": {
+                  ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && data.exists() && newData.exists() && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && root.child('rooms/'+$room+'/data/eventEditors/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true && (root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/owner').val() === root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() || root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/members/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true)",
+                  ".validate": "auth.token.firebase.sign_in_provider !== 'anonymous' || (newData.hasChildren(['title','start','category']) && (newData.child('day').exists() !== newData.child('date').exists()) && (!newData.child('end').exists() || newData.child('end').val() > newData.child('start').val()))",
+                  "title": { ".validate": "auth.token.firebase.sign_in_provider !== 'anonymous' || (newData.isString() && newData.val().length <= 500 && newData.val().matches(/.*[^ ].*/))" },
+                  "start": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
+                  "end": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
+                  "day": { ".validate": "newData.isString() && newData.val().matches(/^(mon|tue|wed|thu|fri|sat|sun)$/)" },
+                  "date": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+                  "place": { ".validate": "auth.token.firebase.sign_in_provider !== 'anonymous' || (newData.isString() && newData.val().length <= 500)" },
+                  "category": { ".validate": "auth.token.firebase.sign_in_provider !== 'anonymous' || (newData.isString() && newData.val().matches(/^(activity|study|routine|logistics|work|leisure|sport|health|household)$/))" },
+                  "note": { ".validate": "newData.isString() && (auth.token.firebase.sign_in_provider !== 'anonymous' || newData.val().length <= 4000)" },
+                  "remindBefore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1440 && newData.val() % 1 === 0" },
+                  "$other": { ".validate": false }
+                },
+                "$other": { ".validate": false }
+              }
+            },
+            "eventDetails": {
+              "$event": {
+                ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && newData.exists() && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && root.child('rooms/'+$room+'/data/eventEditors/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true && root.child('rooms/'+$room+'/data/schedule/assignments/'+$event+'/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true",
+                ".validate": "newData.hasChildren(['title','start','category']) && (newData.child('day').exists() !== newData.child('date').exists()) && (!newData.child('end').exists() || newData.child('end').val() > newData.child('start').val())",
+                "title": { ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/.*[^ ].*/)" },
+                "start": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
+                "end": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
+                "day": { ".validate": "newData.isString() && newData.val().matches(/^(mon|tue|wed|thu|fri|sat|sun)$/)" },
+                "date": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+                "place": { ".validate": "newData.isString() && newData.val().length <= 500" },
+                "category": { ".validate": "newData.isString() && newData.val().matches(/^(activity|study|routine|logistics|work|leisure|sport|health|household)$/)" },
+                "note": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+                "remindBefore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1440 && newData.val() % 1 === 0" },
+                "$other": { ".validate": false }
+              }
+            }
+          },
           "completions": {
             "$event": {
               "$date": {
-                ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && root.child('rooms/'+$room+'/data/schedule/assignments/'+$event+'/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true && (!newData.exists() || newData.child('by').val() === 'participant')",
+                ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists() && (root.child('rooms/'+$room+'/data/schedule/entriesVersion').val() === 1 ? (!root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/excluded/'+$date).exists() && (root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/owner').val() === root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() || root.child('rooms/'+$room+'/data/schedule/entries/'+$event+'/members/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true)) : root.child('rooms/'+$room+'/data/schedule/assignments/'+$event+'/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).val() === true) && (!newData.exists() || newData.child('by').val() === 'participant')",
                 ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['status','by','at']) && (newData.child('status').val() === 'done' || newData.child('status').val() === 'skipped') && (newData.child('by').val() === 'admin' || newData.child('by').val() === 'participant') && newData.child('at').isNumber()",
                 "status": {}, "by": {}, "at": {}, "$other": { ".validate": false }
               }

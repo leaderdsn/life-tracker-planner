@@ -36,4 +36,17 @@ describe('ScheduleWeek и вкладка «Все»', () => {
     expect(wrapper.text()).toContain('Секретное')
     expect(wrapper.findAll('.event-chip__badge--hidden')).toHaveLength(1)
   })
+
+  it('передаёт дату открытой карточки и скрывает только выбранный повтор', async () => {
+    const wrapper = mountWeek('all')
+    await wrapper.get('button.event-chip__main').trigger('click')
+    expect(wrapper.emitted('open-event')).toEqual([['a', ANCHOR]])
+
+    useScheduleStore().removeEventOccurrence('a', ANCHOR)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).not.toContain('Вокал')
+
+    await wrapper.setProps({ anchor: '2026-03-09' })
+    expect(wrapper.text()).toContain('Вокал')
+  })
 })

@@ -38,6 +38,8 @@ export const useDeviceStore = defineStore('device', () => {
   const role = ref<DeviceRole>(env.firebase ? 'participant' : initial.role)
   const householdId = ref<string | null>(env.firebase ? null : initial.householdId)
   const participantId = ref<string | null>(env.firebase ? null : initial.participantId)
+  const canEditAssigned = ref(false)
+  const eventManagement = ref<'own' | 'own-and-leave' | null>(null)
   const muted = ref(initial.muted)
 
   /** participant role without a participant: the login screen is due */
@@ -109,5 +111,5 @@ export const useDeviceStore = defineStore('device', () => {
     participantId.value = null
   }
 
-  return { role, householdId, participantId, muted, soundOff, needsLogin, toggleMuted, setRole, setHousehold, useRoomSession, loginParticipant, loginAdmin, logout }
+  return { role, householdId, participantId, canEditAssigned, eventManagement, muted, soundOff, needsLogin, toggleMuted, setRole, setHousehold, useRoomSession, loginParticipant, loginAdmin, logout }
 })

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="184" viewBox="0 0 248 184">
+  <g opacity=".37" transform="translate(42 46) rotate(-12)">
+    <path d="M-13 1q-1-20 13-20T13 1L-14 29m1-28 27 28" fill="none" stroke="#eea545" stroke-width="9"/>
+    <path d="M-13 1q-1-20 13-20T13 1L-14 29m1-28 27 28" fill="none" stroke="#2c2119" stroke-width="4.8"/>
+    <path d="M-13 1q-1-20 13-20T13 1L-14 29m1-28 27 28" fill="none" stroke="#eea545" stroke-width="1.2"/>
+  </g>
+  <g opacity=".4" transform="translate(175 112)">
+    <path d="M-37 12q14 10 37 0t37 0" fill="none" stroke="#e8ab57" stroke-width="7"/>
+    <path d="M-37 12q14 10 37 0t37 0" fill="none" stroke="#312019" stroke-width="3"/>
+    <path d="m0-23 6.1 14.8 16 1.3L10 3.5l3.8 15.7L0 10.7l-13.8 8.5L-10 3.5l-12.1-10.4 16-1.3Z" fill="#d05456" stroke="#ffd597" stroke-width="1.1"/>
+    <path d="M0-23V0l-22.1-6.9L0 0l-13.8 19.2L0 0l13.8 19.2L0 0l22.1-6.9" fill="none" stroke="#ffae85" stroke-width=".8"/>
+    <circle r="6.4" fill="#ffce85" stroke="#803338" stroke-width="1.2"/>
+  </g>
+  <g fill="#f6ce8f" opacity=".31">
+    <text x="88" y="137" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">9 МАЯ</text>
+    <path d="m156 33 2 5 5 1-4 3 1.5 5-4.5-3-4.5 3 1.5-5-4-3 5-1Z"/>
+  </g>
+</svg>

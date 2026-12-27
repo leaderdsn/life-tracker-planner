@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="192" viewBox="0 0 246 192">
+  <defs>
+    <g id="ribbon">
+      <path fill="var(--back, #e99163)" d="M16 3C10 9 4 13 4 19c0 3 2 6 6 7-4-8 11-13 13-21ZM27 27c6 4-2 8-11 11C4 42 2 47 7 53c1-5 8-7 17-11 12-5 14-11 8-16ZM25 54c5 4-1 8-10 12C6 70 4 74 9 79c2-5 7-6 14-10 8-4 12-9 7-14ZM24 77c5 6-7 10-13 17-4 5-2 10 5 15-3-6-2-9 3-13 7-5 14-11 10-18Z"/>
+      <path fill="var(--front, #ffe2a0)" d="M5 18c1 5 11 4 21 6 6 1 9 4 8 8-3-3-10-2-20-3-8-1-12-5-9-11ZM6 48c4 4 13 2 21 4 6 2 7 6 4 9-4-4-12-2-19-3-6-1-8-5-6-10ZM8 75c4 3 11 1 18 2 5 1 7 5 4 9-3-5-10-2-16-3-5-1-7-4-6-8Z"/>
+      <path fill="#fff" opacity=".55" d="M9 24c8 2 17 0 22 5-7-3-15 0-22-5Zm1 29c7 2 13-1 19 4-7-2-14 0-19-4Z"/>
+    </g>
+  </defs>
+  <g opacity=".42">
+    <use href="#ribbon" transform="translate(24 9) rotate(-12 18 45)"/>
+    <use href="#ribbon" style="--front:#a8e7ff;--back:#6fa1e2" transform="translate(163 68) rotate(15 18 45) scale(.85)"/>
+    <use href="#ribbon" style="--front:#ffbfdc;--back:#f181a3" transform="translate(100 109) rotate(-14 18 45) scale(.57)"/>
+  </g>
+</svg>

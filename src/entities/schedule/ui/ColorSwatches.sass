@@ -8,14 +8,24 @@
   +ds.media(sm)
     grid-template-columns: repeat(8, minmax(2.75rem, 1fr))
 
+  &__palette
+    display: grid
+    gap: ds.$space-2
+
+  &__title
+    color: var(--app-ink-muted)
+    font-size: ds.$font-size-sm
+    font-weight: 600
+
   &__item
     display: grid
     place-items: center
     min-width: 2.75rem
     min-height: 2.75rem
-    border: 2px solid color-mix(in srgb, var(--app-chip-ink) 18%, transparent)
-    border-radius: ds.$radius-md
-    color: var(--app-chip-ink)
+    border: 1px solid color-mix(in srgb, var(--aero-color) 45%, #222b38)
+    border-radius: ds.$radius-sm
+    +ds.aero-color-surface
+    color: var(--swatch-ink, var(--app-chip-ink))
     font-size: 1.1rem
     cursor: pointer
 
@@ -24,20 +34,22 @@
 
     &.is-selected
       border-color: var(--app-ink)
-      box-shadow: var(--app-glow)
+      --aero-outer-shadow: var(--app-glow)
 
 .color-swatches-field
   display: grid
   gap: ds.$space-3
 
+.color-swatches__picker
+  display: flex
+  align-items: center
+  justify-self: start
+  gap: ds.$space-2
+  font-size: ds.$font-size-sm
+  cursor: pointer
+
 .color-swatches__custom
   position: relative
-  background: var(--app-surface-muted)
-  border-style: dashed
-
-  &.is-custom
-    border-style: solid
-    color: var(--swatch-ink, var(--app-chip-ink))
 
   &:focus-within
     +ds.focus-ring

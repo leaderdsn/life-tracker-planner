@@ -11,6 +11,36 @@ export type AlarmSoundName =
   | 'drops'
   | 'beep'
   | 'digital'
+  | 'glass'
+  | 'gong'
+  | 'woodblock'
+  | 'ticktock'
+  | 'bubbles'
+  | 'wind'
+  | 'pulse'
+  | 'radar'
+  | 'doubletone'
+  | 'celesta'
+  | 'handpan'
+  | 'vibraphone'
+  | 'flute'
+  | 'shimmer'
+  | 'nightwave'
+  | 'click'
+  | 'tap'
+  | 'pluck'
+  | 'pop'
+  | 'token'
+  | 'snap'
+  | 'knock'
+  | 'buzzer'
+  | 'sweep'
+  | 'klaxon'
+  | 'pager'
+  | 'tripleburst'
+  | 'rise'
+
+export type PlaybackSound = AlarmSoundName | 'birthday'
 
 export type Note = {
   freq: number
@@ -28,6 +58,7 @@ const SILENT = 0.0001
 
 let context: AudioContext | null = null
 let loopTimer: ReturnType<typeof setInterval> | undefined
+let stopLoopVoice: (() => void) | undefined
 
 function getContext(): AudioContext | null {
   if (context) return context
@@ -69,6 +100,9 @@ const DROPS: [number, number][] = [
 ]
 
 const chirp = (at: number, freq: number, to: number): Note => ({ freq, to, at, length: 0.11, gain: 0.3, attack: 0.01 })
+
+const pattern = (steps: [at: number, freq: number][], tone: Omit<Note, 'at' | 'freq'>): Note[] =>
+  steps.map(([at, freq]) => ({ ...tone, at, freq }))
 
 export const SOUND_GENERATORS: Readonly<Record<AlarmSoundName, () => Note[]>> = {
   chime: () => [E5, G5, C6].map((freq, index) => ({ freq, at: index * 0.18, length: 1.2, gain: 0.5 })),
@@ -123,20 +157,89 @@ export const SOUND_GENERATORS: Readonly<Record<AlarmSoundName, () => Note[]>> = 
         gain: 0.16,
       })),
     ),
+  glass: () => [0, 0.55].flatMap((at, i) => struck(1180 + i * 143, at, 0.95, 0.36, 2.71)),
+  gong: () => [
+    { freq: 169, at: 0, length: 1.8, gain: 0.45, attack: 0.03 },
+    { freq: 281, at: 0, length: 1.4, gain: 0.22, attack: 0.05, to: 268 },
+    { freq: 615, at: 0, length: 0.68, gain: 0.12 },
+  ],
+  woodblock: () => [0, 0.15, 0.69].flatMap((at, i) => struck(i === 1 ? 520 : 690, at, 0.13, 0.46, 1.62)),
+  ticktock: () => [0, 0.38, 0.76, 1.14].map((at, i): Note => ({
+    freq: i % 2 ? 410 : 1100, at, length: 0.065, type: 'triangle', gain: 0.34, attack: 0.003,
+  })),
+  bubbles: () => [0, 0.24, 0.4, 0.78].map((at, i) => ({
+    freq: 310 + i * 80, to: 540 + i * 60, at, length: 0.17, gain: 0.32, attack: 0.035,
+  })),
+  wind: () => [
+    { freq: 285, to: 360, at: 0, length: 1.65, gain: 0.28, attack: 0.58, type: 'triangle' },
+    { freq: 573, to: 715, at: 0.14, length: 1.4, gain: 0.1, attack: 0.48 },
+  ],
+  pulse: () => [0, 0.17, 0.6, 0.77].map((at): Note => ({
+    freq: 390, to: 305, at, length: 0.12, type: 'triangle', gain: 0.55,
+  })),
+  radar: () => [0, 0.48, 0.96].map((at) => ({
+    freq: 1350, to: 790, at, length: 0.23, gain: 0.36, attack: 0.025,
+  })),
+  doubletone: () => [0, 0.67].flatMap((at): Note[] => [
+    { freq: 740, at, length: 0.16, type: 'triangle', gain: 0.33 },
+    { freq: 980, at, length: 0.16, gain: 0.24 },
+  ]),
+  celesta: () => [932, 664, 1113].flatMap((freq, i) => struck(freq, i * 0.31, 0.8, 0.38, 2.98)),
+  handpan: () => [0, 0.39, 0.61].flatMap((at, i) => struck(i === 1 ? 353 : 266, at, 1.15, 0.42, 2.02)),
+  vibraphone: () => [0, 0.48].flatMap((at, i) => struck(i === 0 ? 445 : 593, at, 1.1, 0.36, 3.9)),
+  flute: () => pattern([[0, 545], [0.56, 630]], { length: 0.57, gain: 0.28, attack: 0.16 }),
+  shimmer: () => pattern([[0, 680], [0.14, 686], [0.37, 1040]], { length: 1.2, gain: 0.16, attack: 0.3 }),
+  nightwave: () => [
+    { freq: 210, to: 255, at: 0, length: 1.85, gain: 0.3, type: 'triangle', attack: 0.42 },
+    { freq: 422, to: 385, at: 0.52, length: 1.25, gain: 0.13, attack: 0.38 },
+  ],
+  click: () => pattern([[0, 1690], [0.13, 1440], [0.83, 1690]], { length: 0.025, gain: 0.3, attack: 0.002, type: 'triangle' }),
+  tap: () => pattern([[0, 410], [0.35, 510], [0.81, 410]], { length: 0.055, gain: 0.42, attack: 0.004 }),
+  pluck: () => pattern([[0, 620], [0.7, 620]], { length: 0.19, gain: 0.36, attack: 0.007, type: 'triangle' }),
+  pop: () => [0, 0.74].map((at) => ({ freq: 560, to: 200, at, length: 0.1, gain: 0.35, attack: 0.019 })),
+  token: () => pattern([[0, 930], [0.08, 1460], [0.72, 1860]], { length: 0.105, gain: 0.27, attack: 0.006 }),
+  snap: () => pattern([[0, 2100], [0.42, 1880], [0.82, 2100]], { length: 0.035, gain: 0.19, attack: 0.002, type: 'sawtooth' }),
+  knock: () => pattern([[0, 220], [0.14, 261], [0.64, 220]], { length: 0.19, gain: 0.45, attack: 0.004, type: 'triangle' }),
+  buzzer: () => pattern([[0, 270], [0.57, 270]], { length: 0.29, type: 'square', gain: 0.23 }),
+  sweep: () => [0, 0.65].map((at): Note => ({ freq: 570, to: 1250, at, length: 0.34, gain: 0.3, type: 'triangle' })),
+  klaxon: () => pattern([[0, 455], [0.52, 380], [1.04, 455]], { length: 0.39, gain: 0.2, attack: 0.03, type: 'sawtooth' }),
+  pager: () => pattern([[0, 1390], [0.14, 960], [0.75, 1390], [0.89, 960]], { length: 0.1, gain: 0.21, type: 'square' }),
+  tripleburst: () => pattern([[0, 1050], [0.18, 1050], [0.36, 1050], [0.97, 1050]], { length: 0.12, gain: 0.31, type: 'triangle' }),
+  rise: () => pattern([[0, 540], [0.46, 710], [0.92, 940]], { length: 0.3, gain: 0.29, attack: 0.06, type: 'sawtooth' }),
 }
 
-export function soundDuration(sound: AlarmSoundName): number {
-  return Math.max(...SOUND_GENERATORS[sound]().map((note) => note.at + note.length))
+// Mildred J. Hill, “Good-Morning to All”, Song Stories for the Kindergarten,
+// Clayton F. Summy, 1896, p. 3: https://archive.org/download/SongStoriesForTheKindergarten/ss015.gif
+function birthdayNotes(): Note[] {
+  const melody = [
+    [62, 1], [64, 1], [62, 1], [67, 1], [66, 2],
+    [62, 1], [64, 1], [62, 1], [69, 1], [67, 2],
+    [62, 1], [74, 1], [71, 1], [67, 1], [66, 1], [64, 1],
+    [72, 1], [71, 1], [67, 1], [69, 1], [67, 2],
+  ] as const
+  const beat = 0.3
+  let at = 0
+  return melody.map(([pitch, beats]) => {
+    const note: Note = { freq: 440 * 2 ** ((pitch - 69) / 12), at, length: beat * beats * 0.95, gain: 0.48, type: 'triangle' }
+    at += beat * beats
+    return note
+  })
 }
 
-function schedule(ctx: AudioContext, sound: AlarmSoundName, volume: number) {
+function notesFor(sound: PlaybackSound): Note[] {
+  return sound === 'birthday' ? birthdayNotes() : (SOUND_GENERATORS[sound] ?? SOUND_GENERATORS.chime)()
+}
+
+export function soundDuration(sound: PlaybackSound): number {
+  return Math.max(...notesFor(sound).map((note) => note.at + note.length))
+}
+
+function schedule(ctx: AudioContext, sound: PlaybackSound, volume: number) {
   const master = ctx.createGain()
   master.gain.value = clamp01(volume)
   master.connect(ctx.destination)
   const origin = ctx.currentTime + 0.02
-  const generate = SOUND_GENERATORS[sound] ?? SOUND_GENERATORS.chime
-
-  for (const note of generate()) {
+  for (const note of notesFor(sound)) {
     const osc = ctx.createOscillator()
     const env = ctx.createGain()
     const start = origin + note.at
@@ -151,6 +254,7 @@ function schedule(ctx: AudioContext, sound: AlarmSoundName, volume: number) {
     osc.start(start)
     osc.stop(start + note.length + 0.05)
   }
+  return () => master.disconnect()
 }
 
 /** Must be called from a user gesture; browsers keep audio suspended until then. */
@@ -167,22 +271,32 @@ export async function unlockAudio(): Promise<boolean> {
   return ctx.state === 'running'
 }
 
-export function playOnce(sound: AlarmSoundName, volume: number): void {
+function play(sound: PlaybackSound, volume: number) {
   const ctx = getContext()
   if (!ctx) return
   if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
-  schedule(ctx, sound, volume)
+  return schedule(ctx, sound, volume)
 }
 
-export function playLoop(sound: AlarmSoundName, volume: number, intervalMs = LOOP_INTERVAL_MS): void {
+export function playOnce(sound: PlaybackSound, volume: number): void {
+  play(sound, volume)
+}
+
+export function playLoop(sound: PlaybackSound, volume: number, intervalMs = LOOP_INTERVAL_MS): void {
   stopLoop()
-  playOnce(sound, volume)
-  loopTimer = setInterval(() => playOnce(sound, volume), intervalMs)
+  const repeat = () => {
+    stopLoopVoice?.()
+    stopLoopVoice = play(sound, volume)
+  }
+  repeat()
+  loopTimer = setInterval(repeat, sound === 'birthday' ? Math.max(intervalMs, soundDuration(sound) * 1000 + 500) : intervalMs)
 }
 
 export function stopLoop(): void {
   clearInterval(loopTimer)
   loopTimer = undefined
+  stopLoopVoice?.()
+  stopLoopVoice = undefined
 }
 
 export function isLooping(): boolean {

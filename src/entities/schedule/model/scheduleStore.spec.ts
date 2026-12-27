@@ -108,6 +108,36 @@ describe('participants', () => {
 })
 
 describe('events and the derived grid', () => {
+  it('excludes selected weeks together, rejects an invalid selection, and restores them in one undo', () => {
+    const store = makeStore()
+    const event = store.addEvent(newEvent())
+    expect(store.removeEventOccurrences(event.id, ['2024-03-04', '2024-03-05'])).toBe(false)
+    expect(event.excludedDates).toBeUndefined()
+
+    expect(store.removeEventOccurrences(event.id, ['2024-03-18', '2024-03-04'])).toBe(true)
+    expect(store.events.find((item) => item.id === event.id)?.excludedDates).toEqual(['2024-03-04', '2024-03-18'])
+    expect(store.undo()).toBe(true)
+    expect(store.events.find((item) => item.id === event.id)?.excludedDates).toBeUndefined()
+  })
+
+  it('excludes just one occurrence and restores it together with its completion on undo', () => {
+    const store = makeStore()
+    const event = store.addEvent(newEvent())
+    store.toggleCompletion(event.id, '2024-03-04')
+    store.toggleCompletion(event.id, '2024-03-11')
+
+    expect(store.removeEventOccurrence(event.id, '2024-03-05')).toBe(false)
+    expect(store.removeEventOccurrence(event.id, '2024-03-04')).toBe(true)
+    expect(store.removeEventOccurrence(event.id, '2024-03-04')).toBe(false)
+    expect(store.events.find((item) => item.id === event.id)?.excludedDates).toEqual(['2024-03-04'])
+    expect(store.completionFor(event.id, '2024-03-04')).toBeUndefined()
+    expect(store.completionFor(event.id, '2024-03-11')?.status).toBe('done')
+
+    expect(store.undo()).toBe(true)
+    expect(store.events.find((item) => item.id === event.id)?.excludedDates).toBeUndefined()
+    expect(store.completionFor(event.id, '2024-03-04')?.status).toBe('done')
+  })
+
   it('removes the 14:00 row when its only event is deleted', () => {
     const store = makeStore()
     const only = store.addEvent(newEvent({ start: '14:07' }))

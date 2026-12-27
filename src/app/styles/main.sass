@@ -1,5 +1,9 @@
+@use './CalendarThemes'
+
 // Global styles. Unlayered styles (scoped component styles) always win over layered ones.
 @layer reset, primevue, app
+
++CalendarThemes.apply
 
 @layer reset
   *,
@@ -33,6 +37,7 @@
     --app-border-strong: #d8d2e4
     --app-ink: #26233b
     --app-ink-muted: #5f5a78
+    --app-scrollbar-thumb: #817588
     --app-accent: #6657cc
     --app-accent-strong: #5446b3
     --app-accent-contrast: #ffffff
@@ -79,6 +84,7 @@
     --app-border-strong: #403b66
     --app-ink: #ece9f7
     --app-ink-muted: #b3aecd
+    --app-scrollbar-thumb: #a59aaf
     --app-accent: #b3a9f0
     --app-accent-strong: #cdc6f7
     --app-accent-contrast: #1c1740
@@ -114,6 +120,24 @@
 
     &.app-dark
       color-scheme: dark
+
+  @media (forced-colors: none)
+    :where(*)
+      scrollbar-width: thin
+      scrollbar-color: var(--app-scrollbar-thumb) transparent
+
+    @supports not ((scrollbar-width: thin) and (scrollbar-color: red transparent))
+      ::-webkit-scrollbar
+        width: 7px
+        height: 7px
+
+      ::-webkit-scrollbar-track,
+      ::-webkit-scrollbar-corner
+        background: transparent
+
+      ::-webkit-scrollbar-thumb
+        border-radius: ds.$radius-full
+        background: var(--app-scrollbar-thumb)
 
   body
     min-height: 100dvh
@@ -186,6 +210,10 @@
     border-radius: ds.$radius-md
     background: var(--app-surface)
     transition: border-color ds.$transition-fast, box-shadow ds.$transition-fast
+
+  .p-datepicker:has(> .p-datepicker-dropdown) > .p-datepicker-input
+    border-start-end-radius: 0
+    border-end-end-radius: 0
 
   .p-dialog-mask
     background: var(--app-overlay)

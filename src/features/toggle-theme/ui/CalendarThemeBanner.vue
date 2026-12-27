@@ -1,0 +1,147 @@
+<script setup lang="ts">
+import { unityMonument } from '@/shared/styles'
+
+import { CALENDAR_THEMES } from '../config/calendarThemes'
+import { useCalendarThemeStore } from '../model/calendarThemeStore'
+
+import specialForcesEmblem from './special-forces-emblem.png'
+
+const themes = useCalendarThemeStore()
+</script>
+
+<template>
+  <div v-if="themes.active !== 'standard'" class="calendar-theme-banner" :data-motif="themes.active">
+    <img v-if="themes.active === 'special-forces-day'" :src="specialForcesEmblem" width="96" height="48" alt="">
+    <img v-else-if="themes.active === 'unity-day'" :src="`${unityMonument}#badge`" width="96" height="48" alt="Памятник Минину и Пожарскому">
+    <svg v-else viewBox="0 0 96 48" width="96" height="48" aria-hidden="true" focusable="false">
+      <g v-if="themes.active === 'winter'">
+        <path
+          v-for="angle in [0, 60, 120, 180, 240, 300]"
+          :key="angle"
+          d="M48 24V4m0 6-4-4m4 4 4-4m-4 11-7-6m7 6 7-6"
+          :transform="`rotate(${angle} 48 24)`"
+        />
+        <path class="tint" d="m48 18 5.2 3v6L48 30l-5.2-3v-6Z" />
+        <path class="detail" d="M20 6v14m-6-10 12 7m0-7-12 7m6-10-2-2m2 2 2-2M74 29v14m-6-10 12 7m0-7-12 7m6 1-2 2m2-2 2 2" />
+      </g>
+      <g v-else-if="themes.active === 'spring'">
+        <path d="M45 42c8-11 0-19 7-29M45 34C30 35 25 26 26 20c11 0 18 5 19 14Zm2-10c1-10 8-15 18-17-1 8-7 16-18 17Z" />
+        <path class="detail" d="M22 9v8m-4-4h8m42 21h7m-3.5-3.5v7" />
+      </g>
+      <g v-else-if="themes.active === 'summer'">
+        <circle class="tint" cx="48" cy="18" r="9" />
+        <path d="M48 4v3m14 11h4m-32 0h-4m9-10-3-3m21 3 3-3M20 33q7-6 14 0t14 0 14 0 14 0M26 41q7-6 14 0t14 0 14 0" />
+      </g>
+      <g v-else-if="themes.active === 'autumn'">
+        <path class="tint" d="M61 7c-18 2-31 13-27 21 5 12 23 9 27-21Z" />
+        <path d="M29 41c3-10 10-17 23-25m-13 12 10 1m-6-5v-6" />
+        <path class="detail" d="M21 13c4 0 6 3 5 6-4 0-6-3-5-6ZM70 28c6 0 8 3 7 6-4 1-7-2-7-6Z" />
+      </g>
+      <g v-else-if="themes.active === 'new-year'">
+        <path class="tint" d="m42 8 3 6h7l-6 5 2 7-6-4-6 4 2-7-6-5h7Z" />
+        <circle cx="58" cy="30" r="11" />
+        <path d="M54 19v-5h8v5m-4-5V7m-9 24q9-8 18 0" />
+        <path class="detail" d="M20 26v12m-6-6h12m50-22v10m-5-5h10" />
+      </g>
+      <g v-else-if="themes.active === 'womens-day'">
+        <path class="tint" d="M47 13c-5-12-17-4-11 4-10-2-13 10-3 12 2 9 14 8 15-1 8 6 16-4 8-10 3-10-7-15-9-5Z" />
+        <path d="M46 33v10m0-5q10-8 18-5m-18 7q-8-6-15-4" />
+        <circle cx="45" cy="22" r="3" />
+        <path class="detail" d="M66 10v12m-6-6h12" />
+      </g>
+      <g v-else-if="themes.active === 'february-23'">
+        <path class="tint" d="m48 6 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" />
+        <path class="detail" d="M24 18q-6 15 8 22m40-22q6 15-8 22m-44-13 5 2m46 0 5-2" />
+      </g>
+      <g v-else-if="themes.active === 'victory-day'">
+        <path d="M11 29c13 10 25-10 37-1s25-9 37-2" stroke="#e9a549" stroke-width="8" />
+        <path d="M11 27c13 10 25-10 37-1s25-9 37-2m-74 7c13 10 25-10 37-1s25-9 37-2" stroke="#33231c" stroke-width="1.7" />
+        <path d="m48 4 5.2 12.1 13.1 1-10 8.6 3.1 12.8L48 31.7l-11.4 6.8 3.1-12.8-10-8.6 13.1-1Z" fill="#b73a3f" stroke="#ffd6a2" />
+        <path d="M48 4v20L29.7 17.1 48 24l-11.4 14.5L48 24l11.4 14.5L48 24l18.3-6.9" stroke="#ff9c78" stroke-width=".8" />
+        <circle cx="48" cy="24" r="4.7" fill="#f2bd78" stroke="#693238" stroke-width="1" />
+      </g>
+      <g v-else-if="themes.active === 'russia-day'">
+        <path d="M48 42 27 23C13 10 34-3 48 13 62-3 83 10 69 23Z" fill="#d33f54" stroke="#fff2e5" />
+        <path d="M25 15C25 6 37 2 48 13 59 2 71 6 71 15c0 6-9 13-23 23C34 28 25 21 25 15Z" fill="#397dca" stroke="none" />
+        <path d="M29 14C29 8 38 6 48 16 58 6 67 8 67 14c0 6-8 11-19 20-11-9-19-14-19-20Z" fill="#fff6ee" stroke="none" />
+        <path d="M48 30c-9-7-15-12-15-16 0-3 5-5 15 5 10-10 15-8 15-5 0 4-6 9-15 16Z" fill="#536590" stroke="none" />
+        <path class="detail" d="M21 19v8m-4-4h8m48 9h8m-4-4v8" />
+      </g>
+      <g v-else-if="themes.active === 'airborne-day'">
+        <path class="tint" d="M26 25c1-9 9-16 22-16s21 7 22 16q-6-5-11 0-6-5-11 0-5-5-11 0-5-5-11 0Z" />
+        <path d="M37 24c0-7 5-12 11-15 6 3 11 8 11 15m-30 0 19 17 19-17m-30 0 11 17 11-17" />
+        <path class="detail" d="M16 14h6m-3-3v6m53 15h8" />
+      </g>
+      <g v-else-if="themes.active === 'intelligence-day'">
+        <circle cx="48" cy="24" r="20" />
+        <circle class="tint" cx="48" cy="24" r="14.5" stroke-width="1.2" />
+        <path class="detail" stroke-width="1.05" d="M48 9.5c-10 7-10 22 0 29m0-29c10 7 10 22 0 29M34 28h28m-25 5q11-7 22 0" />
+        <path fill="currentColor" stroke="none" d="M33.5 26c-1-6 1-11.2 6.5-15-.1 4.5 1.5 7 5 7.6l1-3.1 2 2 2-2 1 3.1c3.5-.6 5.1-3.1 5-7.6 5.5 3.8 7.5 9 6.5 15-2.6-3.2-6.3-3.1-8.6.1-2.2-1.6-4.1-.6-5.9 4.3-1.8-4.9-3.7-5.9-5.9-4.3-2.3-3.2-6-3.3-8.6-.1Z" />
+      </g>
+      <g v-else-if="themes.active === 'kupala'">
+        <path class="tint" d="M47 38c-12 0-17-8-12-16 2 6 5 6 5 6-1-9 5-16 12-21-2 10 9 12 9 21 0 6-6 10-14 10Z" />
+        <path d="m41 41 13-6m0 6-13-6m5 0c-2-4 2-6 4-9 3 4 4 7 1 10" />
+        <path class="detail" d="M25 14v8m-4-4h8m42-1v8m-4-4h8" />
+      </g>
+      <g v-else-if="themes.active === 'easter'">
+        <path class="tint" d="M35 21q-2-5 3-7c3-8 18-8 21 0q5 2 3 7l-2 18H37Z" />
+        <path d="M35 21q2.25-2.5 4.5 0t4.5 0 4.5 0 4.5 0 4.5 0 4.5 0m-29 18h31" />
+        <path class="detail" d="m42 15 2-1m4 2 2-2m4 1 2 1M42 27v7m6-8v9m6-8v7" />
+        <path class="tint" d="M31 33c0 4-3 7-7 7s-7-3-7-7c0-5 4-12 7-12s7 7 7 12Zm48 0c0 4-3 7-7 7s-7-3-7-7c0-5 4-14 7-14s7 9 7 14Z" />
+        <path d="m18 31 3 2 3-2 3 2 3-2m-11 5q5 3 10 0m38-8q5 3 10 0m-11 8q6 3 12 0m-8-4 2-1 2 1-2 1Z" />
+      </g>
+      <g v-else-if="themes.active === 'maslenitsa'">
+        <ellipse class="tint" cx="48" cy="22" rx="17" ry="6" />
+        <path d="M31 22v11c0 4 8 7 17 7s17-3 17-7V22M31 28c0 4 8 7 17 7s17-3 17-7" />
+        <path class="detail" d="M44 13q-4-3 0-6m8 6q-4-3 0-6m19 9 5-3m-51 3-5-3" />
+      </g>
+      <g v-else-if="themes.active === 'birthday'">
+        <path class="tint" d="M30 38V28a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v10Z" />
+        <path d="M30 30q4.5-5 9 0t9 0 9 0 9 0M26 39h44M39 22v-6m9 6v-8m9 8v-6" />
+        <path class="tint" d="M39 8c0 2-3 3-3 5a3 3 0 0 0 6 0c0-2-3-3-3-5Zm9-3c0 2-3 3-3 5a3 3 0 0 0 6 0c0-2-3-3-3-5Zm9 3c0 2-3 3-3 5a3 3 0 0 0 6 0c0-2-3-3-3-5Z" />
+        <path class="detail" d="M19 11v10m-5-5h10m52 8v10m-5-5h10" />
+      </g>
+    </svg>
+    <span>{{ CALENDAR_THEMES[themes.active] }}</span>
+  </div>
+</template>
+
+<style lang="sass" scoped>
+.calendar-theme-banner
+  display: inline-flex
+  align-self: flex-start
+  align-items: center
+  gap: .45rem
+  max-width: 100%
+  min-height: 3rem
+  padding: .15rem 1rem .15rem .25rem
+  border: 1px solid rgb(255 255 255 / 28%)
+  border-radius: .9rem
+  background: rgb(0 0 0 / 20%)
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%)
+  color: var(--app-on-board)
+  font-size: .9rem
+  font-weight: 700
+
+  svg
+    flex-shrink: 0
+    width: clamp(4rem, 11vw, 6rem)
+    height: auto
+    fill: none
+    stroke: currentcolor
+    stroke-linecap: round
+    stroke-linejoin: round
+    stroke-width: 1.65
+
+  img
+    flex-shrink: 0
+    width: clamp(4rem, 11vw, 6rem)
+    height: 3rem
+    object-fit: contain
+
+  .tint
+    fill: color-mix(in srgb, currentcolor 22%, transparent)
+
+  .detail
+    opacity: .7
+</style>

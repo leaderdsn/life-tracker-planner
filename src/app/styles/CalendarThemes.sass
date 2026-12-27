@@ -1,0 +1,504 @@
+@use 'sass:list'
+
+@mixin dialog-tokens
+  --app-surface: var(--dialog-surface)
+  --app-surface-raised: var(--dialog-surface-raised)
+  --app-surface-muted: var(--dialog-surface-muted)
+  --app-border: var(--dialog-border)
+  --app-border-strong: var(--dialog-border-strong)
+  --app-accent-soft: var(--dialog-accent-soft)
+
+// Each palette supplies two backdrops and two accent colors; the active light/dark mode stays independent.
+$palettes: (
+  "winter": (#215381, #386979, #132940, #1d4051, #23658e, #94d5f8),
+  "spring": (#315e4d, #69517b, #19362f, #382d4a, #3c7455, #a5e0bb),
+  "summer": (#21634d, #3c6484, #173b32, #1e3c56, #147460, #8ee4c7),
+  "autumn": (#834626, #743b4c, #482719, #402535, #995025, #ffbd89),
+  "new-year": (#812c46, #255b53, #491d32, #173b36, #984460, #ffabc1),
+  "womens-day": (#8e3b65, #654985, #4b223c, #38294f, #9b4978, #f8b5dc),
+  "february-23": (#364f43, #535a35, #25362e, #353921, #536537, #c0d295),
+  "victory-day": (#712f37, #655035, #421e28, #382d24, #8b3d48, #ffad9d),
+  "russia-day": (#294c82, #733850, #172f54, #472333, #365f99, #a5c9ff),
+  "unity-day": (#745038, #4a5b74, #402d25, #2a354a, #815437, #eac49c),
+  "airborne-day": (#225386, #275d63, #19344f, #193b44, #265f95, #9ad5ff),
+  "special-forces-day": (#354b51, #5b5240, #263337, #3c352b, #586454, #c6d4ad),
+  "intelligence-day": (#34466a, #575074, #222e49, #332e4a, #514f90, #c2c1f3),
+  "kupala": (#345c46, #4b4d7f, #1c3c32, #282844, #387259, #92dfc5),
+  "easter": (#77513a, #77537a, #463225, #462e48, #8e526d, #ffb9cf),
+  "maslenitsa": (#8b4329, #7d5032, #522c1b, #4d3524, #a05222, #ffbf78),
+  "birthday": (#883c75, #4b538e, #502540, #303456, #9c3d82, #f6ace2)
+)
+
+@mixin apply
+  @layer app
+    @each $theme, $colors in $palettes
+      :root[data-calendar-theme="#{$theme}"]
+        --calendar-start: #{list.nth($colors, 1)}
+        --calendar-end: #{list.nth($colors, 2)}
+        --calendar-accent: #{list.nth($colors, 5)}
+        @if $theme == 'unity-day'
+          --calendar-pattern: url('../../shared/styles/unity-day.svg')
+        @else
+          --calendar-pattern: url('./patterns/#{$theme}.svg')
+
+        &.app-dark
+          --calendar-start: #{list.nth($colors, 3)}
+          --calendar-end: #{list.nth($colors, 4)}
+          --calendar-accent: #{list.nth($colors, 6)}
+
+    :root[data-calendar-theme]:not([data-calendar-theme="standard"])
+      --app-board: var(--calendar-pattern) left top repeat fixed, linear-gradient(140deg, var(--calendar-start), var(--calendar-end))
+      --app-accent: var(--calendar-accent)
+      --app-accent-strong: color-mix(in srgb, var(--calendar-accent) 84%, black)
+      --app-accent-soft: color-mix(in srgb, var(--calendar-accent) 12%, var(--app-surface))
+      --app-today: color-mix(in srgb, var(--calendar-accent) 10%, var(--app-surface))
+      --app-list: color-mix(in srgb, var(--calendar-accent) 5%, var(--app-surface-muted))
+      --app-card: color-mix(in srgb, var(--calendar-accent) 3%, var(--app-surface))
+      --app-glow: 0 0 0 4px color-mix(in srgb, var(--calendar-accent) 23%, transparent)
+      --app-board-accent: color-mix(in srgb, var(--calendar-accent) 20%, #ffffff)
+      --app-button-text: var(--app-accent)
+      --dialog-surface: color-mix(in srgb, var(--calendar-start) 5%, #ffffff)
+      --dialog-surface-raised: color-mix(in srgb, var(--calendar-start) 9%, #ffffff)
+      --dialog-surface-muted: color-mix(in srgb, var(--calendar-end) 12%, #ffffff)
+      --dialog-border: color-mix(in srgb, var(--calendar-start) 20%, #ebe6f1)
+      --dialog-border-strong: color-mix(in srgb, var(--calendar-start) 30%, #d8d2e4)
+      --dialog-accent-soft: color-mix(in srgb, var(--calendar-accent) 14%, var(--dialog-surface-raised))
+
+      &.app-dark
+        --app-accent-strong: color-mix(in srgb, var(--calendar-accent) 82%, white)
+        --app-accent-contrast: #171721
+        --app-board-accent: var(--calendar-accent)
+        --dialog-surface: color-mix(in srgb, var(--calendar-start) 30%, #17141f)
+        --dialog-surface-raised: color-mix(in srgb, var(--calendar-start) 50%, #1a1724)
+        --dialog-surface-muted: color-mix(in srgb, var(--calendar-end) 40%, #211e2c)
+        --dialog-border: color-mix(in srgb, var(--calendar-accent) 18%, #322d45)
+        --dialog-border-strong: color-mix(in srgb, var(--calendar-accent) 30%, #443d61)
+        --dialog-accent-soft: color-mix(in srgb, var(--calendar-accent) 22%, var(--dialog-surface-raised))
+
+      .guest-board
+        --app-button-text: var(--app-board-accent)
+
+      .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-outlined):not(.p-button-text):not(.p-button-link)
+        border-color: var(--app-accent)
+        background: var(--app-accent)
+        color: var(--app-accent-contrast)
+
+        &:not(:disabled):hover,
+        &:not(:disabled):active
+          border-color: var(--app-accent-strong)
+          background: var(--app-accent-strong)
+          color: var(--app-accent-contrast)
+
+      .p-button-text:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-plain)
+        color: var(--app-button-text)
+
+        &:not(:disabled):hover
+          background: color-mix(in srgb, var(--app-button-text) 18%, transparent)
+          color: var(--app-button-text)
+
+        &:not(:disabled):active
+          background: color-mix(in srgb, var(--app-button-text) 28%, transparent)
+          color: var(--app-button-text)
+
+      .p-button-outlined:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text)
+        border-color: var(--app-accent)
+        background: transparent
+        color: var(--app-accent)
+
+        &:not(:disabled):hover
+          border-color: var(--app-accent)
+          background: color-mix(in srgb, var(--app-accent) 14%, transparent)
+          color: var(--app-accent)
+
+      .p-dialog,
+      .p-select-overlay,
+      .p-datepicker-panel,
+      .p-autocomplete-overlay,
+      .p-menu,
+      .p-popover,
+      .p-toast-message
+        +dialog-tokens
+
+      .p-dialog
+        border-color: var(--app-border)
+        background: var(--app-surface-raised)
+        color: var(--app-ink)
+
+      .p-button:focus-visible
+        outline-color: var(--app-accent)
+
+      .p-inputtext,
+      .p-textarea
+        color: var(--app-ink)
+        caret-color: var(--app-accent)
+
+        &::placeholder
+          color: var(--app-ink-muted)
+
+      .p-inputtext:disabled,
+      .p-textarea:disabled
+        color: var(--app-ink-muted)
+
+      .p-inputtext:enabled:focus,
+      .p-textarea:enabled:focus,
+      .p-select:not(.p-disabled).p-focus
+        border-color: var(--app-accent)
+        outline-color: var(--app-accent)
+
+      .p-autocomplete.p-focus .p-autocomplete-input,
+      .p-datepicker.p-focus .p-datepicker-input
+        border-color: var(--app-accent)
+        outline-color: var(--app-accent)
+
+      .p-inputtext.p-invalid,
+      .p-textarea.p-invalid,
+      .p-select.p-invalid,
+      .p-autocomplete.p-invalid .p-inputtext,
+      .p-datepicker.p-invalid .p-datepicker-input
+        border-color: var(--app-conflict)
+
+      .p-inputtext.p-invalid:enabled:focus,
+      .p-textarea.p-invalid:enabled:focus,
+      .p-select.p-invalid:not(.p-disabled).p-focus,
+      .p-autocomplete.p-invalid.p-focus .p-autocomplete-input,
+      .p-datepicker.p-invalid.p-focus .p-datepicker-input
+        border-color: var(--app-conflict)
+        outline-color: var(--app-conflict)
+
+      .p-select
+        color: var(--app-ink)
+
+      .p-select-label
+        color: var(--app-ink)
+
+        &.p-placeholder
+          color: var(--app-ink-muted)
+
+      .p-select-dropdown,
+      .p-select-clear-icon
+        color: var(--app-ink-muted)
+
+      .p-select-overlay
+        border-color: var(--dialog-border)
+        background: var(--dialog-surface-raised)
+        color: var(--app-ink)
+        box-shadow: var(--app-shadow-3)
+
+      .p-select-option
+        color: var(--app-ink)
+
+        &.p-select-option-selected
+          background: var(--dialog-accent-soft)
+          color: var(--app-ink)
+
+        &:not(.p-select-option-selected):not(.p-disabled):hover,
+        &:not(.p-select-option-selected):not(.p-disabled).p-focus
+          background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+          color: var(--app-ink)
+
+      .p-select-option-check-icon
+        color: var(--app-accent)
+
+      .p-toggleswitch
+        .p-toggleswitch-slider
+          border-color: var(--app-border-strong)
+          background: var(--app-border-strong)
+
+        .p-toggleswitch-handle
+          background: var(--app-ink)
+          color: var(--app-accent-contrast)
+
+        &:not(.p-toggleswitch-checked):not(.p-disabled):has(.p-toggleswitch-input:hover)
+          .p-toggleswitch-slider
+            border-color: var(--app-accent)
+            background: color-mix(in srgb, var(--app-border-strong) 78%, var(--app-accent))
+
+          .p-toggleswitch-handle
+            background: var(--app-ink)
+
+        &.p-toggleswitch-checked
+          .p-toggleswitch-slider
+            border-color: var(--app-accent)
+            background: var(--app-accent)
+
+          .p-toggleswitch-handle
+            background: var(--app-accent-contrast)
+            color: var(--app-accent)
+
+          &:not(.p-disabled):has(.p-toggleswitch-input:hover)
+            .p-toggleswitch-slider
+              border-color: var(--app-accent-strong)
+              background: var(--app-accent-strong)
+
+            .p-toggleswitch-handle
+              background: var(--app-accent-contrast)
+
+        &:not(.p-disabled):has(.p-toggleswitch-input:focus-visible) .p-toggleswitch-slider
+          outline-color: var(--app-accent)
+
+      .p-slider
+        background: color-mix(in srgb, var(--app-border-strong) 75%, transparent)
+
+        .p-slider-range
+          background: var(--app-accent)
+
+        .p-slider-handle
+          background: var(--app-accent)
+
+          &::before
+            background: var(--app-accent-contrast)
+
+          &:hover
+            background: var(--app-accent-strong)
+
+            &::before
+              background: var(--app-accent-contrast)
+
+          &:focus-visible
+            outline-color: var(--app-accent)
+
+      .p-menu
+        border-color: var(--dialog-border)
+        background: var(--dialog-surface-raised)
+        color: var(--app-ink)
+        box-shadow: var(--app-shadow-3)
+
+        .p-menu-item-content
+          color: var(--app-ink)
+
+        .p-menu-item-icon
+          color: var(--app-ink-muted)
+
+        .p-menu-item.p-focus .p-menu-item-content,
+        .p-menu-item:not(.p-disabled) .p-menu-item-content:hover
+          background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+          color: var(--app-ink)
+
+        .p-menu-item.p-focus .p-menu-item-icon,
+        .p-menu-item:not(.p-disabled) .p-menu-item-content:hover .p-menu-item-icon
+          color: var(--app-accent)
+
+        .p-menu-submenu-label
+          color: var(--app-ink-muted)
+
+        .p-menu-separator
+          border-block-start-color: var(--dialog-border)
+
+      .p-popover
+        border-color: var(--dialog-border)
+        background: var(--dialog-surface-raised)
+        color: var(--app-ink)
+        box-shadow: var(--app-shadow-3)
+
+        &::before
+          border-bottom-color: var(--dialog-border)
+
+        &::after
+          border-bottom-color: var(--dialog-surface-raised)
+
+        &.p-popover-flipped
+          &::before
+            border-bottom-color: transparent
+            border-top-color: var(--dialog-border)
+
+          &::after
+            border-bottom-color: transparent
+            border-top-color: var(--dialog-surface-raised)
+
+      .p-datepicker-dropdown,
+      .p-autocomplete-dropdown
+        border-color: var(--dialog-border-strong)
+        background: var(--dialog-surface-muted)
+        color: var(--app-ink-muted)
+
+        &:not(:disabled):hover
+          border-color: var(--app-accent)
+          background: var(--dialog-accent-soft)
+          color: var(--app-ink)
+
+        &:focus-visible
+          outline-color: var(--app-accent)
+
+      .p-datepicker-input-icon-container,
+      .p-datepicker-clear-icon,
+      .p-autocomplete-clear-icon
+        color: var(--app-ink-muted)
+
+      .p-datepicker-panel
+        border-color: var(--dialog-border)
+        background: var(--dialog-surface-raised)
+        color: var(--app-ink)
+        box-shadow: var(--app-shadow-3)
+
+        .p-datepicker-header
+          border-block-end-color: var(--dialog-border)
+          background: var(--dialog-surface-raised)
+          color: var(--app-ink)
+
+        .p-datepicker-title
+          color: var(--app-ink)
+          font-weight: 600
+
+        .p-datepicker-select-month,
+        .p-datepicker-select-year
+          color: var(--app-ink)
+
+          &:enabled:hover
+            background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+            color: var(--app-ink)
+
+          &:focus-visible
+            outline-color: var(--app-accent)
+
+        .p-datepicker-prev-button,
+        .p-datepicker-next-button
+          color: var(--app-ink-muted)
+
+        .p-datepicker-calendar-container .p-datepicker-calendar
+          border-inline-start-color: var(--dialog-border)
+
+        .p-datepicker-weekday
+          color: var(--app-ink-muted)
+
+        .p-datepicker-day
+          color: var(--app-ink)
+
+          &:not(.p-datepicker-day-selected):not(.p-disabled):hover
+            background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+            color: var(--app-ink)
+
+          &:focus-visible
+            outline-color: var(--app-accent)
+
+        .p-datepicker-other-month .p-datepicker-day
+          color: var(--app-ink-muted)
+          opacity: 0.55
+
+        .p-datepicker-today > .p-datepicker-day
+          border-color: color-mix(in srgb, var(--app-accent) 55%, transparent)
+          background: var(--dialog-accent-soft)
+          color: var(--app-ink)
+
+        .p-datepicker-day-selected,
+        .p-datepicker-today > .p-datepicker-day-selected
+          border-color: var(--app-accent)
+          background: var(--app-accent)
+          color: var(--app-accent-contrast)
+          font-weight: 700
+
+        .p-datepicker-day-selected-range,
+        .p-datepicker-today > .p-datepicker-day-selected-range
+          background: var(--dialog-accent-soft)
+          color: var(--app-ink)
+
+        .p-datepicker-month,
+        .p-datepicker-year
+          color: var(--app-ink)
+
+          &:not(.p-disabled):not(.p-datepicker-month-selected):not(.p-datepicker-year-selected):hover
+            background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+            color: var(--app-ink)
+
+          &:focus-visible
+            outline-color: var(--app-accent)
+
+        .p-datepicker-month-selected,
+        .p-datepicker-year-selected
+          background: var(--app-accent)
+          color: var(--app-accent-contrast)
+          font-weight: 700
+
+        .p-datepicker-buttonbar,
+        .p-datepicker-time-picker
+          border-block-start-color: var(--dialog-border)
+
+      .p-autocomplete-overlay
+        border-color: var(--dialog-border)
+        background: var(--dialog-surface-raised)
+        color: var(--app-ink)
+        box-shadow: var(--app-shadow-3)
+
+        .p-autocomplete-option
+          color: var(--app-ink)
+
+        .p-autocomplete-option:not(.p-autocomplete-option-selected):not(.p-disabled):hover,
+        .p-autocomplete-option:not(.p-autocomplete-option-selected):not(.p-disabled).p-focus
+          background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+          color: var(--app-ink)
+
+        .p-autocomplete-option-selected
+          background: var(--dialog-accent-soft)
+          color: var(--app-ink)
+
+        .p-autocomplete-option-selected.p-focus
+          background: color-mix(in srgb, var(--calendar-accent) 26%, transparent)
+          color: var(--app-ink)
+
+        .p-autocomplete-option-group
+          background: transparent
+          color: var(--app-ink-muted)
+
+        .p-autocomplete-empty-message
+          color: var(--app-ink-muted)
+
+      .p-confirmdialog-icon
+        color: var(--app-accent)
+
+      .p-toast-detail
+        color: var(--app-ink-muted)
+
+      .p-toast-close-button:focus-visible
+        outline-color: var(--app-accent)
+
+    :root[data-calendar-theme="special-forces-day"]
+      --calendar-pattern: url('./patterns/special-forces-symbol.png') left top repeat fixed, url('./patterns/special-forces-day.svg')
+
+    :root[data-calendar-theme="new-year"] .app-header
+      padding-bottom: 15px
+
+      &::after
+        content: ''
+        position: absolute
+        inset: auto 0 0
+        height: 15px
+        background: url('./patterns/garland.svg') center top / 128px auto repeat-x
+        pointer-events: none
+
+    :root[data-calendar-theme="birthday"] .app-header
+      padding-bottom: 36px
+
+      &::before,
+      &::after
+        content: ''
+        position: absolute
+        inset: auto 0 0
+        height: 36px
+        pointer-events: none
+
+      &::before
+        // The 308px gap is seven tiles wide, so the two cords meet between flags.
+        background: url('./patterns/birthday-pennants.svg') center / 44px 36px repeat-x
+        mask-image: linear-gradient(to right, #000 calc(50% - 154px), transparent 0 calc(50% + 154px), #000 0)
+
+      &::after
+        background: url('./patterns/birthday-flags.svg') center / min(100%, 308px) 100% no-repeat
+
+    :root[data-calendar-theme="russia-day"] .app-header,
+    :root[data-calendar-theme="unity-day"] .app-header
+      padding-bottom: 18px
+
+      &::after
+        content: ''
+        position: absolute
+        inset: auto 0 0
+        height: 18px
+        background-position: center
+        background-size: 100% 100%
+        background-repeat: no-repeat
+        pointer-events: none
+
+    :root[data-calendar-theme="russia-day"] .app-header::after
+      background-image: url('./patterns/russia-ribbon.svg')
+
+    :root[data-calendar-theme="unity-day"] .app-header::after
+      background-image: url('./patterns/unity-ribbon.svg')

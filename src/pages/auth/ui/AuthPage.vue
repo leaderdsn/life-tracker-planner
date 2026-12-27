@@ -6,7 +6,7 @@ import { ROUTE_NAMES } from '@/shared/config'
 
 const props = defineProps<{ register?: boolean }>()
 const rooms = useRoomStore()
-const role = ref<'admin' | 'participant'>('admin')
+const role = ref<'admin' | 'participant' | 'delegated'>('admin')
 const email = ref('')
 const code = ref('')
 const login = ref('')
@@ -14,7 +14,8 @@ const password = ref('')
 const busy = ref(false)
 const error = ref('')
 const message = ref('')
-const isAdmin = computed(() => props.register || role.value === 'admin')
+const isAdmin = computed(() => props.register || role.value !== 'participant')
+const delegated = computed(() => role.value === 'delegated')
 
 watch([() => props.register, role], () => {
   password.value = ''
@@ -32,7 +33,7 @@ async function perform(work: () => Promise<void>) {
 
 function submit() {
   return perform(async () => {
-    if (isAdmin.value) await rooms.loginAdmin(email.value, password.value, Boolean(props.register))
+    if (isAdmin.value) await rooms.loginAdmin(email.value, password.value, Boolean(props.register), delegated.value ? code.value : '')
     else await rooms.loginParticipant(code.value, login.value, password.value)
     password.value = ''
   })
@@ -44,13 +45,20 @@ function recover() {
     message.value = 'Если этот адрес зарегистрирован, на него придёт письмо для сброса пароля.'
   })
 }
+
+function sendVerification() {
+  return perform(async () => {
+    await rooms.sendVerification()
+    message.value = 'Письмо отправлено. Проверьте входящие и папку «Спам».'
+  })
+}
 </script>
 
 <template>
   <main class="auth-page">
     <section class="auth-card">
       <p class="auth-eyebrow">Семейное расписание</p>
-      <h1>{{ register ? 'Создать комнату' : 'Вход в расписание' }}</h1>
+      <h1>{{ register ? (delegated ? 'Регистрация соадминистратора' : 'Создать комнату') : 'Вход в расписание' }}</h1>
       <template v-if="!rooms.enabled">
         <p>Для входа и синхронизации нужно настроить Firebase.</p>
         <RouterLink :to="{ name: ROUTE_NAMES.all }">Локальное расписание</RouterLink>
@@ -60,20 +68,30 @@ function recover() {
         <p>Код устройства для сверки: <strong>{{ rooms.pending.device.slice(-8) }}</strong></p>
         <Button label="Отменить запрос" severity="secondary" :loading="busy" @click="perform(rooms.logout)" />
       </template>
+      <template v-else-if="rooms.verificationEmail">
+        <p>Подтвердите адрес <strong>{{ rooms.verificationEmail }}</strong> по ссылке из письма Firebase.</p>
+        <Button label="Я подтвердил почту" :loading="busy" @click="perform(rooms.refreshVerification)" />
+        <Button label="Отправить письмо" severity="secondary" :disabled="busy" @click="sendVerification" />
+        <Button label="Выйти" variant="text" :disabled="busy" @click="perform(rooms.logout)" />
+      </template>
       <template v-else>
-        <p v-if="register">Вы станете администратором и сможете добавлять участников и занятия.</p>
-        <div v-else class="auth-roles" role="group" aria-label="Роль">
-          <Button label="Администратор" :outlined="role !== 'admin'" :aria-pressed="role === 'admin'" :disabled="busy" @click="role = 'admin'" />
-          <Button label="Участник" :outlined="role !== 'participant'" :aria-pressed="role === 'participant'" :disabled="busy" @click="role = 'participant'" />
+        <p v-if="register && !delegated">Вы станете администратором и сможете добавлять участников и занятия.</p>
+        <p v-if="delegated">Используйте код комнаты и email, который указал её владелец.</p>
+        <div class="auth-roles" role="group" aria-label="Роль">
+          <Button :label="register ? 'Своя комната' : 'Администратор'" :outlined="register ? delegated : role !== 'admin'" :aria-pressed="register ? !delegated : role === 'admin'" :disabled="busy" @click="role = 'admin'" />
+          <Button v-if="!register" label="Участник" :outlined="role !== 'participant'" :aria-pressed="role === 'participant'" :disabled="busy" @click="role = 'participant'" />
+          <Button label="Соадминистратор" :outlined="!delegated" :aria-pressed="delegated" :disabled="busy" @click="role = 'delegated'" />
         </div>
         <form @submit.prevent="submit">
+          <template v-if="delegated || !isAdmin">
+            <label for="auth-room">Код комнаты</label>
+            <InputText id="auth-room" v-model="code" autocomplete="off" required :disabled="busy" />
+          </template>
           <template v-if="isAdmin">
             <label for="auth-email">Электронная почта</label>
             <InputText id="auth-email" v-model="email" type="email" autocomplete="username" required :disabled="busy" />
           </template>
           <template v-else>
-            <label for="auth-room">Код комнаты</label>
-            <InputText id="auth-room" v-model="code" autocomplete="off" required :disabled="busy" />
             <label for="auth-login">Логин участника</label>
             <InputText id="auth-login" v-model="login" autocomplete="username" required :disabled="busy" />
           </template>
@@ -92,7 +110,7 @@ function recover() {
         </form>
         <Button v-if="!register && isAdmin" label="Забыли пароль?" variant="text" :disabled="busy" @click="recover" />
         <RouterLink :to="{ name: register ? ROUTE_NAMES.login : ROUTE_NAMES.register }">
-          {{ register ? 'Уже есть комната? Войти' : 'Создать свою комнату' }}
+          {{ register ? 'Уже есть аккаунт? Войти' : delegated ? 'Зарегистрироваться как соадминистратор' : 'Создать свою комнату' }}
         </RouterLink>
       </template>
       <p v-if="error || rooms.notice" role="alert">{{ error || rooms.notice }}</p>

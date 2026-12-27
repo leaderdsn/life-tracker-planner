@@ -1,8 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DEVICE_STORAGE_KEY, useDeviceStore } from '@/entities/schedule'
+import { DEVICE_STORAGE_KEY, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 
 import AppHeader from './AppHeader.vue'
 
@@ -12,12 +12,13 @@ vi.mock('@/features/sync-settings', () => ({ SyncBadge: { template: '<i />' } })
 const OFF = 'Выключить звук на этом устройстве'
 const ON = 'Включить звук на этом устройстве'
 
-function mountHeader(role: string) {
+function mountHeader(role: string, prepare?: (store: ReturnType<typeof useScheduleStore>) => void) {
   localStorage.setItem(
     DEVICE_STORAGE_KEY,
     JSON.stringify({ role, householdId: null, participantId: role === 'participant' ? 'misha' : null }),
   )
   setActivePinia(createPinia())
+  prepare?.(useScheduleStore())
   return mount(AppHeader, { global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } } })
 }
 
@@ -37,5 +38,24 @@ describe('AppHeader mute toggle', () => {
   it('is hidden on a participant device', () => {
     const wrapper = mountHeader('participant')
     expect(wrapper.find(`[aria-label="${OFF}"]`).exists()).toBe(false)
+  })
+})
+
+describe('AppHeader birthday greeting', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => vi.useRealTimers())
+
+  it('highlights only the participant whose birthday is today and greets them', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 5, 12, 12))
+    const wrapper = mountHeader('admin', (store) => {
+      const birthday = store.addParticipant({ name: 'Аня', color: '#d76a8a' })
+      store.updateParticipant(birthday.id, { birthDate: '2015-06-12' })
+      store.addParticipant({ name: 'Иван', color: '#4d7db8' })
+    })
+    const highlighted = wrapper.findAll('.app-header__tab.is-birthday')
+    expect(highlighted).toHaveLength(1)
+    expect(highlighted[0]?.text()).toContain('Аня')
+    expect(highlighted[0]?.text()).toContain('С днём рождения!')
   })
 })
