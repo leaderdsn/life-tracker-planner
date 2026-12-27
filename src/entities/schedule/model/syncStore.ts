@@ -72,7 +72,10 @@ export const useSyncStore = defineStore('sync', () => {
     connectedTo = id
     remoteReceived.value = false
     unsubs = [
-      t.onStatus((s) => (status.value = s)),
+      t.onStatus((s) => {
+        if (s === 'denied') clearRemote()
+        status.value = s
+      }),
       t.onSchedule((s) => {
         remoteSchedule.value = s
         remoteReceived.value = true
@@ -87,6 +90,15 @@ export const useSyncStore = defineStore('sync', () => {
     })
   }
 
+  function clearRemote() {
+    remoteReceived.value = false
+    remoteSchedule.value = null
+    remoteProfiles.value = {}
+    remoteCompletions.value = {}
+    rawRinging.value = {}
+    acks.value = {}
+  }
+
   function stop() {
     unsubs.forEach((u) => u())
     unsubs = []
@@ -94,6 +106,7 @@ export const useSyncStore = defineStore('sync', () => {
     transport = null
     connectedTo = null
     remoteReceived.value = false
+    if (env.firebase) clearRemote()
     status.value = 'off'
   }
 
@@ -117,6 +130,7 @@ export const useSyncStore = defineStore('sync', () => {
 
   function setCompletion(key: string, value: SyncedCompletion | null) {
     if (!transport) return
+    if (env.firebase) return transport.setCompletion(key, value).catch(() => undefined)
     const next = { ...remoteCompletions.value }
     if (value) next[key] = value
     else delete next[key]

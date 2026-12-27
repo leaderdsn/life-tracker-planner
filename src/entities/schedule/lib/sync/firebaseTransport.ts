@@ -1,3 +1,5 @@
+import { databaseKey as encodeKey } from '@/shared/lib'
+
 import { ALARM_SOUNDS } from '../../config'
 
 import { createEmitter } from './emitter'
@@ -20,21 +22,30 @@ import type {
 } from '../../model/types'
 import type { Database } from 'firebase/database'
 
-// Realtime Database keys cannot contain . $ # [ ] /
-const encodeKey = (key: string) =>
-  key.replace(/[%.$#[\]/]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
-
 function decodeMap<T>(raw: unknown, fix: (v: Record<string, unknown>) => T): Record<AlarmKey, T> {
-  const out: Record<AlarmKey, T> = {}
+  const out: Record<AlarmKey, T> = Object.create(null)
   if (typeof raw === 'object' && raw !== null) {
     for (const [k, v] of Object.entries(raw)) {
-      if (typeof v === 'object' && v !== null) out[decodeURIComponent(k)] = fix(v as Record<string, unknown>)
+      if (typeof v === 'object' && v !== null) {
+        try { out[decodeURIComponent(k)] = fix(v as Record<string, unknown>) } catch { /* Invalid wire key. */ }
+      }
     }
   }
   return out
 }
 
-/** Firebase Realtime Database with anonymous auth; SDK modules load on the first connect. */
+function decodeCompletions(raw: unknown): Record<string, SyncedCompletion> {
+  const entries = Object.entries(decodeMap(raw, (r) => r)).flatMap(([event, dates]) =>
+    Object.entries(decodeMap(dates, (r): SyncedCompletion => ({
+      status: r.status === 'skipped' ? 'skipped' : 'done',
+      by: r.by === 'admin' || r.by === 'participant' ? r.by : 'guest',
+      at: Number(r.at) || 0,
+    }))).map(([date, mark]) => [`${event}|${date}`, mark] as const),
+  )
+  return Object.fromEntries(entries)
+}
+
+/** Firebase Realtime Database using the authenticated room session. */
 export class FirebaseTransport implements SyncTransport {
   private config: FirebaseConfig
   private db: Database | null = null
@@ -61,23 +72,31 @@ export class FirebaseTransport implements SyncTransport {
   async connect(householdId: string): Promise<void> {
     this.disconnect()
     const session = this.session
-    this.base = `households/${householdId}`
+    this.base = `rooms/${householdId}/data`
     this.setStatus('connecting')
     try {
-      const [{ getApp, getApps, initializeApp }, { getAuth, signInAnonymously }, rtdb] = await Promise.all([
+      const [{ getApps, initializeApp }, { getAuth }, rtdb] = await Promise.all([
         import('firebase/app'),
         import('firebase/auth'),
         import('firebase/database'),
       ])
-      const app = getApps().length ? getApp() : initializeApp(this.config)
+      const app = getApps().find((candidate) => candidate.name === '[DEFAULT]') ?? initializeApp(this.config)
       const auth = getAuth(app)
-      if (!auth.currentUser) await signInAnonymously(auth)
+      await auth.authStateReady()
       if (session !== this.session) return
+      if (!auth.currentUser) throw new Error('Room session is required')
 
       const db = rtdb.getDatabase(app)
       this.db = db
-      const watch = (path: string, cb: (value: unknown) => void) =>
-        this.unsubs.push(rtdb.onValue(rtdb.ref(db, path), (snap) => cb(snap.val())))
+      const watch = (path: string, cb: (value: unknown) => void) => {
+        this.unsubs.push(rtdb.onValue(rtdb.ref(db, path), (snap) => {
+          if (session === this.session) cb(snap.val())
+        }, () => {
+          if (session !== this.session) return
+          this.disconnect()
+          this.setStatus('denied')
+        }))
+      }
 
       watch('.info/connected', (on) => this.setStatus(on ? 'online' : 'offline'))
       watch(`${this.base}/schedule`, (v) => this.scheduleEmitter.emit(parseShared(v)))
@@ -104,13 +123,7 @@ export class FirebaseTransport implements SyncTransport {
         ),
       )
       watch(`${this.base}/completions`, (v) =>
-        this.completionsEmitter.emit(
-          decodeMap(v, (r): SyncedCompletion => ({
-            status: r.status === 'skipped' ? 'skipped' : 'done',
-            by: r.by === 'admin' || r.by === 'participant' ? r.by : 'guest',
-            at: Number(r.at) || 0,
-          })),
-        ),
+        this.completionsEmitter.emit(decodeCompletions(v)),
       )
     } catch {
       if (session === this.session) this.setStatus('offline')
@@ -136,13 +149,23 @@ export class FirebaseTransport implements SyncTransport {
 
   private async write(path: string, value: unknown) {
     if (!this.db) return
+    const savedDb = this.db
+    const session = this.session
+    const base = this.base
     const { ref, set } = await import('firebase/database')
+    if (this.session !== session) return
     // the database rejects undefined; a JSON round trip drops it
-    await set(ref(this.db, `${this.base}/${path}`), value === null ? null : JSON.parse(JSON.stringify(value)))
+    await set(ref(savedDb, `${base}/${path}`), value === null ? null : JSON.parse(JSON.stringify(value)))
   }
 
   pushSchedule(schedule: SharedSchedule): Promise<void> {
-    return this.write('schedule', schedule)
+    const participants = schedule.participants.map((p) => ({ ...p, pinHash: null }))
+    const settings = { ...schedule.settings, adminPinHash: null }
+    const roster = Object.fromEntries(participants.map((p) => [encodeKey(p.id), p.id]))
+    const assignments = Object.fromEntries(schedule.events.map((e) => [encodeKey(e.id),
+      Object.fromEntries(e.participantIds.filter((id) => Object.prototype.hasOwnProperty.call(roster, encodeKey(id))).map((id) => [encodeKey(id), true])),
+    ]))
+    return this.write('schedule', { ...schedule, participants, settings, roster, assignments })
   }
 
   setRinging(key: AlarmKey, info: RingingInfo | null): Promise<void> {
@@ -155,7 +178,9 @@ export class FirebaseTransport implements SyncTransport {
   }
 
   setCompletion(key: string, value: SyncedCompletion | null): Promise<void> {
-    return this.write(`completions/${encodeKey(key)}`, value)
+    const split = key.lastIndexOf('|')
+    if (split < 1) return Promise.resolve()
+    return this.write(`completions/${encodeKey(key.slice(0, split))}/${encodeKey(key.slice(split + 1))}`, value)
   }
 
   ack(key: AlarmKey, by: DeviceRole): Promise<void> {

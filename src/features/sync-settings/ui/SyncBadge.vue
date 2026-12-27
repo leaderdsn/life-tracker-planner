@@ -13,6 +13,7 @@ const LABELS = {
   connecting: 'Подключение',
   online: 'На связи',
   offline: 'Нет связи',
+  denied: 'Нет доступа',
 } as const
 
 const sync = useSyncStore()

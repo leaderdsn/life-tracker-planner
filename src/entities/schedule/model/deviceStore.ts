@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
+import { env } from '@/shared/config'
+
 import { DEVICE_STORAGE_KEY } from '../config'
 import { verifyAdminPin, verifyParticipantPin } from '../lib'
 
@@ -33,9 +35,9 @@ function loadDevice(): DeviceConfig {
 /** Per-device settings; never synced. */
 export const useDeviceStore = defineStore('device', () => {
   const initial = loadDevice()
-  const role = ref<DeviceRole>(initial.role)
-  const householdId = ref<string | null>(initial.householdId)
-  const participantId = ref<string | null>(initial.participantId)
+  const role = ref<DeviceRole>(env.firebase ? 'participant' : initial.role)
+  const householdId = ref<string | null>(env.firebase ? null : initial.householdId)
+  const participantId = ref<string | null>(env.firebase ? null : initial.participantId)
   const muted = ref(initial.muted)
 
   /** participant role without a participant: the login screen is due */
@@ -46,9 +48,9 @@ export const useDeviceStore = defineStore('device', () => {
       localStorage.setItem(
         DEVICE_STORAGE_KEY,
         JSON.stringify({
-          role: role.value,
-          householdId: householdId.value,
-          participantId: participantId.value,
+          role: env.firebase ? initial.role : role.value,
+          householdId: env.firebase ? initial.householdId : householdId.value,
+          participantId: env.firebase ? initial.participantId : participantId.value,
           muted: muted.value,
         } satisfies DeviceConfig),
       )
@@ -71,6 +73,12 @@ export const useDeviceStore = defineStore('device', () => {
 
   function setHousehold(id: string | null) {
     householdId.value = id
+  }
+
+  function useRoomSession(session: { role: 'admin'; room: string } | { role: 'participant'; room: string; participantId: string } | null) {
+    setRole(session?.role ?? 'participant')
+    participantId.value = session?.role === 'participant' ? session.participantId : null
+    setHousehold(session?.room ?? null)
   }
 
   /** Resolves false for an unknown participant or a wrong PIN. */
@@ -101,5 +109,5 @@ export const useDeviceStore = defineStore('device', () => {
     participantId.value = null
   }
 
-  return { role, householdId, participantId, muted, soundOff, needsLogin, toggleMuted, setRole, setHousehold, loginParticipant, loginAdmin, logout }
+  return { role, householdId, participantId, muted, soundOff, needsLogin, toggleMuted, setRole, setHousehold, useRoomSession, loginParticipant, loginAdmin, logout }
 })

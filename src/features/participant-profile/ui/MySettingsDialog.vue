@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { roomError, useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
@@ -14,10 +15,17 @@ const visible = defineModel<boolean>('visible', { required: true })
 const store = useScheduleStore()
 const device = useDeviceStore()
 const router = useRouter()
+const rooms = useRoomStore()
+const error = ref('')
 
 const me = computed(() => (device.participantId ? store.participantById(device.participantId) : undefined))
 
-function leave() {
+async function leave() {
+  if (rooms.enabled) {
+    try { await rooms.logout(); visible.value = false }
+    catch (reason) { error.value = roomError(reason) }
+    return
+  }
   visible.value = false
   device.logout()
   void router.replace({ name: ROUTE_NAMES.join })
@@ -47,9 +55,9 @@ function leave() {
           @remove="store.updateOwnProfile(me.id, { avatar: undefined })"
         />
       </section>
-
-      <Button label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="leave" />
     </div>
+    <Button label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="leave" />
+    <p v-if="error" role="alert">{{ error }}</p>
   </AppDialog>
 </template>
 

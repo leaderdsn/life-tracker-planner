@@ -5,6 +5,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 
 import { canEdit, planImport, readSpreadsheet, rowsToEvents, useDeviceStore, useScheduleStore, writeSpreadsheet } from '@/entities/schedule'
 import type { ImportMode, ImportSummary, ParsedImport, SpreadsheetFormat } from '@/entities/schedule'
+import { env } from '@/shared/config'
 import { useUndoToast } from '@/shared/ui'
 
 import { fileName, saveBlob } from '../model/download'
@@ -121,7 +122,9 @@ function askClear() {
 
 <template>
   <div class="import-export">
-    <p class="import-export__text">Все данные хранятся только в этом браузере. Сохраните копию, чтобы не потерять их.</p>
+    <p class="import-export__text">
+      {{ env.firebase ? 'Резервная копия расписания не включает логины, пароли и устройства.' : 'Данные хранятся в этом браузере. Сохраните резервную копию, чтобы не потерять их.' }}
+    </p>
     <div class="import-export__actions">
       <Button
         label="Скачать"

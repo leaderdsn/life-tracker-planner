@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { ColorSwatches, hashParticipantPin, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
-import { useClipboard } from '@/shared/lib'
+import { useRoomStore } from '@/entities/room'
+import { ColorSwatches, hashParticipantPin, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { AppDialog } from '@/shared/ui'
 
 import AvatarPicker from './AvatarPicker.vue'
+import ParticipantAccess from './ParticipantAccess.vue'
 import SoundPicker from './SoundPicker.vue'
 
 const props = defineProps<{
@@ -18,12 +19,10 @@ const PIN_PATTERN = /^\d{4,6}$/
 
 const store = useScheduleStore()
 const device = useDeviceStore()
-const sync = useSyncStore()
-const { copied, copy } = useClipboard()
+const rooms = useRoomStore()
 
 const participant = computed(() => (props.participantId ? store.participantById(props.participantId) : undefined))
 const hasPin = computed(() => Boolean(participant.value?.pinHash))
-const inviteLink = computed(() => sync.inviteLink)
 
 const pinFormOpen = ref(false)
 const pin = ref('')
@@ -102,7 +101,8 @@ function removePin() {
         />
       </section>
 
-      <section aria-labelledby="ep-pin">
+      <ParticipantAccess v-if="rooms.enabled && visible" :participant-id="participant.id" />
+      <section v-else-if="!rooms.enabled" aria-labelledby="ep-pin">
         <h3 id="ep-pin" class="edit-participant__title">PIN для входа</h3>
         <p class="edit-participant__hint">
           Защита от случайных правок, а не от взлома: участник вводит PIN после выбора своего имени.
@@ -135,24 +135,6 @@ function removePin() {
           <Button type="submit" label="Сохранить" />
           <p v-if="pinError" class="edit-participant__error" role="alert">{{ pinError }}</p>
         </form>
-      </section>
-
-      <section aria-labelledby="ep-invite">
-        <h3 id="ep-invite" class="edit-participant__title">Приглашение</h3>
-        <template v-if="device.householdId">
-          <Button
-            :label="copied ? 'Ссылка скопирована' : 'Пригласить'"
-            :icon="copied ? 'pi pi-check' : 'pi pi-link'"
-            severity="secondary"
-            @click="copy(inviteLink)"
-          />
-          <p class="edit-participant__hint">
-            Отправьте ссылку: на её устройстве нужно выбрать своё имя и ввести PIN.
-          </p>
-        </template>
-        <p v-else class="edit-participant__hint">
-          Чтобы пригласить, включите синхронизацию: Настройки, раздел «Гостевой экран».
-        </p>
       </section>
     </div>
   </AppDialog>

@@ -1,0 +1,251 @@
+import { deleteApp, initializeApp } from 'firebase/app'
+import {
+  createUserWithEmailAndPassword, deleteUser, getAuth, initializeAuth, inMemoryPersistence,
+  onAuthStateChanged, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
+} from 'firebase/auth'
+import { get, getDatabase, onValue, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
+import { defineStore } from 'pinia'
+import { ref, shallowRef } from 'vue'
+
+import { env, firebaseApp } from '@/shared/config'
+import { databaseKey } from '@/shared/lib'
+
+import type { User } from 'firebase/auth'
+
+const DEVICE_ROOM = 'life-tracker:device-room'
+const MEMBER_DOMAIN = '@participant.life-tracker.invalid'
+const roomPattern = /^[A-Za-z0-9_-]{20,128}$/
+const loginPattern = /^[a-z0-9][a-z0-9_-]{2,31}$/
+
+export type RoomAccount = {
+  participantId: string
+  directory: { id: string; email?: string }
+  credential?: string
+}
+
+export type DeviceRequest = {
+  accountId: string
+  login: string
+  status: 'pending' | 'approved'
+  at: number
+  participantId?: string
+  participantKey?: string
+}
+
+type Session = { role: 'admin'; room: string } | { role: 'participant'; room: string; participantId: string }
+
+const auth = () => getAuth(firebaseApp())
+const path = (room: string, suffix: string) => dbRef(getDatabase(firebaseApp()), `rooms/${room}/${suffix}`)
+
+async function withCredentials<T>(action: (app: ReturnType<typeof initializeApp>, auth: ReturnType<typeof getAuth>) => Promise<T>) {
+  const app = initializeApp(firebaseApp().options, `credentials-${crypto.randomUUID()}`)
+  try {
+    return await action(app, initializeAuth(app, { persistence: inMemoryPersistence }))
+  } finally {
+    await deleteApp(app)
+  }
+}
+
+function adminEmail(email: string) {
+  const value = email.trim().toLowerCase()
+  if (!value || value.endsWith(MEMBER_DOMAIN)) throw new Error('Введите свой адрес электронной почты')
+  return value
+}
+
+export function validateParticipantCredentials(login: string, password: string) {
+  if (!loginPattern.test(login)) throw new Error('Логин: 3–32 латинские буквы, цифры, дефисы или подчёркивания. Первый символ — буква или цифра')
+  if (password && password.length < 6) throw new Error('Пароль должен содержать не менее 6 символов')
+}
+
+export function roomError(error: unknown): string {
+  const code = (error as { code?: string } | null)?.code
+  switch (code) {
+    case 'auth/invalid-email': return 'Проверьте адрес электронной почты'
+    case 'auth/email-already-in-use': return 'Этот адрес уже зарегистрирован'
+    case 'auth/weak-password': case 'auth/password-does-not-meet-requirements': return 'Пароль не соответствует требованиям Firebase'
+    case 'auth/invalid-credential': case 'auth/wrong-password': case 'auth/user-not-found': return 'Проверьте данные для входа'
+    case 'auth/too-many-requests': return 'Слишком много попыток. Попробуйте позже'
+    case 'auth/network-request-failed': return 'Проверьте подключение к интернету'
+    case 'auth/operation-not-allowed': return 'Этот способ входа не включён в Firebase'
+    case 'PERMISSION_DENIED': case 'permission-denied': return 'Нет доступа. Проверьте код комнаты, логин и настройки Firebase'
+    default: return !code && error instanceof Error ? error.message : 'Не удалось выполнить действие. Попробуйте ещё раз'
+  }
+}
+
+export const useRoomStore = defineStore('room', () => {
+  const enabled = Boolean(env.firebase)
+  const session = shallowRef<Session | null>(null)
+  const pending = shallowRef<{ room: string; device: string } | null>(null)
+  const notice = ref('')
+  let init: Promise<void> | undefined
+  let stops: (() => void)[] = []
+  let generation = 0
+
+  function observe(user: User | null) {
+    const round = ++generation
+    stops.forEach((stop) => stop())
+    stops = []
+    session.value = null
+    pending.value = null
+    if (!user) return Promise.resolve()
+    if (!user.isAnonymous) {
+      if (user.email && !user.email.endsWith(MEMBER_DOMAIN)) session.value = { role: 'admin', room: user.uid }
+      return Promise.resolve()
+    }
+    const room = localStorage.getItem(DEVICE_ROOM)
+    if (!room || !roomPattern.test(room)) return Promise.resolve()
+    const device = user.uid
+    let stopAccount: (() => void) | undefined
+    const reject = () => {
+      if (round !== generation) return
+      session.value = null
+      pending.value = null
+      notice.value = 'Запрос не найден или доступ отозван. Войдите заново, чтобы отправить новый запрос.'
+    }
+    return new Promise<void>((ready) => {
+      const timeout = setTimeout(ready, 5000)
+      const finish = () => { clearTimeout(timeout); ready() }
+      stops.push(() => { stopAccount?.(); finish() })
+      stops.push(onValue(path(room, `requests/${device}`), (snap) => {
+        stopAccount?.()
+        const request = snap.val() as DeviceRequest | null
+        if (!request) { reject(); finish(); return }
+        stopAccount = onValue(path(room, `accounts/${request.login}/directory`), (directory) => {
+          const participantId = request.participantId
+          if (directory.child('id').val() !== request.accountId) reject()
+          else if (request.status === 'pending') {
+            session.value = null
+            pending.value = { room, device }
+            notice.value = ''
+          } else if (participantId) {
+            if (session.value?.role !== 'participant' || session.value.participantId !== participantId) {
+              session.value = { role: 'participant', room, participantId }
+            }
+            pending.value = null
+            notice.value = ''
+          } else reject()
+          finish()
+        }, () => { reject(); finish() })
+      }, () => { reject(); finish() }))
+    })
+  }
+
+  function initialize() {
+    if (!enabled) return Promise.resolve()
+    return init ??= new Promise<void>((ready) => {
+      onAuthStateChanged(auth(), (user) => { void observe(user).finally(ready) })
+    })
+  }
+
+  async function loginAdmin(email: string, password: string, register: boolean) {
+    await initialize()
+    notice.value = ''
+    const value = adminEmail(email)
+    if (register) await createUserWithEmailAndPassword(auth(), value, password)
+    else await signInWithEmailAndPassword(auth(), value, password)
+  }
+
+  async function resetAdminPassword(email: string) {
+    await sendPasswordResetEmail(auth(), adminEmail(email))
+  }
+
+  async function loginParticipant(code: string, rawLogin: string, password: string) {
+    await initialize()
+    notice.value = ''
+    const room = code.trim()
+    const login = rawLogin.trim().toLowerCase()
+    if (!roomPattern.test(room)) throw new Error('Проверьте код комнаты')
+    validateParticipantCredentials(login, password)
+    if (auth().currentUser && !auth().currentUser?.isAnonymous) await signOut(auth())
+    const device = (auth().currentUser ?? (await signInAnonymously(auth())).user).uid
+    const directory = (await get(path(room, `accounts/${login}/directory`))).val() as RoomAccount['directory'] | null
+    if (!directory || Boolean(directory.email) !== Boolean(password)) throw new Error('Проверьте данные для входа')
+    const email = directory.email
+    const current = (await get(path(room, `requests/${device}`))).val() as DeviceRequest | null
+    const submit = async (target: ReturnType<typeof dbRef>) => {
+      if (current?.accountId === directory.id && current.login === login) return
+      if (current) await remove(path(room, `requests/${device}`))
+      await set(target, { login, accountId: directory.id, status: 'pending', at: serverTimestamp() })
+    }
+    if (email) {
+      await withCredentials(async (app, temporaryAuth) => {
+        await signInWithEmailAndPassword(temporaryAuth, email, password)
+        await submit(dbRef(getDatabase(app), `rooms/${room}/requests/${device}`))
+      })
+    } else await submit(path(room, `requests/${device}`))
+    localStorage.setItem(DEVICE_ROOM, room)
+    await observe(auth().currentUser)
+  }
+
+  async function logout() {
+    notice.value = ''
+    const user = auth().currentUser
+    const room = localStorage.getItem(DEVICE_ROOM)
+    localStorage.removeItem(DEVICE_ROOM)
+    // Drop the local session immediately; an anonymous identity is not reused after sign-out.
+    await observe(null)
+    if (user?.isAnonymous && room && roomPattern.test(room)) {
+      let timeout: ReturnType<typeof setTimeout> | undefined
+      await Promise.race([
+        remove(path(room, `requests/${user.uid}`)).catch(() => undefined),
+        new Promise<void>((resolve) => { timeout = setTimeout(resolve, 750) }),
+      ]).finally(() => clearTimeout(timeout))
+    }
+    await signOut(auth())
+  }
+
+  function ownerRoom() {
+    if (session.value?.role !== 'admin') throw new Error('Доступно только администратору')
+    return session.value.room
+  }
+
+  function watchAccounts(callback: (value: Record<string, RoomAccount>) => void, onError: (error: Error) => void) {
+    return onValue(path(ownerRoom(), 'accounts'), (snap) => callback(snap.val() ?? {}), onError)
+  }
+
+  function watchRequests(callback: (value: Record<string, DeviceRequest>) => void, onError: (error: Error) => void) {
+    return onValue(path(ownerRoom(), 'requests'), (snap) => callback(snap.val() ?? {}), onError)
+  }
+
+  async function saveAccount(participantId: string, rawLogin: string, password: string) {
+    const room = ownerRoom()
+    const login = rawLogin.trim().toLowerCase()
+    validateParticipantCredentials(login, password)
+    const id = crypto.randomUUID()
+    const publish = async (credential?: User) => {
+      const account: RoomAccount = { participantId, directory: { id } }
+      if (credential?.email) {
+        account.directory.email = credential.email
+        account.credential = credential.uid
+      }
+      const result = await runTransaction(path(room, 'accounts'), (current: Record<string, RoomAccount> | null) => {
+        const accounts = current ?? {}
+        if (Object.prototype.hasOwnProperty.call(accounts, login) && accounts[login]?.participantId !== participantId) return
+        return { ...Object.fromEntries(Object.entries(accounts).filter(([, a]) => a.participantId !== participantId)), [login]: account }
+      }, { applyLocally: false })
+      if (!result.committed) throw new Error('Этот логин уже занят в комнате')
+    }
+    if (!password) return publish()
+    await withCredentials(async (_app, temporaryAuth) => {
+      const { user } = await createUserWithEmailAndPassword(temporaryAuth, `${id}${MEMBER_DOMAIN}`, password)
+      try { await publish(user) } catch (error) {
+        await deleteUser(user).catch(() => undefined)
+        throw error
+      }
+    })
+  }
+
+  function removeAccount(login: string) { return remove(path(ownerRoom(), `accounts/${login}`)) }
+
+  async function approveDevice(device: string, request: DeviceRequest, account: RoomAccount) {
+    if (request.accountId !== account.directory.id) throw new Error('Данные входа изменились. Участнику нужно отправить новый запрос')
+    await update(path(ownerRoom(), `requests/${device}`), {
+      status: 'approved', participantId: account.participantId, participantKey: databaseKey(account.participantId),
+    })
+  }
+
+  function removeDevice(device: string) { return remove(path(ownerRoom(), `requests/${device}`)) }
+
+  return { enabled, session, pending, notice, initialize, loginAdmin, resetAdminPassword, loginParticipant, logout,
+    watchAccounts, watchRequests, saveAccount, removeAccount, approveDevice, removeDevice }
+})

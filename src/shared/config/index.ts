@@ -1,5 +1,6 @@
 export { APP_VERSION } from './app'
 export { env } from './env'
 export type { FirebaseConfig } from './env'
+export { firebaseApp } from './firebase'
 export { ROUTE_NAMES } from './routes'
 export type { RouteName } from './routes'

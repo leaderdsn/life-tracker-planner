@@ -7,6 +7,7 @@ import { EditEventDialog } from '@/features/edit-event'
 import { EditParticipantDialog, MySettingsDialog } from '@/features/participant-profile'
 import { NotificationBanner } from '@/features/notifications'
 import { RemoveParticipantButton } from '@/features/remove-participant'
+import { env, ROUTE_NAMES } from '@/shared/config'
 import { AppHeader } from '@/widgets/app-header'
 import { ProgressPanel } from '@/widgets/progress-panel'
 import { RingingPanel } from '@/widgets/ringing-panel'
@@ -55,6 +56,9 @@ function openCreate() {
       <RingingPanel v-if="isAdmin" />
 
       <ViewToolbar :view="view" :anchor="anchor" @update:view="setView" @step="step" @today="today">
+        <RouterLink v-if="env.firebase" :to="{ name: ROUTE_NAMES.guest }" class="p-button p-button-text">
+          <i class="pi pi-desktop" aria-hidden="true" /> Гостевой экран
+        </RouterLink>
         <LegendButton />
       </ViewToolbar>
 

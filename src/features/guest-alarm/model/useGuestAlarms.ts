@@ -15,7 +15,7 @@ import { alarmSoundFor } from './alarmSound'
 const TICK_MS = 1000
 
 /** Guest screen only: occurrences ringing right now; mirrors them to the admin and consumes acknowledgements. */
-export function useGuestAlarms() {
+export function useGuestAlarms(roomScreen = false) {
   const device = useDeviceStore()
   const schedule = useScheduleStore()
   const sync = useSyncStore()
@@ -25,7 +25,7 @@ export function useGuestAlarms() {
   if (getCurrentScope()) onScopeDispose(() => clearInterval(timer))
 
   const ringing = computed(() => {
-    if (device.role !== 'guest') return []
+    if (!roomScreen && device.role !== 'guest') return []
     const today = new Date(now.value)
     return activeAlarms(occurrences(schedule.events, today, today), sync.acks, schedule.settings, now.value)
   })
@@ -55,6 +55,11 @@ export function useGuestAlarms() {
     },
     { immediate: true },
   )
+
+  if (getCurrentScope()) onScopeDispose(() => {
+    if (!roomScreen) return
+    for (const key of published) void sync.setRinging(key, null)
+  })
 
   /** The ringing occurrence's sound: first participant's own, else the admin default. */
   const soundOf = (occ: Occurrence) =>

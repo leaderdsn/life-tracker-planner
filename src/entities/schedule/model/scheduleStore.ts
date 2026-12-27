@@ -77,6 +77,7 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 const NO_PROGRESS: ProgressCounter = { done: 0, total: 0 }
 
 export const useScheduleStore = defineStore('schedule', () => {
+  const cloud = Boolean(env.firebase)
   const device = useDeviceStore()
   const sync = useSyncStore()
   const isGuest = computed(() => device.role === 'guest')
@@ -95,7 +96,7 @@ export const useScheduleStore = defineStore('schedule', () => {
     const local = load()
     return local ? { ...local, completions: [] } : createEmptySnapshot()
   }
-  const initial = isRemote.value ? initialRemote() : (load() ?? createEmptySnapshot())
+  const initial = cloud ? createEmptySnapshot() : isRemote.value ? initialRemote() : (load() ?? createEmptySnapshot())
   const participants = ref<Participant[]>(initial.participants)
   const events = ref<ScheduleEvent[]>(initial.events)
   const completions = ref<Completion[]>(initial.completions)
@@ -132,10 +133,11 @@ export const useScheduleStore = defineStore('schedule', () => {
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let pushTimer: ReturnType<typeof setTimeout> | undefined
+  let applyingCloud = false
   watch(
     [participants, events, completions, settings],
     () => {
-      if (!isAdmin.value) return
+      if (cloud || !isAdmin.value) return
       clearTimeout(saveTimer)
       saveTimer = setTimeout(() => save(clone(snapshot())), SAVE_DELAY_MS)
     },
@@ -143,6 +145,7 @@ export const useScheduleStore = defineStore('schedule', () => {
   )
 
   function pushNow() {
+    pushTimer = undefined
     if (isAdmin.value && sync.remoteReceived) void sync.pushSchedule(clone(toShared(snapshot())))
   }
 
@@ -150,17 +153,17 @@ export const useScheduleStore = defineStore('schedule', () => {
   watch(
     [participants, events, settings],
     () => {
-      if (!isAdmin.value) return
+      if (!isAdmin.value || applyingCloud) return
       clearTimeout(pushTimer)
       pushTimer = setTimeout(pushNow, PUSH_DELAY_MS)
     },
-    { deep: true },
+    { deep: true, flush: cloud ? 'sync' : 'pre' },
   )
   watch(
     () => sync.status,
-    (status) => status === 'online' && pushNow(),
+    (status) => !cloud && status === 'online' && pushNow(),
   )
-  watch(() => sync.connectCount, pushNow)
+  watch(() => sync.connectCount, () => { if (!cloud) pushNow() })
 
   /** An admin device never writes before it has seen the remote copy; a non-empty remote wins over local data. */
   function adoptRemoteAsAdmin() {
@@ -175,10 +178,10 @@ export const useScheduleStore = defineStore('schedule', () => {
     events.value = clone(remote.events)
     settings.value = clone(remote.settings)
   }
-  watch(() => sync.remoteReceived, adoptRemoteAsAdmin)
+  watch(() => sync.remoteReceived, () => { if (!cloud) adoptRemoteAsAdmin() })
 
   // Guest and participant mirror the remote copy and keep the last one for offline boots.
-  const cachedProfiles = loadRemoteCache()?.profiles ?? {}
+  const cachedProfiles = cloud ? {} : loadRemoteCache()?.profiles ?? {}
 
   function applyRemote() {
     const profiles = { ...cachedProfiles, ...sync.remoteProfiles }
@@ -193,10 +196,28 @@ export const useScheduleStore = defineStore('schedule', () => {
     }
   }
 
+  if (cloud) {
+    watch([() => sync.remoteSchedule, () => sync.remoteReceived], ([remote, received]) => {
+      if (received && isAdmin.value && pushTimer !== undefined) return
+      applyingCloud = true
+      try {
+        const data = remote ?? createEmptySnapshot()
+        participants.value = mergeProfiles(clone(data.participants), sync.remoteProfiles)
+        events.value = clone(data.events)
+        settings.value = clone(data.settings)
+      } finally { applyingCloud = false }
+    })
+    watch(() => sync.remoteProfiles, (profiles) => {
+      applyingCloud = true
+      try { participants.value = mergeProfiles(participants.value, profiles) }
+      finally { applyingCloud = false }
+    })
+  }
+
   watch(
     [() => sync.remoteSchedule, () => sync.remoteProfiles],
     () => {
-      if (isRemote.value) applyRemote()
+      if (!cloud && isRemote.value) applyRemote()
     },
     { immediate: true },
   )
@@ -206,7 +227,7 @@ export const useScheduleStore = defineStore('schedule', () => {
   watch(
     () => sync.remoteProfiles,
     (remote) => {
-      if (!isAdmin.value) return
+      if (cloud || !isAdmin.value) return
       participants.value = mergeProfiles(participants.value, remote)
       if (!seedProfiles) return
       seedProfiles = false
@@ -223,6 +244,11 @@ export const useScheduleStore = defineStore('schedule', () => {
   watch(
     () => sync.remoteCompletions,
     (remote) => {
+      if (cloud) {
+        // The Firebase SDK emits optimistic writes and the server's rollback or confirmation.
+        completions.value = mergeCompletions([], remote, { stamps: {}, known: new Set() })
+        return
+      }
       completions.value = mergeCompletions(completions.value, remote, syncState)
       syncState.known = new Set(Object.keys(remote))
       if (!seedCompletions || !isAdmin.value) return
@@ -236,6 +262,7 @@ export const useScheduleStore = defineStore('schedule', () => {
   watch(
     () => sync.connectCount,
     () => {
+      if (cloud) return
       seedProfiles = true
       seedCompletions = true
       syncState.known = new Set()
@@ -262,6 +289,7 @@ export const useScheduleStore = defineStore('schedule', () => {
 
   // Switching role on this device swaps the data set.
   watch(isRemote, (remote) => {
+    if (cloud) return
     clearTimeout(saveTimer)
     clearTimeout(pushTimer)
     if (remote) {
@@ -298,6 +326,17 @@ export const useScheduleStore = defineStore('schedule', () => {
   const canUndo = computed(() => undoSnapshot.value !== null)
   let undoTimer: ReturnType<typeof setTimeout> | undefined
 
+  watch(() => device.householdId, () => {
+    if (!cloud) return
+    clearTimeout(pushTimer)
+    pushTimer = undefined
+    clearTimeout(undoTimer)
+    undoSnapshot.value = null
+    syncState.stamps = {}
+    syncState.known.clear()
+    completions.value = []
+  }, { flush: 'sync' })
+
   function rememberForUndo() {
     undoSnapshot.value = clone(snapshot())
     clearTimeout(undoTimer)
@@ -307,8 +346,10 @@ export const useScheduleStore = defineStore('schedule', () => {
   function restore(data: ScheduleSnapshot) {
     participants.value = data.participants
     events.value = data.events
-    if (isAdmin.value) commitCompletions(data.completions)
-    else completions.value = data.completions
+    if (isAdmin.value) {
+      commitCompletions(data.completions)
+      if (cloud) data.participants.forEach((p) => { void sync.pushProfile(p.id, toProfile(p)) })
+    } else completions.value = data.completions
     settings.value = data.settings
   }
 
@@ -320,12 +361,12 @@ export const useScheduleStore = defineStore('schedule', () => {
     return true
   }
 
-  function addParticipant({ name, color }: { name: string; color: string }): Participant {
+  function addParticipant({ name, color, id }: { name: string; color: string; id?: string }): Participant {
     assertEditable()
     const trimmed = name.trim()
     if (!trimmed) throw new Error('Введите имя')
     const participant: Participant = {
-      id: uniqueId(slugify(trimmed), new Set(participants.value.map((p) => p.id))),
+      id: id ?? uniqueId(slugify(trimmed), new Set(participants.value.map((p) => p.id))),
       name: trimmed,
       color,
       order: participants.value.reduce((max, p) => Math.max(max, p.order), -1) + 1,

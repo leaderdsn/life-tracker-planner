@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { hashPin, SOUND_GROUPS, SOUND_LABELS, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { env, ROUTE_NAMES } from '@/shared/config'
-import { playOnce, unlockAudio, useClipboard } from '@/shared/lib'
+import { playOnce, unlockAudio } from '@/shared/lib'
 
 import SyncBadge from './SyncBadge.vue'
 
@@ -25,9 +25,6 @@ const store = useScheduleStore()
 const device = useDeviceStore()
 const sync = useSyncStore()
 const router = useRouter()
-const { copied, copy } = useClipboard()
-
-const enabled = computed(() => Boolean(device.householdId))
 const hasPin = computed(() => store.settings.adminPinHash !== null)
 const firebaseReady = Boolean(env.firebase)
 
@@ -75,8 +72,10 @@ function removePin() {
 }
 
 function openGuestHere() {
-  if (!device.householdId) sync.enableSync()
-  device.setRole('guest')
+  if (!firebaseReady) {
+    if (!device.householdId) sync.enableSync()
+    device.setRole('guest')
+  }
   void router.replace({ name: ROUTE_NAMES.guest })
 }
 </script>
@@ -93,25 +92,6 @@ function openGuestHere() {
       <span>Состояние</span>
       <SyncBadge />
     </div>
-
-    <template v-if="enabled">
-      <div class="sync-settings__link">
-        <label for="guest-link">Ссылка для гостевого экрана</label>
-        <div class="sync-settings__link-row">
-          <InputText id="guest-link" :model-value="sync.guestLink" readonly fluid />
-          <Button
-            :label="copied ? 'Скопировано' : 'Копировать'"
-            :icon="copied ? 'pi pi-check' : 'pi pi-copy'"
-            severity="secondary"
-            @click="copy(sync.guestLink)"
-          />
-        </div>
-        <p class="sync-settings__hint">
-          Откройте её на втором компьютере: он запомнит гостевой режим и будет загружаться сразу в него.
-        </p>
-      </div>
-    </template>
-    <Button v-else label="Включить синхронизацию" icon="pi pi-link" @click="sync.enableSync()" />
 
     <div class="sync-settings__row">
       <label for="guest-lead">Звонить заранее</label>
@@ -165,7 +145,7 @@ function openGuestHere() {
       />
     </div>
 
-    <div class="sync-settings__pin">
+    <div v-if="!firebaseReady" class="sync-settings__pin">
       <div class="sync-settings__row">
         <span>PIN для выхода с гостевого экрана</span>
         <div class="sync-settings__inline">

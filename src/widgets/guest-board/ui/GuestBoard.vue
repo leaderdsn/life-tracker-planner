@@ -5,6 +5,7 @@ import { alarmKey, eventStatus, initialLabels, occurrences, useScheduleStore, us
 import type { Occurrence, Participant } from '@/entities/schedule'
 import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { SyncBadge } from '@/features/sync-settings'
+import { env } from '@/shared/config'
 import { parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { useAlarmSound } from '../model/useAlarmSound'
@@ -21,7 +22,7 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'num
 
 const store = useScheduleStore()
 const sync = useSyncStore()
-const alarms = useGuestAlarms()
+const alarms = useGuestAlarms(Boolean(env.firebase))
 const now = useNow()
 
 const selected = ref('all')

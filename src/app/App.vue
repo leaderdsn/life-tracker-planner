@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { useToast } from 'primevue/usetoast'
 import { watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
+import { useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { useGuestRingingNotifier, useReminderScheduler } from '@/features/notifications'
 import { useThemeStore } from '@/features/toggle-theme'
+import { ROUTE_NAMES } from '@/shared/config'
 import { useIsMobile, UndoToast } from '@/shared/ui'
 
 const REMINDER_TOAST_MS = 10_000
@@ -17,6 +20,19 @@ const device = useDeviceStore()
 const sync = useSyncStore()
 const toast = useToast()
 const isMobile = useIsMobile()
+const rooms = useRoomStore()
+const router = useRouter()
+const route = useRoute()
+
+if (rooms.enabled) {
+  watch(() => rooms.session, (session) => {
+    device.useRoomSession(session)
+    if (!session) void router.replace({ name: ROUTE_NAMES.login })
+    else if (session.role === 'participant') {
+      void router.replace({ name: ROUTE_NAMES.participant, params: { id: session.participantId } })
+    } else void router.replace({ name: ROUTE_NAMES.all })
+  }, { flush: 'sync' })
+}
 
 watch(
   () => device.householdId,
@@ -33,8 +49,18 @@ useGuestRingingNotifier({ onToast })
 </script>
 
 <template>
-  <RouterView />
+  <RouterView v-if="!rooms.enabled || route.name === ROUTE_NAMES.login || route.name === ROUTE_NAMES.register || (rooms.session && sync.remoteReceived)" />
+  <main v-else-if="rooms.session" class="room-loading" role="status">
+    <p>{{ ['offline', 'denied'].includes(sync.status) ? 'Не удалось загрузить комнату. Проверьте подключение и доступ.' : 'Загружаем расписание…' }}</p>
+    <Button label="Выйти" severity="secondary" @click="rooms.logout()" />
+  </main>
   <Toast position="top-center" />
   <UndoToast @undo="store.undo()" />
   <ConfirmDialog :position="isMobile ? 'bottom' : 'center'" />
 </template>
+
+<style lang="sass" scoped>
+.room-loading
+  padding: 2rem
+  text-align: center
+</style>

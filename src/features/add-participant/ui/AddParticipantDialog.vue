@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 
+import { roomError, useRoomStore, validateParticipantCredentials } from '@/entities/room'
 import { ColorSwatches, EventForm, initialOf, PASTEL_COLORS, useScheduleStore, WEEKDAY_SHORT } from '@/entities/schedule'
 import type { NewEvent } from '@/entities/schedule'
 import { readableInk } from '@/shared/lib'
@@ -15,6 +16,7 @@ const visible = defineModel<boolean>('visible', { required: true })
 const PLACEHOLDER_ID = 'new-participant'
 
 const store = useScheduleStore()
+const rooms = useRoomStore()
 const form = useTemplateRef<InstanceType<typeof EventForm>>('form')
 
 const step = ref<1 | 2>(1)
@@ -22,6 +24,9 @@ const name = ref('')
 const color = ref<string>(PASTEL_COLORS[0] ?? '#cdb4db')
 const nameError = ref('')
 const pending = ref<NewEvent[]>([])
+const login = ref('')
+const password = ref('')
+const busy = ref(false)
 
 const header = computed(() => (step.value === 1 ? 'Новый участник' : `Занятия: ${name.value.trim()}`))
 const previewInitial = computed(() => initialOf(name.value) || '?')
@@ -32,6 +37,8 @@ watch(visible, (open) => {
   name.value = ''
   color.value = PASTEL_COLORS[store.participants.length % PASTEL_COLORS.length] ?? color.value
   nameError.value = ''
+  login.value = ''
+  password.value = ''
   pending.value = []
 })
 
@@ -39,6 +46,10 @@ function toStepTwo() {
   if (!name.value.trim()) {
     nameError.value = 'Как зовут участника?'
     return
+  }
+  if (rooms.enabled) {
+    try { validateParticipantCredentials(login.value.trim().toLowerCase(), password.value) }
+    catch (error) { nameError.value = roomError(error); return }
   }
   nameError.value = ''
   step.value = 2
@@ -54,19 +65,32 @@ function describe(event: NewEvent): string {
   return `${when} · ${time}`
 }
 
-function finish() {
+async function finish() {
+  if (busy.value) return
   if (form.value && !form.value.isBlank() && !form.value.submit()) return
-  const participant = store.addParticipant({ name: name.value.trim(), color: color.value })
-  if (pending.value.length > 0) {
-    store.addEvents(pending.value.map((event) => ({ ...event, participantIds: [participant.id] })))
+  busy.value = true
+  nameError.value = ''
+  const id = rooms.enabled ? crypto.randomUUID() : undefined
+  try {
+    if (id) await rooms.saveAccount(id, login.value, password.value)
+    const participant = store.addParticipant({ name: name.value.trim(), color: color.value, id })
+    if (pending.value.length > 0) {
+      store.addEvents(pending.value.map((event) => ({ ...event, participantIds: [participant.id] })))
+    }
+    password.value = ''
+    visible.value = false
+    emit('created', participant.id)
+  } catch (error) {
+    nameError.value = roomError(error)
+    step.value = 1
+  } finally {
+    busy.value = false
   }
-  visible.value = false
-  emit('created', participant.id)
 }
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="header" wide>
+  <AppDialog v-model:visible="visible" :header="header" :busy="busy" wide>
     <form v-if="step === 1" class="add-participant" novalidate @submit.prevent="toStepTwo">
       <div class="add-participant__field">
         <label class="add-participant__label" for="participant-name">Имя</label>
@@ -81,6 +105,18 @@ function finish() {
         />
         <p v-if="nameError" class="add-participant__error" role="alert">{{ nameError }}</p>
       </div>
+
+      <template v-if="rooms.enabled">
+        <div class="add-participant__field">
+          <label for="participant-login">Логин для входа</label>
+          <InputText id="participant-login" v-model="login" autocomplete="off" fluid />
+        </div>
+        <div class="add-participant__field">
+          <label for="participant-password">Пароль (необязательно)</label>
+          <InputText id="participant-password" v-model="password" type="password" autocomplete="new-password" fluid />
+          <small>Без пароля участник войдёт по коду комнаты и логину после подтверждения устройства.</small>
+        </div>
+      </template>
 
       <div class="add-participant__field">
         <span class="add-participant__label">Цвет</span>
@@ -127,10 +163,11 @@ function finish() {
     </div>
 
     <template v-if="step === 2" #footer>
-      <Button label="Назад" severity="secondary" variant="text" icon="pi pi-arrow-left" @click="step = 1" />
+      <Button label="Назад" severity="secondary" variant="text" icon="pi pi-arrow-left" :disabled="busy" @click="step = 1" />
       <Button
         :label="pending.length > 0 ? 'Готово' : 'Пропустить и закончить'"
         icon="pi pi-check"
+        :loading="busy"
         @click="finish"
       />
     </template>

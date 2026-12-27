@@ -2,9 +2,11 @@
 import { useConfirm } from 'primevue/useconfirm'
 import { useRouter } from 'vue-router'
 
+import { roomError, useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { ImportExportPanel } from '@/features/import-export'
 import { NotificationSettings } from '@/features/notifications'
+import { RoomDevices } from '@/features/room-access'
 import { SyncSettings } from '@/features/sync-settings'
 import { ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
@@ -15,6 +17,12 @@ const store = useScheduleStore()
 const device = useDeviceStore()
 const router = useRouter()
 const confirm = useConfirm()
+const rooms = useRoomStore()
+
+async function logout() {
+  try { await rooms.logout(); visible.value = false }
+  catch (error) { window.alert(roomError(error)) }
+}
 
 function switchUser() {
   confirm.require({
@@ -56,9 +64,11 @@ function switchUser() {
         <h3 id="settings-guest" class="settings-dialog__title">Гостевой экран</h3>
         <SyncSettings />
       </section>
+      <RoomDevices v-if="rooms.enabled && visible" />
       <section v-if="device.householdId" aria-labelledby="settings-user">
         <h3 id="settings-user" class="settings-dialog__title">Пользователь</h3>
-        <Button label="Сменить пользователя" icon="pi pi-users" severity="secondary" @click="switchUser" />
+        <Button v-if="rooms.enabled" label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="logout" />
+        <Button v-else label="Сменить пользователя" icon="pi pi-users" severity="secondary" @click="switchUser" />
       </section>
       <section aria-labelledby="settings-data">
         <h3 id="settings-data" class="settings-dialog__title">Данные</h3>

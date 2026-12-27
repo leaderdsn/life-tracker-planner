@@ -162,7 +162,7 @@ export type AlarmAck = {
   at: number
 }
 
-export type SyncStatus = 'off' | 'connecting' | 'online' | 'offline'
+export type SyncStatus = 'off' | 'connecting' | 'online' | 'offline' | 'denied'
 
 /** Part of the snapshot shared between devices; completions stay local. */
 export type SharedSchedule = Pick<ScheduleSnapshot, 'version' | 'participants' | 'events' | 'settings'>

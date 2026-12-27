@@ -3,6 +3,8 @@ export const ROUTE_NAMES = {
   participant: 'participant',
   guest: 'guest',
   join: 'join',
+  login: 'login',
+  register: 'register',
   notFound: 'not-found',
 } as const
 
