@@ -61,8 +61,8 @@ export const useDeviceStore = defineStore('device', () => {
     }
   })
 
-  /** Mute applies to the admin device only. */
-  const soundOff = computed(() => role.value === 'admin' && muted.value)
+  /** Mute applies to the admin and guest screens, not participant devices. */
+  const soundOff = computed(() => (role.value === 'admin' || role.value === 'guest') && muted.value)
 
   function toggleMuted() {
     muted.value = !muted.value

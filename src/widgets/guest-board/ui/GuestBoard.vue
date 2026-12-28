@@ -144,7 +144,7 @@ useIdleReturn({
 
 useAlarmSound({
   sounds: () => {
-    if (!props.audioEnabled) return []
+    if (!props.audioEnabled || device.muted) return []
     const participantId = viewedParticipantId.value
     if (!participantId) return []
     return ringingInView.value.map((occ) => alarms.soundOf(occ, participantId === 'all' ? undefined : participantId))

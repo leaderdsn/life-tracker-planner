@@ -99,6 +99,35 @@ describe('GuestBoard', () => {
     }
   })
 
+  it('stops alarm playback while the device is muted and resumes when unmuted', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 28, 10, 5))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useScheduleStore()
+    const anna = store.addParticipant({ name: 'Аня', color: '#00897B' })
+    store.updateParticipant(anna.id, { alarmSound: 'chime' })
+    const event = { start: '10:00', end: '11:00', date: '2026-12-28', category: 'activity' } as const
+    store.addEvent({ ...event, title: 'Для Ани', participantIds: [anna.id] })
+    localStorage.setItem(STORAGE_KEY, store.exportJson())
+    const device = useDeviceStore()
+    device.setRole('guest')
+
+    const wrapper = mount(GuestBoard, { global: { plugins: [pinia], stubs: { CalendarThemeBanner: true } } })
+    try {
+      expect(playLoop).toHaveBeenLastCalledWith(['chime'], expect.any(Number))
+      device.toggleMuted()
+      await wrapper.vm.$nextTick()
+      expect(stopLoop).toHaveBeenCalledTimes(1)
+      expect(wrapper.text()).toContain('Для Ани')
+      device.toggleMuted()
+      await wrapper.vm.$nextTick()
+      expect(playLoop).toHaveBeenLastCalledWith(['chime'], expect.any(Number))
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('lets ten participants be browsed in readable groups and opened individually', async () => {
     localStorage.clear()
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1440)

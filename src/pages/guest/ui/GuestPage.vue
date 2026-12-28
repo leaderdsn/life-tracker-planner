@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import { useDeviceStore } from '@/entities/schedule'
 import { GuestExit } from '@/features/guest-exit'
 import { GuestBoard } from '@/widgets/guest-board'
 
 import { useGuestSession } from '../model/useGuestSession'
 
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
+const device = useDeviceStore()
+const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
 const MOTION_KEY = 'life-tracker:guest-alarm-motion'
 const alarmMotion = ref(false)
 const motionLabel = computed(() => (alarmMotion.value ? 'Отключить анимацию' : 'Включить анимацию'))
@@ -33,6 +36,18 @@ function toggleAlarmMotion() {
           aria-label="Включить звук"
           title="Включить звук"
           @click="enableAudio"
+        />
+        <Button
+          v-if="started && audioReady"
+          class="guest-page__tool"
+          :label="muteLabel"
+          :icon="device.muted ? 'pi pi-volume-off' : 'pi pi-volume-up'"
+          :severity="device.muted ? 'primary' : 'secondary'"
+          size="small"
+          :aria-label="muteLabel"
+          :title="muteLabel"
+          :aria-pressed="device.muted"
+          @click="device.toggleMuted()"
         />
         <span v-if="started" class="guest-page__alarm-motion">
           <Button
