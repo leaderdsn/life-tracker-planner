@@ -16,12 +16,30 @@ const cloud = Boolean(env.firebase)
 const dialogOpen = ref(false)
 const credential = ref('')
 const error = ref('')
+const resetMessage = ref('')
 const busy = ref(false)
 
 function open() {
   credential.value = ''
   error.value = ''
+  resetMessage.value = ''
   dialogOpen.value = true
+}
+
+async function resetPassword() {
+  const session = rooms.session
+  if (!cloud || busy.value || session?.role !== 'admin') return
+  busy.value = true
+  error.value = ''
+  resetMessage.value = ''
+  try {
+    await rooms.resetAdminPassword(session.email)
+    resetMessage.value = 'Письмо отправлено. После смены пароля вернитесь сюда и введите новый пароль.'
+  } catch (reason) {
+    error.value = roomError(reason)
+  } finally {
+    busy.value = false
+  }
 }
 
 async function submit() {
@@ -58,6 +76,7 @@ async function submit() {
   <Button type="button" label="К расписанию" icon="pi pi-lock" severity="secondary" variant="text" @click="open" />
   <AppDialog v-model:visible="dialogOpen" header="Выход с гостевого экрана" :busy="busy">
     <form class="guest-exit-form" @submit.prevent="submit">
+      <p v-if="cloud" class="guest-exit-form__hint">Введите пароль, с которым вы вошли в аккаунт администратора. Отдельный PIN не нужен.</p>
       <label for="guest-exit-credential">{{ cloud ? 'Пароль администратора' : 'PIN администратора' }}</label>
       <InputText
         id="guest-exit-credential"
@@ -73,7 +92,9 @@ async function submit() {
         fluid
       />
       <p v-if="error" id="guest-exit-error" role="alert">{{ error }}</p>
+      <p v-if="resetMessage" class="guest-exit-form__hint" role="status">{{ resetMessage }}</p>
       <div class="guest-exit-form__actions">
+        <Button v-if="cloud" type="button" label="Забыли пароль?" severity="secondary" variant="text" :disabled="busy" @click="resetPassword" />
         <Button type="button" label="Отмена" severity="secondary" variant="text" :disabled="busy" @click="dialogOpen = false" />
         <Button type="submit" label="Выйти" :loading="busy" :disabled="!credential" />
       </div>
@@ -86,9 +107,15 @@ async function submit() {
   display: grid
   gap: .75rem
 
-  p
+  > p
     margin: 0
+
+  [role="alert"]
     color: var(--app-conflict)
+
+  &__hint
+    color: var(--app-ink-muted)
+    font-size: .875rem
 
   &__actions
     display: flex

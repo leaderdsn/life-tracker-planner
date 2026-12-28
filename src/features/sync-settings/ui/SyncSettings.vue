@@ -179,6 +179,7 @@ function openGuestHere() {
       </form>
     </div>
 
+    <p v-if="firebaseReady" class="sync-settings__hint">Для выхода с гостевого экрана используется пароль вашего аккаунта администратора.</p>
     <Button
       label="Открыть гостевой экран на этом устройстве"
       icon="pi pi-desktop"

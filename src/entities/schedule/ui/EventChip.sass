@@ -142,7 +142,7 @@
     border-radius: ds.$radius-full
     background: var(--app-list)
     color: var(--app-card-ink)
-    font-size: 0.6rem
+    font-size: 0.65rem
     font-weight: 800
     line-height: 1.3
     pointer-events: none
@@ -197,11 +197,6 @@
     outline: 1px dashed color-mix(in srgb, var(--app-accent) 45%, transparent)
     outline-offset: -1px
 
-  // Past: muted
-  &.is-past
-    opacity: 0.6
-    box-shadow: none
-
   // Done: check mark plus a soft strike
   &.is-done
     .event-chip__title
@@ -221,6 +216,13 @@
 
     .event-chip__check
       color: var(--app-conflict)
+
+  // Dim the content of past cards without fading the status controls.
+  &.is-past
+    box-shadow: none
+
+    .event-chip__main
+      opacity: 0.6
 
   &.has-conflict
     outline: 1px solid var(--app-conflict)
