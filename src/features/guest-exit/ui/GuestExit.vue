@@ -73,7 +73,17 @@ async function submit() {
 </script>
 
 <template>
-  <Button type="button" label="К расписанию" icon="pi pi-lock" severity="secondary" variant="text" @click="open" />
+  <Button
+    class="guest-exit-button"
+    type="button"
+    label="К расписанию"
+    icon="pi pi-lock"
+    severity="secondary"
+    variant="text"
+    aria-label="К расписанию"
+    title="К расписанию"
+    @click="open"
+  />
   <AppDialog v-model:visible="dialogOpen" header="Выход с гостевого экрана" :busy="busy">
     <form class="guest-exit-form" @submit.prevent="submit">
       <p v-if="cloud" class="guest-exit-form__hint">Введите пароль, с которым вы вошли в аккаунт администратора. Отдельный PIN не нужен.</p>
@@ -103,6 +113,39 @@ async function submit() {
 </template>
 
 <style lang="sass" scoped>
+.guest-exit-button
+  flex-shrink: 0
+  color: var(--app-on-board)
+  white-space: nowrap
+
+  :deep(.p-button-label)
+    color: inherit
+
+  &:hover
+    background: rgb(255 255 255 / 16%)
+    color: #fff
+
+@container guest-top (max-width: 70em)
+  .guest-exit-button
+    justify-content: center
+    width: 2.4rem
+    height: 2.4rem
+    padding: 0
+    border: 1px solid var(--app-border)
+    border-radius: ds.$radius-full
+    background: var(--app-surface)
+    color: var(--app-ink-muted)
+
+    :deep(.p-button-label)
+      display: none
+
+    :deep(.p-button-icon)
+      margin: 0
+
+    &:hover
+      background: var(--app-surface-muted)
+      color: var(--app-ink)
+
 .guest-exit-form
   display: grid
   gap: .75rem

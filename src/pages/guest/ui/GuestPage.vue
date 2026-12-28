@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { GuestExit } from '@/features/guest-exit'
 import { GuestBoard } from '@/widgets/guest-board'
@@ -9,6 +9,7 @@ import { useGuestSession } from '../model/useGuestSession'
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
 const MOTION_KEY = 'life-tracker:guest-alarm-motion'
 const alarmMotion = ref(false)
+const motionLabel = computed(() => (alarmMotion.value ? 'Отключить анимацию' : 'Включить анимацию'))
 try { alarmMotion.value = localStorage.getItem(MOTION_KEY) === 'on' } catch { /* Storage may be disabled. */ }
 
 function toggleAlarmMotion() {
@@ -22,9 +23,29 @@ function toggleAlarmMotion() {
     <GuestBoard :audio-enabled="audioReady" :class="{ 'guest-board--alarm-motion': alarmMotion }">
       <template #actions>
         <GuestExit />
-        <Button v-if="started && !audioReady" label="Включить звук" icon="pi pi-volume-up" severity="secondary" size="small" @click="enableAudio" />
+        <Button
+          v-if="started && !audioReady"
+          class="guest-page__tool"
+          label="Включить звук"
+          icon="pi pi-volume-up"
+          severity="secondary"
+          size="small"
+          aria-label="Включить звук"
+          title="Включить звук"
+          @click="enableAudio"
+        />
         <span v-if="started" class="guest-page__alarm-motion">
-          <Button type="button" :label="alarmMotion ? 'Отключить анимацию' : 'Включить анимацию'" severity="secondary" size="small" @click="toggleAlarmMotion" />
+          <Button
+            class="guest-page__tool"
+            type="button"
+            :label="motionLabel"
+            :icon="alarmMotion ? 'pi pi-pause' : 'pi pi-play'"
+            severity="secondary"
+            size="small"
+            :aria-label="motionLabel"
+            :title="motionLabel"
+            @click="toggleAlarmMotion"
+          />
         </span>
         <button
           type="button"

@@ -91,14 +91,11 @@ watch(() => settings.places, (places, _, cleanUp) => {
 <style lang="sass" scoped>
 .guest-weather
   align-self: center
-  display: grid
+  display: flex
+  flex-wrap: wrap
   gap: .45em
   max-width: 100%
   min-width: 0
-  padding: .45em .7em
-  border: 1px solid rgb(255 255 255 / 28%)
-  border-radius: .8em
-  background: rgb(0 0 0 / 22%)
   color: var(--app-on-board)
   font-size: .76em
   overflow-wrap: anywhere
@@ -107,10 +104,10 @@ watch(() => settings.places, (places, _, cleanUp) => {
     display: grid
     gap: .15em
     min-width: 0
-
-    & + &
-      padding-block-start: .45em
-      border-block-start: 1px solid rgb(255 255 255 / 22%)
+    padding: .45em .7em
+    border: 1px solid rgb(255 255 255 / 28%)
+    border-radius: .8em
+    background: rgb(0 0 0 / 22%)
 
   &__reading, &__details
     display: flex

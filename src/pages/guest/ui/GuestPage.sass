@@ -20,19 +20,26 @@
 
   &__fullscreen
     display: grid
+    flex-shrink: 0
     place-items: center
-    width: 3.5rem
-    height: 3.5rem
+    width: min(3.5rem, 2.4em)
+    height: min(3.5rem, 2.4em)
     border: 1px solid var(--app-border)
     border-radius: ds.$radius-full
     background: var(--app-surface)
     color: var(--app-ink-muted)
-    font-size: 1.25rem
+    font-size: 1em
     cursor: pointer
     touch-action: manipulation
 
+    i
+      font-size: min(1.25rem, 1.1em)
+
     &:focus-visible
       +ds.focus-ring
+
+  &__tool
+    flex-shrink: 0
 
   &__start
     position: fixed
@@ -68,3 +75,17 @@
   &__start-hint
     color: var(--app-ink-muted)
     font-size: clamp(1.125rem, 2.6vmin, 2rem)
+
+@container guest-top (max-width: 70em)
+  .guest-page__tool.p-button
+    justify-content: center
+    width: 2.4rem
+    height: 2.4rem
+    padding: 0
+    border-radius: ds.$radius-full
+
+    :deep(.p-button-label)
+      display: none
+
+    :deep(.p-button-icon)
+      margin: 0
