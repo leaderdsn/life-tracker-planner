@@ -95,6 +95,10 @@ export type ProgressPeriod = 'day' | 'week' | 'month'
 /** participantId -> counter */
 export type Progress = Record<string, ProgressCounter>
 
+export type PageSection = 'progress' | 'yearSummary' | 'legend'
+
+export type HiddenSections = Record<PageSection, boolean>
+
 export type Settings = {
   notificationsEnabled: boolean
   /** minutes */
@@ -113,6 +117,8 @@ export type Settings = {
   adminPinHash: string | null
   /** derive 'done' for occurrences whose participant moved on to the next one */
   autoComplete: boolean
+  /** sections hidden for every schedule page */
+  hiddenSections: HiddenSections
 }
 
 export type AlarmSound = AlarmSoundName

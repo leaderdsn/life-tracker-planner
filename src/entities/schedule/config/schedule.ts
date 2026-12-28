@@ -181,6 +181,7 @@ export const DEFAULT_SETTINGS: Settings = {
   alarmVolume: 0.8,
   adminPinHash: null,
   autoComplete: false,
+  hiddenSections: { progress: false, yearSummary: false, legend: false },
 }
 
 export const UNDO_TIMEOUT_MS = 10_000
@@ -191,6 +192,10 @@ export function createEmptySnapshot(): ScheduleSnapshot {
     participants: [],
     events: [],
     completions: [],
-    settings: { ...DEFAULT_SETTINGS, quietHours: DEFAULT_SETTINGS.quietHours && { ...DEFAULT_SETTINGS.quietHours } },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      quietHours: DEFAULT_SETTINGS.quietHours && { ...DEFAULT_SETTINGS.quietHours },
+      hiddenSections: { ...DEFAULT_SETTINGS.hiddenSections },
+    },
   }
 }

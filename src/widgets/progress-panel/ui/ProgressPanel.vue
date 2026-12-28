@@ -6,8 +6,7 @@ import type { ProgressPeriod } from '@/entities/schedule'
 import { parseIsoDate } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 
-import { yearForSummary } from '../model/yearSummary'
-import YearSummary from './YearSummary.vue'
+import { useProgressCollapsed } from '../model/useSectionCollapsed'
 
 const props = defineProps<{
   participantId: string
@@ -21,6 +20,8 @@ const PERIODS: { value: ProgressPeriod; label: string }[] = [
 
 const store = useScheduleStore()
 const { now, todayIso } = useChipState()
+const { collapsed, toggle } = useProgressCollapsed()
+const collapseLabel = computed(() => (collapsed.value ? 'Развернуть раздел «Выполнено»' : 'Свернуть раздел «Выполнено»'))
 
 const labels = computed(() => initialLabels(store.sortedParticipants))
 
@@ -29,12 +30,6 @@ const participants = computed(() =>
     ? store.sortedParticipants
     : store.sortedParticipants.filter((p) => p.id === props.participantId),
 )
-
-const summaryYear = computed(() => yearForSummary(parseIsoDate(todayIso.value)))
-const summaryParticipants = computed(() => {
-  if (store.isParticipant) return store.ownParticipant ? [store.ownParticipant] : []
-  return store.isAdmin ? participants.value : []
-})
 
 const sections = computed(() => {
   const ids = participants.value.map((p) => p.id)
@@ -57,9 +52,22 @@ const sections = computed(() => {
 </script>
 
 <template>
-  <section class="progress-panel" aria-labelledby="progress-title">
-    <h2 id="progress-title" class="progress-panel__title">Выполнено</h2>
-    <div class="progress-panel__sections">
+  <section class="progress-panel" :class="{ 'is-collapsed': collapsed }" aria-labelledby="progress-title">
+    <header class="progress-panel__head">
+      <h2 id="progress-title" class="progress-panel__title">Выполнено</h2>
+      <button
+        type="button"
+        class="progress-panel__toggle"
+        :title="collapseLabel"
+        :aria-label="collapseLabel"
+        :aria-expanded="!collapsed"
+        aria-controls="progress-body"
+        @click="toggle"
+      >
+        <i class="pi" :class="collapsed ? 'pi-chevron-down' : 'pi-chevron-up'" aria-hidden="true" />
+      </button>
+    </header>
+    <div v-show="!collapsed" id="progress-body" class="progress-panel__sections">
       <article v-for="section in sections" :key="section.value" class="progress-panel__section">
         <h3 class="progress-panel__heading">{{ section.label }}</h3>
         <ul class="progress-panel__rows">
@@ -83,12 +91,6 @@ const sections = computed(() => {
       </article>
     </div>
   </section>
-  <YearSummary
-    v-if="summaryYear !== null && summaryParticipants.length"
-    :year="summaryYear"
-    :today="todayIso"
-    :participants="summaryParticipants"
-  />
 </template>
 
 <style lang="sass" scoped>

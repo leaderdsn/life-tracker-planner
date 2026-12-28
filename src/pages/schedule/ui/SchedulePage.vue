@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { canEdit, useDeviceStore, useScheduleStore } from '@/entities/schedule'
@@ -7,10 +8,11 @@ import { EditEventDialog } from '@/features/edit-event'
 import { EditParticipantDialog, MySettingsDialog } from '@/features/participant-profile'
 import { NotificationBanner } from '@/features/notifications'
 import { RemoveParticipantButton } from '@/features/remove-participant'
+import { usePageSectionsStore } from '@/features/schedule-sections'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
 import { env, ROUTE_NAMES } from '@/shared/config'
 import { AppHeader } from '@/widgets/app-header'
-import { ProgressPanel } from '@/widgets/progress-panel'
+import { ProgressPanel, YearSummary } from '@/widgets/progress-panel'
 import { RingingPanel } from '@/widgets/ringing-panel'
 import { LegendButton, ScheduleLegend, useLegendCollapsed } from '@/widgets/schedule-legend'
 import { ScheduleDay } from '@/widgets/schedule-day'
@@ -24,6 +26,8 @@ import SettingsDialog from './SettingsDialog.vue'
 const store = useScheduleStore()
 const device = useDeviceStore()
 const isAdmin = computed(() => canEdit(device.role))
+const sections = usePageSectionsStore()
+const { hidden: hiddenSections } = storeToRefs(sections)
 const { collapsed: legendCollapsed } = useLegendCollapsed()
 const { participantId, view, anchor, setView, today, openDay, step, goToParticipant } = useScheduleRoute()
 
@@ -55,7 +59,13 @@ function openCreate() {
 <template>
   <AppHeader @add-participant="addOpen = true" @open-settings="settingsOpen = true" />
 
-  <main class="schedule-page" :class="{ 'is-legend-collapsed': legendCollapsed }">
+  <main
+    class="schedule-page"
+    :class="{
+      'is-legend-collapsed': legendCollapsed && !hiddenSections.legend,
+      'is-legend-hidden': hiddenSections.legend,
+    }"
+  >
     <div class="schedule-page__content">
       <NotificationBanner v-if="isAdmin" />
       <RingingPanel v-if="isAdmin" />
@@ -64,7 +74,7 @@ function openCreate() {
         <RouterLink v-if="env.firebase && isAdmin" :to="{ name: ROUTE_NAMES.guest }" class="schedule-page__guest-link">
           <i class="pi pi-desktop" aria-hidden="true" /> Гостевой экран
         </RouterLink>
-        <LegendButton />
+        <LegendButton v-if="!hiddenSections.legend" />
       </ViewToolbar>
       <CalendarThemeBanner />
 
@@ -97,10 +107,11 @@ function openCreate() {
         <ScheduleMonth v-else :participant-id="participantId" :anchor="anchor" @open-day="openDay" />
       </div>
 
-      <ProgressPanel :participant-id="participantId" />
+      <ProgressPanel v-if="!hiddenSections.progress" :participant-id="participantId" />
+      <YearSummary v-if="!hiddenSections.yearSummary" :participant-id="participantId" />
     </div>
 
-    <ScheduleLegend />
+    <ScheduleLegend v-if="!hiddenSections.legend" />
   </main>
 
   <template v-if="isAdmin">

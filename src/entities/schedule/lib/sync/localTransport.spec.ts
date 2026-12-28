@@ -19,6 +19,7 @@ const schedule: SharedSchedule = {
     alarmVolume: 0.8,
     adminPinHash: null,
     autoComplete: false,
+    hiddenSections: { progress: false, yearSummary: false, legend: false },
   },
 }
 const info: RingingInfo = { title: 'Вокал', participantNames: ['Аня'], startedAt: 1 }

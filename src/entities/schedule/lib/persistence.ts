@@ -2,7 +2,7 @@ import { ALARM_SOUNDS, DEFAULT_SETTINGS, SCHEMA_VERSION, STORAGE_KEY } from '../
 
 import { isReminderLead, normalizeEvent } from './validation'
 
-import type { AlarmSound, Completion, Participant, ScheduleEvent, ScheduleSnapshot, Settings } from '../model/types'
+import type { AlarmSound, Completion, HiddenSections, Participant, ScheduleEvent, ScheduleSnapshot, Settings } from '../model/types'
 
 type Obj = Record<string, unknown>
 
@@ -64,6 +64,15 @@ function parseCompletions(raw: unknown): Completion[] {
 const num = (v: unknown, fallback: number, min: number) =>
   typeof v === 'number' && Number.isFinite(v) && v >= min ? v : fallback
 
+function parseHiddenSections(raw: unknown): HiddenSections {
+  const s = isObj(raw) ? raw : {}
+  return {
+    progress: s.progress === true,
+    yearSummary: s.yearSummary === true,
+    legend: s.legend === true,
+  }
+}
+
 function parseSettings(raw: unknown): Settings {
   const s = isObj(raw) ? raw : {}
   const q = s.quietHours
@@ -84,6 +93,7 @@ function parseSettings(raw: unknown): Settings {
     alarmSound: ALARM_SOUNDS.find((x) => x === s.alarmSound) ?? DEFAULT_SETTINGS.alarmSound,
     alarmVolume: Math.min(1, num(s.alarmVolume, DEFAULT_SETTINGS.alarmVolume, 0)),
     autoComplete: typeof s.autoComplete === 'boolean' ? s.autoComplete : DEFAULT_SETTINGS.autoComplete,
+    hiddenSections: parseHiddenSections(s.hiddenSections),
     adminPinHash: typeof s.adminPinHash === 'string' && s.adminPinHash ? s.adminPinHash : null,
   }
 }

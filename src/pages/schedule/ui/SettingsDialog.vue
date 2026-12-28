@@ -8,6 +8,7 @@ import { WeatherSettings } from '@/features/guest-weather'
 import { ImportExportPanel } from '@/features/import-export'
 import { NotificationSettings } from '@/features/notifications'
 import { RoomDevices } from '@/features/room-access'
+import { SectionVisibilitySettings } from '@/features/schedule-sections'
 import { SyncSettings } from '@/features/sync-settings'
 import { CalendarThemeSettings } from '@/features/toggle-theme'
 import { ROUTE_NAMES } from '@/shared/config'
@@ -61,6 +62,10 @@ function switchUser() {
             @update:model-value="store.updateSettings({ autoComplete: $event })"
           />
         </div>
+      </section>
+      <section aria-labelledby="settings-sections">
+        <h3 id="settings-sections" class="settings-dialog__title">Разделы страницы</h3>
+        <SectionVisibilitySettings />
       </section>
       <section aria-labelledby="settings-notify">
         <h3 id="settings-notify" class="settings-dialog__title">Напоминания</h3>

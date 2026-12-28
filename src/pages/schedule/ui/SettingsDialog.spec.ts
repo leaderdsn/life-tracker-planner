@@ -34,6 +34,7 @@ async function setup(household: string | null) {
       stubs: {
         AppDialog: { template: '<div><slot /></div>' },
         CalendarThemeSettings: true,
+        SectionVisibilitySettings: true,
         NotificationSettings: true,
         SyncSettings: true,
         ImportExportPanel: true,

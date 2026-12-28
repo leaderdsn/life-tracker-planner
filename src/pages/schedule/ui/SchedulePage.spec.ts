@@ -1,19 +1,22 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import { usePageSectionsStore } from '@/features/schedule-sections'
 import { ROUTE_NAMES } from '@/shared/config'
 
 import SchedulePage from './SchedulePage.vue'
 
 const stubs = {
   AppHeader: true,
-  ProgressPanel: true,
+  ProgressPanel: { template: '<div class="progress-panel-stub" />' },
+  YearSummary: { template: '<div class="year-summary-stub" />' },
   RingingPanel: true,
-  ScheduleLegend: true,
-  LegendButton: true,
+  ScheduleLegend: { template: '<aside class="schedule-legend-stub" />' },
+  LegendButton: { template: '<button class="legend-button-stub" />' },
   ScheduleDay: true,
   ScheduleMonth: true,
   ViewToolbar: { template: '<div><slot /></div>' },
@@ -77,5 +80,26 @@ describe('SchedulePage by role', () => {
     expect(wrapper.find('.edit-event-dialog').exists()).toBe(true)
     expect(wrapper.find('.admin-settings').exists()).toBe(true)
     expect(wrapper.find('.my-settings').exists()).toBe(false)
+  })
+})
+
+describe('SchedulePage section visibility', () => {
+  it('скрывает выбранные разделы и кнопку обозначений', async () => {
+    const wrapper = await mountAs('admin')
+    const sections = usePageSectionsStore()
+    expect(wrapper.find('.progress-panel-stub').exists()).toBe(true)
+    expect(wrapper.find('.year-summary-stub').exists()).toBe(true)
+    expect(wrapper.find('.schedule-legend-stub').exists()).toBe(true)
+    expect(wrapper.find('.legend-button-stub').exists()).toBe(true)
+
+    sections.setMode('progress', 'self')
+    sections.setMode('legend', 'all')
+    await nextTick()
+
+    expect(wrapper.find('.progress-panel-stub').exists()).toBe(false)
+    expect(wrapper.find('.year-summary-stub').exists()).toBe(true)
+    expect(wrapper.find('.schedule-legend-stub').exists()).toBe(false)
+    expect(wrapper.find('.legend-button-stub').exists()).toBe(false)
+    expect(wrapper.get('main').classes()).toContain('is-legend-hidden')
   })
 })

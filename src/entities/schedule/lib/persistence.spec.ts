@@ -81,7 +81,15 @@ describe('migration v1 -> v2', () => {
       alarmVolume: 0.8,
       adminPinHash: null,
       autoComplete: false,
+      hiddenSections: { progress: false, yearSummary: false, legend: false },
     })
+  })
+
+  it('restores valid hidden section flags and ignores malformed values', () => {
+    const res = migrate({ ...valid(), settings: { hiddenSections: { progress: true, yearSummary: 'yes', legend: 1 } } })
+    expect(res.settings.hiddenSections).toEqual({ progress: true, yearSummary: false, legend: false })
+    expect(migrate({ ...valid(), settings: { hiddenSections: 'bad' } }).settings.hiddenSections)
+      .toEqual({ progress: false, yearSummary: false, legend: false })
   })
 
   it.each<[string, unknown, unknown]>([
