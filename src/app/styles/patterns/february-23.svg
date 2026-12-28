@@ -1,9 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="254" height="188" viewBox="0 0 254 188">
-  <g fill="none" stroke="#e5edb7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".27">
-    <path id="star" d="m41 24 3 8 9 1-7 6 2 8-7-5-8 5 2-8-7-6 10-1Z"/>
-    <use href="#star" transform="translate(152 105)"/>
-    <path d="M154 31c5 4 10 5 15 6v10c0 8-7 14-15 17-8-3-15-9-15-17V37c5-1 10-2 15-6Z"/>
-    <use href="#star" transform="translate(131 26) scale(.55)"/>
-    <path d="M71 145q18-1 27-21m-18 17q-2-9 3-13 5 4 1 11m6-5q1-8 7-11 0 6-7 11m-9 7q9 2 14-2-5-4-10-1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="spark" d="M0-6Q1.2-1.2 6 0 1.2 1.2 0 6-1.2 1.2-6 0-1.2-1.2 0-6Z" fill="#f0cf74" fill-opacity=".65" stroke="none"/>
+    <path id="star" d="M0-48 14-16 48-13 22 10 30 44 0 27-30 44-22 10-48-13-14-16Z"/>
+    <path id="leaf" d="M0 0C10-10 24-9 32 0 24 9 10 10 0 0Z"/>
+
+    <g id="starRed">
+      <use href="#star" fill="#d9534b" fill-opacity=".45" stroke="#f0cf74" stroke-opacity=".85" stroke-width="2.2"/>
+      <path d="M0 0V-48M0 0 14-16M0 0 48-13M0 0 22 10M0 0 30 44M0 0 0 27M0 0-30 44M0 0-22 10M0 0-48-13M0 0-14-16" stroke="#f6e4b0" stroke-opacity=".4" stroke-width="1.2"/>
+    </g>
+
+    <g id="branch" fill="#f0cf74" fill-opacity=".32" stroke="#f0cf74" stroke-opacity=".8" stroke-width="2">
+      <path d="M0 84C50 78 82 40 82-8 82-46 58-78 16-90" fill="none"/>
+      <g stroke-width="1.8">
+        <use href="#leaf" transform="translate(18 78) rotate(46) scale(.95)"/>
+        <use href="#leaf" transform="translate(48 62) rotate(26) scale(1.02)"/>
+        <use href="#leaf" transform="translate(70 36) rotate(6)"/>
+        <use href="#leaf" transform="translate(80 4) rotate(-16) scale(.98)"/>
+        <use href="#leaf" transform="translate(76 -30) rotate(-38) scale(.95)"/>
+        <use href="#leaf" transform="translate(62 -60) rotate(-60) scale(.9)"/>
+        <use href="#leaf" transform="translate(38 -82) rotate(-82) scale(.82)"/>
+        <use href="#leaf" transform="translate(8 -90) rotate(-104) scale(.7)"/>
+      </g>
+      <g fill="#d9534b" fill-opacity=".55" stroke="none">
+        <circle cx="16" cy="66" r="3.2"/>
+        <circle cx="50" cy="42" r="3"/>
+        <circle cx="68" cy="10" r="3"/>
+        <circle cx="66" cy="-28" r="3"/>
+        <circle cx="50" cy="-56" r="2.8"/>
+        <circle cx="25" cy="-74" r="2.6"/>
+      </g>
+    </g>
+
+    <g id="wreath">
+      <use href="#branch"/>
+      <use href="#branch" transform="scale(-1 1)"/>
+      <path d="M-12 86Q0 94 12 86M0 90V98" stroke="#e5edb7" stroke-opacity=".65" stroke-width="2.4"/>
+    </g>
+
+    <g id="ribbon" fill="none" stroke-width="15">
+      <path d="M-96 2C-66-16-32 16 0 4S64-8 96 6" stroke="#f4f0e2"/>
+      <path d="M-96 17C-66-1-32 31 0 19S64 7 96 21" stroke="#5f93d8"/>
+      <path d="M-96 32C-66 14-32 46 0 34S64 22 96 36" stroke="#d9534b"/>
+    </g>
+
+    <g id="emblem23">
+      <use href="#wreath" transform="translate(0 -4)"/>
+      <use href="#starRed" transform="scale(1.08)"/>
+      <use href="#ribbon" transform="translate(0 58) scale(1.12)"/>
+      <text x="0" y="150" text-anchor="middle" textLength="252" lengthAdjust="spacingAndGlyphs" font-family="'Arial Narrow', 'Roboto Condensed', Impact, sans-serif" font-size="58" font-weight="700" letter-spacing="1" fill="#f6f2e4" fill-opacity=".85" stroke="none">23 ФЕВРАЛЯ</text>
+    </g>
+
+    <g id="wreathStar">
+      <use href="#wreath" transform="translate(0 -4)"/>
+      <use href="#starRed" transform="scale(1.08)"/>
+    </g>
+
+    <g id="starEmblem">
+      <g fill="#f0cf74" fill-opacity=".45" stroke="none">
+        <path id="ray" d="M0-82 5-30-5-30Z"/>
+        <use href="#ray" transform="rotate(36)"/>
+        <use href="#ray" transform="rotate(72)"/>
+        <use href="#ray" transform="rotate(108)"/>
+        <use href="#ray" transform="rotate(144)"/>
+        <use href="#ray" transform="rotate(180)"/>
+        <use href="#ray" transform="rotate(216)"/>
+        <use href="#ray" transform="rotate(252)"/>
+        <use href="#ray" transform="rotate(288)"/>
+        <use href="#ray" transform="rotate(324)"/>
+      </g>
+      <use href="#starRed" transform="scale(.9)"/>
+      <circle r="24" fill="#f6f2e4" fill-opacity=".85" stroke="none"/>
+      <circle r="18" fill="#d9534b" fill-opacity=".85" stroke="none"/>
+      <g transform="scale(.78)" fill="#f0cf74" stroke="#f0cf74" stroke-width="2.6">
+        <path d="M-12 12 2-2M-4-12 10-4" fill="none"/>
+        <path d="M-12 15C-16 6-12-6-2-11 3-13 8-12 11-9 5-8 1-4-1 2-2 5-2 8 0 11-4 13-8 15-12 15Z" fill-opacity=".9" stroke="none"/>
+      </g>
+    </g>
+  </defs>
+
+  <g opacity=".36">
+    <use href="#emblem23" transform="translate(285 255) rotate(-12) scale(1.25)"/>
+    <use href="#emblem23" transform="translate(1195 715) rotate(9) scale(1.08)"/>
+  </g>
+  <use href="#emblem23" transform="translate(1010 165) rotate(16) scale(.72)" opacity=".32"/>
+  <use href="#emblem23" transform="translate(1440 470) rotate(-8) scale(.66)" opacity=".30"/>
+  <use href="#emblem23" transform="translate(130 770) rotate(7) scale(.8)" opacity=".28"/>
+
+  <use href="#starEmblem" transform="translate(590 585) rotate(-10) scale(1.45)" opacity=".42"/>
+  <use href="#starEmblem" transform="translate(1360 235) rotate(12) scale(1.05)" opacity=".36"/>
+  <use href="#starEmblem" transform="translate(860 845) rotate(-6) scale(.95)" opacity=".34"/>
+  <use href="#starEmblem" transform="translate(760 330) rotate(9) scale(.75)" opacity=".32"/>
+  <use href="#starEmblem" transform="translate(1500 900) rotate(-14) scale(.75)" opacity=".30"/>
+
+  <use href="#wreathStar" transform="translate(160 500) rotate(8) scale(.85)" opacity=".34"/>
+  <use href="#wreathStar" transform="translate(970 500) rotate(-7) scale(.72)" opacity=".32"/>
+  <use href="#wreathStar" transform="translate(500 115) rotate(-10) scale(.6)" opacity=".30"/>
+  <use href="#wreathStar" transform="translate(1280 570) rotate(10) scale(.55)" opacity=".28"/>
+
+  <use href="#ribbon" transform="translate(460 760) rotate(18) scale(1.2)" opacity=".34"/>
+  <use href="#ribbon" transform="translate(1250 110) rotate(-14) scale(1)" opacity=".32"/>
+  <use href="#ribbon" transform="translate(820 640) rotate(10) scale(.85)" opacity=".28"/>
+  <use href="#ribbon" transform="translate(100 130) rotate(-8) scale(.9)" opacity=".30"/>
+
+  <g opacity=".7">
+    <use href="#star" transform="translate(405 420) rotate(-14) scale(.28)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(695 155) rotate(10) scale(.22)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(1120 430) rotate(-8) scale(.3)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(1540 640) rotate(14) scale(.24)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(300 920) rotate(8) scale(.26)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(1010 940) rotate(-12) scale(.2)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(60 360) rotate(18) scale(.22)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(620 860) rotate(6) scale(.25)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+    <use href="#star" transform="translate(1560 80) rotate(-18) scale(.22)" fill="#d9534b" fill-opacity=".5" stroke="#f0cf74" stroke-opacity=".85" stroke-width="4"/>
+  </g>
+
+  <g opacity=".55">
+    <use href="#spark" transform="translate(390 165) rotate(12) scale(.9)"/>
+    <use href="#spark" transform="translate(880 90) rotate(-10) scale(.7)"/>
+    <use href="#spark" transform="translate(1180 320) rotate(24) scale(1)"/>
+    <use href="#spark" transform="translate(560 300) rotate(-22) scale(.7)"/>
+    <use href="#spark" transform="translate(1310 420) rotate(8) scale(.85)"/>
+    <use href="#spark" transform="translate(240 610) rotate(-14) scale(1)"/>
+    <use href="#spark" transform="translate(740 520) rotate(26) scale(.7)"/>
+    <use href="#spark" transform="translate(1420 760) rotate(-8) scale(.9)"/>
+    <use href="#spark" transform="translate(420 900) rotate(18) scale(.65)"/>
+    <use href="#spark" transform="translate(1080 800) rotate(-24) scale(.8)"/>
+    <use href="#spark" transform="translate(680 700) rotate(10) scale(.65)"/>
+    <use href="#spark" transform="translate(1540 300) rotate(-16) scale(.75)"/>
+    <use href="#spark" transform="translate(50 230) rotate(22) scale(.8)"/>
+    <use href="#spark" transform="translate(930 400) rotate(14) scale(.6)"/>
+    <use href="#spark" transform="translate(1160 950) rotate(-12) scale(.7)"/>
+    <use href="#spark" transform="translate(540 60) rotate(30) scale(.6)"/>
+    <use href="#spark" transform="translate(1480 560) rotate(-20) scale(.7)"/>
+    <use href="#spark" transform="translate(200 870) rotate(16) scale(.65)"/>
+    <use href="#spark" transform="translate(820 760) rotate(-18) scale(.55)"/>
+    <use href="#spark" transform="translate(1080 640) rotate(20) scale(.55)"/>
   </g>
 </svg>

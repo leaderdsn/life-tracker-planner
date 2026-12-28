@@ -1,7 +1,122 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="252" height="188" viewBox="0 0 252 188">
-  <g fill="none" stroke="#ffe0f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" opacity=".30">
-    <path id="tulip" d="M44 66v22m0-22c-8 0-12-7-10-14 4 2 8 5 10 9 2-4 6-7 10-9 2 7-2 14-10 14Zm0 9q-10-2-15-10m15 15q11-3 17-12"/>
-    <use href="#tulip" transform="translate(126 30) rotate(8 44 68)"/>
-    <path d="M172 138q8-14 15 0-8 11-15 0ZM36 150q8-14 15 0-8 11-15 0Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke="#ffe0f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+  <defs>
+    <g id="bloom">
+      <path d="M0 0C-7 0-12-6-11-15-6-13-2-9 0-5 2-9 6-13 11-15 12-6 7 0 0 0Z"/>
+    </g>
+    <g id="flower">
+      <g fill="#ffe0f2" fill-opacity=".38" stroke="none">
+        <ellipse cx="0" cy="-7" rx="3.6" ry="5.8"/>
+        <ellipse cx="0" cy="-7" rx="3.6" ry="5.8" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-7" rx="3.6" ry="5.8" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-7" rx="3.6" ry="5.8" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-7" rx="3.6" ry="5.8" transform="rotate(288)"/>
+      </g>
+      <circle r="2.6" fill="#fff4fa" fill-opacity=".65" stroke="none"/>
+    </g>
+    <path id="diamond" d="M0-5Q1-1 5 0 1 1 0 5-1 1-5 0-1-1 0-5Z" fill="#ffe0f2" fill-opacity=".55" stroke="none"/>
+    <g id="tulip">
+      <use href="#bloom"/>
+      <path d="M0 0V22M0 9Q-10 7-15-1M0 14Q11 11 17 2"/>
+    </g>
+    <g id="eight">
+      <ellipse cx="0" cy="-24" rx="21" ry="24"/>
+      <ellipse cx="0" cy="-24" rx="7" ry="9"/>
+      <ellipse cx="0" cy="24" rx="28" ry="30"/>
+      <ellipse cx="0" cy="24" rx="10" ry="12"/>
+      <path d="M8-44C12-58 22-66 36-68 34-54 24-44 8-44ZM10-45Q22-55 34-67M12-36C28-45 46-42 58-32 42-25 24-27 12-36ZM13-36Q34-35 56-32"/>
+    </g>
+    <g id="vera">
+      <path d="M-22-46H2C22-46 31-36 31-24 31-14 25-7 14-5 28-3 36 7 36 20 36 35 23 46 1 46H-22ZM-5-33H1C10-33 15-29 15-23 15-17 10-14 1-14H-5ZM-5 3H1C12 3 17 8 17 16 17 25 12 32 1 32H-5Z" fill-rule="evenodd"/>
+      <path d="M-37-18Q-45-28-40-38M-38-32Q-50-30-52-20M39-12Q50-18 52-28M44-21Q54-16 56-6M-34 28Q-46 27-50 17" stroke-width="1.6"/>
+      <use href="#flower" transform="translate(-30 -24) scale(.62)"/>
+      <use href="#flower" transform="translate(39 -6) scale(.5)"/>
+      <use href="#flower" transform="translate(-35 22) scale(.48)"/>
+      <use href="#flower" transform="translate(32 38) scale(.56)"/>
+      <use href="#flower" transform="translate(4 58) scale(.42)"/>
+      <text x="0" y="86" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-style="italic" font-weight="700" letter-spacing="1.5" fill="#ffe0f2" fill-opacity=".85" stroke="none">марта</text>
+    </g>
+    <g id="bouquet">
+      <g transform="translate(-18 -17) rotate(-18)">
+        <use href="#bloom"/>
+        <path d="M0 0C1 11 5 19 10 27"/>
+      </g>
+      <g transform="translate(0 -30)">
+        <use href="#bloom"/>
+        <path d="M0 0C0 12 0 22 2 33"/>
+      </g>
+      <g transform="translate(19 -21) rotate(17)">
+        <use href="#bloom"/>
+        <path d="M0 0C-2 10-5 18-9 27"/>
+      </g>
+      <path d="M2 21C-10 13-19 2-21-9-8-7 1 4 2 21ZM2 25C12 17 22 9 28 1 18 0 8 8 2 25Z"/>
+      <path d="M-10 28Q0 34 10 28L7 35Q0 39-7 35Z"/>
+      <path d="M-2 35Q-8 43-15 46M2 35Q8 42 14 45" stroke-width="1.6"/>
+    </g>
+  </defs>
+
+  <use href="#eight" transform="translate(300 250) rotate(-14) scale(1.35)" opacity=".22"/>
+  <use href="#eight" transform="translate(1190 700) rotate(9) scale(1.15)" opacity=".18"/>
+  <use href="#eight" transform="translate(1020 140) rotate(18) scale(.78)" opacity=".20"/>
+  <use href="#eight" transform="translate(1460 520) rotate(-8) scale(.65)" opacity=".18"/>
+
+  <use href="#vera" transform="translate(575 210) rotate(-8) scale(1.3)" opacity=".22"/>
+  <use href="#vera" transform="translate(1370 330) rotate(10) scale(1.05)" opacity=".20"/>
+  <use href="#vera" transform="translate(235 720) rotate(7) scale(1.1)" opacity=".18"/>
+  <use href="#vera" transform="translate(850 850) rotate(-6) scale(.9)" opacity=".20"/>
+
+  <use href="#bouquet" transform="translate(470 610) rotate(-12) scale(1.55)" opacity=".24"/>
+  <use href="#bouquet" transform="translate(1090 400) rotate(14) scale(1.35)" opacity=".20"/>
+  <use href="#bouquet" transform="translate(760 360) rotate(-6) scale(.95)" opacity=".18"/>
+  <use href="#bouquet" transform="translate(1300 880) rotate(-16) scale(1.25)" opacity=".20"/>
+  <use href="#bouquet" transform="translate(120 420) rotate(12) scale(1.1)" opacity=".20"/>
+
+  <use href="#tulip" transform="translate(160 190) rotate(-18) scale(1.6)" opacity=".26"/>
+  <use href="#tulip" transform="translate(820 500) rotate(22) scale(1.3)" opacity=".22"/>
+  <use href="#tulip" transform="translate(1040 620) rotate(-10) scale(1.1)" opacity=".22"/>
+  <use href="#tulip" transform="translate(1540 790) rotate(15) scale(1.5)" opacity=".22"/>
+  <use href="#tulip" transform="translate(670 780) rotate(26) scale(1.2)" opacity=".20"/>
+  <use href="#tulip" transform="translate(380 410) rotate(8) scale(.95)" opacity=".24"/>
+  <use href="#tulip" transform="translate(1230 170) rotate(-22) scale(1.25)" opacity=".22"/>
+  <use href="#tulip" transform="translate(90 620) rotate(20) scale(1.3)" opacity=".20"/>
+  <use href="#tulip" transform="translate(930 720) rotate(-14) scale(1.1)" opacity=".20"/>
+
+  <g opacity=".62">
+    <use href="#flower" transform="translate(200 320) scale(.9) rotate(12)"/>
+    <use href="#flower" transform="translate(700 120) scale(.7) rotate(30)"/>
+    <use href="#flower" transform="translate(900 280) scale(.85) rotate(-15)"/>
+    <use href="#flower" transform="translate(1420 150) scale(.8) rotate(20)"/>
+    <use href="#flower" transform="translate(560 450) scale(.65) rotate(-25)"/>
+    <use href="#flower" transform="translate(1490 620) scale(.95) rotate(8)"/>
+    <use href="#flower" transform="translate(350 880) scale(.8) rotate(40)"/>
+    <use href="#flower" transform="translate(1160 900) scale(.75) rotate(-18)"/>
+    <use href="#flower" transform="translate(80 80) scale(.7) rotate(15)"/>
+    <use href="#flower" transform="translate(620 930) scale(.6) rotate(-32)"/>
+    <use href="#flower" transform="translate(1270 520) scale(.7) rotate(22)"/>
+    <use href="#flower" transform="translate(430 60) scale(.6) rotate(-8)"/>
+    <use href="#flower" transform="translate(1010 930) scale(.65) rotate(28)"/>
+    <use href="#flower" transform="translate(1520 430) scale(.55) rotate(-20)"/>
+    <use href="#flower" transform="translate(730 640) scale(.5) rotate(10)"/>
+    <use href="#flower" transform="translate(150 930) scale(.5) rotate(-12)"/>
+  </g>
+
+  <g opacity=".4">
+    <use href="#diamond" transform="translate(420 180) rotate(15) scale(.9)"/>
+    <use href="#diamond" transform="translate(890 80) rotate(-10) scale(.7)"/>
+    <use href="#diamond" transform="translate(1140 250) rotate(25) scale(1.1)"/>
+    <use href="#diamond" transform="translate(640 290) rotate(-22) scale(.65)"/>
+    <use href="#diamond" transform="translate(1260 430) rotate(12) scale(.8)"/>
+    <use href="#diamond" transform="translate(310 530) rotate(-15) scale(1.05)"/>
+    <use href="#diamond" transform="translate(740 520) rotate(30) scale(.7)"/>
+    <use href="#diamond" transform="translate(1430 720) rotate(-8) scale(.95)"/>
+    <use href="#diamond" transform="translate(520 760) rotate(18) scale(.6)"/>
+    <use href="#diamond" transform="translate(1120 780) rotate(-25) scale(.85)"/>
+    <use href="#diamond" transform="translate(280 140) rotate(6) scale(.55)"/>
+    <use href="#diamond" transform="translate(980 470) rotate(-12) scale(.6)"/>
+    <use href="#diamond" transform="translate(80 290) rotate(20) scale(.8)"/>
+    <use href="#diamond" transform="translate(840 950) rotate(10) scale(.7)"/>
+    <use href="#diamond" transform="translate(1340 60) rotate(-18) scale(.75)"/>
+    <use href="#diamond" transform="translate(1560 250) rotate(14) scale(.65)"/>
+    <use href="#diamond" transform="translate(410 950) rotate(-30) scale(.9)"/>
+    <use href="#diamond" transform="translate(1230 960) rotate(22) scale(.55)"/>
   </g>
 </svg>

@@ -6,6 +6,7 @@ import { unityMonument, victoryEmblems } from '@/shared/styles'
 import { CALENDAR_THEMES } from '../config/calendarThemes'
 import { useCalendarThemeStore } from '../model/calendarThemeStore'
 
+import february23Emblem from './february-23-emblem.png'
 import specialForcesEmblem from './special-forces-emblem.png'
 import womensDayEight from './womens-day-eight.png'
 
@@ -16,6 +17,7 @@ const { bannerTheme: motif } = storeToRefs(themes)
 <template>
   <div v-if="motif !== 'standard'" class="calendar-theme-banner" :data-motif="motif">
     <img v-if="motif === 'womens-day'" :src="womensDayEight" width="167" height="207" alt="">
+    <img v-else-if="motif === 'february-23'" :src="february23Emblem" width="155" height="161" alt="">
     <img v-else-if="motif === 'special-forces-day'" :src="specialForcesEmblem" width="96" height="48" alt="">
     <img v-else-if="motif === 'unity-day'" :src="`${unityMonument}#badge`" width="96" height="48" alt="Памятник Минину и Пожарскому">
     <img v-else-if="motif === 'victory-day'" :src="`${victoryEmblems}#badge`" width="96" height="48" alt="Георгиевская лента и орден Отечественной войны">
@@ -56,10 +58,6 @@ const { bannerTheme: motif } = storeToRefs(themes)
       <g v-else-if="motif === 'spring-labor'">
         <path class="tint" d="M30 37 32 9q13-6 28 1v18q-15-7-28-1" />
         <path d="M38 40q9-12 25-13m-8 7q12 4 18-7-13-4-18 7m-9 4q6-15-6-18-5 11 6 18" />
-      </g>
-      <g v-else-if="motif === 'february-23'">
-        <path class="tint" d="m48 6 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" />
-        <path class="detail" d="M24 18q-6 15 8 22m40-22q6 15-8 22m-44-13 5 2m46 0 5-2" />
       </g>
       <g v-else-if="motif === 'russia-day'">
         <path d="M48 42 27 23C13 10 34-3 48 13 62-3 83 10 69 23Z" fill="#d33f54" stroke="#fff2e5" />
@@ -146,7 +144,8 @@ const { bannerTheme: motif } = storeToRefs(themes)
     height: 3rem
     object-fit: contain
 
-  &[data-motif="womens-day"] img
+  &[data-motif="womens-day"] img,
+  &[data-motif="february-23"] img
     width: auto
     height: 2.9rem
 
