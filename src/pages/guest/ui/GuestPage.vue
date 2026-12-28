@@ -1,18 +1,31 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+
 import { GuestExit } from '@/features/guest-exit'
 import { GuestBoard } from '@/widgets/guest-board'
 
 import { useGuestSession } from '../model/useGuestSession'
 
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
+const MOTION_KEY = 'life-tracker:guest-alarm-motion'
+const alarmMotion = ref(false)
+try { alarmMotion.value = localStorage.getItem(MOTION_KEY) === 'on' } catch { /* Storage may be disabled. */ }
+
+function toggleAlarmMotion() {
+  alarmMotion.value = !alarmMotion.value
+  try { localStorage.setItem(MOTION_KEY, alarmMotion.value ? 'on' : 'system') } catch { /* Apply for this session. */ }
+}
 </script>
 
 <template>
   <div class="guest-page">
-    <GuestBoard :audio-enabled="audioReady">
+    <GuestBoard :audio-enabled="audioReady" :class="{ 'guest-board--alarm-motion': alarmMotion }">
       <template #actions>
         <GuestExit />
         <Button v-if="started && !audioReady" label="Включить звук" icon="pi pi-volume-up" severity="secondary" size="small" @click="enableAudio" />
+        <span v-if="started" class="guest-page__alarm-motion">
+          <Button type="button" :label="alarmMotion ? 'Отключить анимацию' : 'Включить анимацию'" severity="secondary" size="small" @click="toggleAlarmMotion" />
+        </span>
         <button
           type="button"
           class="guest-page__fullscreen"

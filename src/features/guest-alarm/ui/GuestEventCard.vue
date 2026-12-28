@@ -56,6 +56,7 @@ function onClick() {
     :aria-live="ringing ? 'assertive' : undefined"
     @click="onClick"
   >
+    <span v-if="ringing" class="guest-card__pulse" aria-hidden="true" />
     <span class="guest-card__row">
       <span class="guest-card__time">{{ time }}</span>
       <span class="guest-card__body">

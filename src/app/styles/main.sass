@@ -271,11 +271,16 @@
       transform: none
 
   @media (prefers-reduced-motion: reduce)
-    *,
+    // The guest display can explicitly opt in to motion on these two alarm indicators.
+    :not(:where(.guest-board--alarm-motion .guest-card__bell, .guest-board--alarm-motion .guest-card__pulse)),
     *::before,
     *::after
       animation-duration: 0.01ms !important
       animation-iteration-count: 1 !important
+
+    *,
+    *::before,
+    *::after
       transition-duration: 0.01ms !important
 
 // Segmented controls (SelectButton): one pill track with soft selected segments

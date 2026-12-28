@@ -85,6 +85,13 @@ $palettes: (
       .guest-board
         --app-button-text: var(--app-board-accent)
 
+      .app-header__actions > .p-button-text.p-button-secondary:not(:disabled)
+        &:hover, &:focus-visible
+          background: var(--calendar-accent-hover)
+
+        &:active
+          background: var(--calendar-accent-selected)
+
       .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-outlined):not(.p-button-text):not(.p-button-link)
         border-color: var(--app-accent)
         background: var(--app-accent)

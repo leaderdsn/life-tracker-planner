@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, toValue, watch } from 'vue'
 import { alarmKey, eventStatus, initialLabels, occurrences, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import type { Occurrence, Participant } from '@/entities/schedule'
 import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
+import { GuestWeather } from '@/features/guest-weather'
 import { SyncBadge } from '@/features/sync-settings'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
 import { parseIsoDate, toIsoDate } from '@/shared/lib'
@@ -168,6 +169,7 @@ function dismiss(key: string) {
       <div class="guest-board__time">
         <time class="guest-board__clock" :datetime="clock">{{ clock }}</time>
         <span class="guest-board__date">{{ date }}</span>
+        <GuestWeather />
       </div>
       <div class="guest-board__tools">
         <p v-if="sync.status === 'offline'" class="guest-board__offline" role="status">

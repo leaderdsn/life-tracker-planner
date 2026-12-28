@@ -12,6 +12,12 @@
   -webkit-user-select: none
   -webkit-tap-highlight-color: transparent
 
+  &__alarm-motion
+    display: none
+
+    @media (prefers-reduced-motion: reduce)
+      display: inline-flex
+
   &__fullscreen
     display: grid
     place-items: center
