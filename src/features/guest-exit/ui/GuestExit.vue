@@ -3,7 +3,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { roomError, useRoomStore } from '@/entities/room'
-import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
+import { hashPin, useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
 import { env, ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 
@@ -26,8 +26,12 @@ const credential = ref('')
 const error = ref('')
 const resetMessage = ref('')
 const busy = ref(false)
+const creatingPin = ref(false)
+const firstPin = ref('')
 
 function open() {
+  creatingPin.value = false
+  firstPin.value = ''
   credential.value = ''
   error.value = ''
   resetMessage.value = ''
@@ -78,6 +82,8 @@ async function submit() {
   try {
     if (cloud) {
       await rooms.confirmAdminPassword(credential.value)
+      creatingPin.value = true
+      return
     } else {
       const hash = store.settings.adminPinHash
       if (device.role !== 'admin' || !hash || !(await verifyPin(credential.value, hash))) {
@@ -100,6 +106,23 @@ async function submitPin(pin: string) {
   error.value = ''
   try {
     const hash = pinHash.value
+    if (creatingPin.value && !hash && device.role === 'admin') {
+      if (!firstPin.value) {
+        firstPin.value = pin
+        exitKeypad.value?.clear()
+        return
+      }
+      if (firstPin.value !== pin) {
+        firstPin.value = ''
+        error.value = 'Коды не совпали. Введите новый PIN ещё раз.'
+        exitKeypad.value?.clear()
+        return
+      }
+      store.updateSettings({ guestPinHash: await hashPin(pin) })
+      firstPin.value = ''
+      await leaveGuest()
+      return
+    }
     if (!hash || device.role !== 'admin' || !(await verifyPin(pin, hash))) {
       error.value = store.settings.guestPinHash ? 'Неверный PIN' : 'Неверный PIN администратора'
       exitKeypad.value?.clear()
@@ -127,8 +150,9 @@ async function submitPin(pin: string) {
     @click="open"
   />
   <AppDialog v-model:visible="dialogOpen" header="Выход с гостевого экрана" :busy="busy">
-    <div v-if="pinMode" class="guest-exit-pin">
-      <p class="guest-exit-form__hint">{{ pinHint }}</p>
+    <div v-if="pinMode || creatingPin" class="guest-exit-pin">
+      <p v-if="creatingPin && !pinMode" class="guest-exit-form__hint">{{ firstPin ? 'Повторите PIN для подтверждения.' : 'Придумайте PIN гостевого экрана из 4–6 цифр.' }}</p>
+      <p v-else class="guest-exit-form__hint">{{ pinHint }}</p>
       <PinKeypad
         ref="exitKeypad"
         :keyboard="false"
@@ -139,7 +163,7 @@ async function submitPin(pin: string) {
       />
     </div>
     <form v-else class="guest-exit-form" @submit.prevent="submit">
-      <p v-if="cloud" class="guest-exit-form__hint">Введите пароль, с которым вы вошли в аккаунт администратора. Отдельный PIN не нужен.</p>
+      <p v-if="cloud" class="guest-exit-form__hint">Чтобы задать PIN гостевого экрана, подтвердите пароль администратора. При следующих выходах потребуется только PIN.</p>
       <label for="guest-exit-credential">{{ cloud ? 'Пароль администратора' : 'PIN администратора' }}</label>
       <InputText
         id="guest-exit-credential"
@@ -159,7 +183,7 @@ async function submitPin(pin: string) {
       <div class="guest-exit-form__actions">
         <Button v-if="cloud" type="button" label="Забыли пароль?" severity="secondary" variant="text" :disabled="busy" @click="resetPassword" />
         <Button type="button" label="Отмена" severity="secondary" variant="text" :disabled="busy" @click="closeDialog" />
-        <Button type="submit" label="Выйти" :loading="busy" :disabled="!credential" />
+        <Button type="submit" :label="cloud ? 'Задать PIN' : 'Выйти'" :loading="busy" :disabled="!credential" />
       </div>
     </form>
   </AppDialog>

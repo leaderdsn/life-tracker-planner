@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useRoomStore } from '@/entities/room'
-import { hashPin, useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import { hashPin, useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
 import { isGuestScreenLocked, ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 
 import GuestExit from './GuestExit.vue'
@@ -84,8 +84,8 @@ describe('GuestExit', () => {
     expect(wrapper.find('.app-dialog-stub').exists()).toBe(false)
   })
 
-  it('falls back to the account password when no guest PIN is set', async () => {
-    const { wrapper, router } = await setup()
+  it('sets the first guest PIN after confirming the account password', async () => {
+    const { wrapper, router, store } = await setup()
     const confirm = vi.spyOn(useRoomStore(), 'confirmAdminPassword').mockResolvedValue()
 
     await wrapper.get('[aria-label="К расписанию"]').trigger('click')
@@ -94,7 +94,15 @@ describe('GuestExit', () => {
     await wrapper.get('form').trigger('submit')
 
     await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith('secret'))
+    await vi.waitFor(() => expect(wrapper.find('.pin-keypad').exists()).toBe(true))
+    expect(isGuestScreenLocked()).toBe(true)
+    await enterPin(wrapper, '1357')
+    await enterPin(wrapper, '2468')
+    expect(store.settings.guestPinHash).toBeNull()
+    await enterPin(wrapper, '1357')
+    await enterPin(wrapper, '1357')
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(ROUTE_NAMES.all))
+    expect(await verifyPin('1357', store.settings.guestPinHash ?? '')).toBe(true)
     expect(isGuestScreenLocked()).toBe(false)
   })
 })

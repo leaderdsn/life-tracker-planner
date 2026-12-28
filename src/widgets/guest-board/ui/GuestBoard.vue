@@ -169,7 +169,6 @@ function dismiss(key: string) {
       <div class="guest-board__time">
         <time class="guest-board__clock" :datetime="clock">{{ clock }}</time>
         <span class="guest-board__date">{{ date }}</span>
-        <GuestWeather />
       </div>
       <div class="guest-board__tools">
         <p v-if="sync.status === 'offline'" class="guest-board__offline" role="status">
@@ -181,7 +180,10 @@ function dismiss(key: string) {
       </div>
     </header>
 
-    <CalendarThemeBanner />
+    <div class="guest-board__day-info">
+      <CalendarThemeBanner />
+      <GuestWeather />
+    </div>
 
     <div v-if="!store.isParticipant" class="guest-board__navigation">
       <ParticipantBar

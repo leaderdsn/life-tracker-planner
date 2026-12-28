@@ -2,17 +2,12 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { STORAGE_KEY, useDeviceStore, useScheduleStore } from '@/entities/schedule'
-import type * as GuestAlarm from '@/features/guest-alarm'
+import { STORAGE_KEY, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { playLoop, stopLoop } from '@/shared/lib'
 
 import GuestBoard from './GuestBoard.vue'
 
 vi.mock('@/features/sync-settings', () => ({ SyncBadge: { template: '<span />' } }))
-vi.mock('@/features/guest-alarm', async (importOriginal) => {
-  const actual = await importOriginal<typeof GuestAlarm>()
-  return { ...actual, useGuestAlarms: () => actual.useGuestAlarms(true) }
-})
 vi.mock('@/shared/lib', async (importOriginal) => ({
   ...await importOriginal<Record<string, unknown>>(),
   playLoop: vi.fn(),
@@ -27,6 +22,45 @@ afterEach(() => {
 })
 
 describe('GuestBoard', () => {
+  it.each(['Выключить', 'Выключить все'])('starts the next reminder after the admin clicks %s', async (label) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 28, 10, 0, 59))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useScheduleStore()
+    const person = store.addParticipant({ name: 'Аня', color: '#00897B' })
+    const event = { participantIds: [person.id], date: '2026-12-28', category: 'activity' as const, remindBefore: 0 }
+    store.addEvent({ ...event, start: '10:00', title: 'Первая' })
+    if (label === 'Выключить все') store.addEvent({ ...event, start: '10:00', title: 'Вторая' })
+    store.addEvent({ ...event, start: '10:01', title: 'Следующая' })
+    useDeviceStore().setRole('admin')
+    const room = 'guest-board-remote-silence'
+    const guestSync = useSyncStore(pinia)
+    useDeviceStore(pinia).setHousehold(room)
+    guestSync.start()
+    const adminPinia = createPinia()
+    useDeviceStore(adminPinia).setHousehold(room)
+    const adminSync = useSyncStore(adminPinia)
+    adminSync.start()
+    const wrapper = mount(GuestBoard, { global: { plugins: [pinia], stubs: { CalendarThemeBanner: true } } })
+    try {
+      await vi.waitFor(() => expect(Object.keys(adminSync.ringing)).toHaveLength(label === 'Выключить все' ? 2 : 1))
+      if (label === 'Выключить все') adminSync.silenceAll()
+      else await adminSync.silence(Object.keys(adminSync.ringing)[0]!)
+      await vi.waitFor(() => expect(wrapper.find('.guest-card.is-ringing').exists()).toBe(false))
+      expect(stopLoop).toHaveBeenCalled()
+      vi.mocked(playLoop).mockClear()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(wrapper.get('.guest-card.is-ringing').text()).toContain('Следующая')
+      await vi.waitFor(() => expect(Object.values(adminSync.ringing).map((info) => info.title)).toEqual(['Следующая']))
+      expect(playLoop).toHaveBeenCalledTimes(1)
+    } finally {
+      wrapper.unmount()
+      guestSync.stop()
+      adminSync.stop()
+    }
+  })
+
   it('only shows and plays the signed-in participant’s reminders on the room screen', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 28, 10, 5))
