@@ -50,4 +50,11 @@ describe('GuestPage mute toggle', () => {
     expect(wrapper.get(`[aria-label="${OFF}"]`).attributes('aria-pressed')).toBe('false')
     expect(useDeviceStore().muted).toBe(false)
   })
+
+  it.each(['guest', 'participant'] as const)('is hidden for a non-admin device (%s)', (role) => {
+    useDeviceStore().setRole(role)
+    const wrapper = mount(GuestPage)
+    expect(wrapper.find(`[aria-label="${OFF}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[aria-label="${ON}"]`).exists()).toBe(false)
+  })
 })

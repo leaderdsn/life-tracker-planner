@@ -9,6 +9,7 @@ import { useGuestSession } from '../model/useGuestSession'
 
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
 const device = useDeviceStore()
+const isAdmin = computed(() => device.role === 'admin')
 const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
 const MOTION_KEY = 'life-tracker:guest-alarm-motion'
 const alarmMotion = ref(false)
@@ -38,7 +39,7 @@ function toggleAlarmMotion() {
           @click="enableAudio"
         />
         <Button
-          v-if="started && audioReady"
+          v-if="started && audioReady && isAdmin"
           class="guest-page__tool"
           :label="muteLabel"
           :icon="device.muted ? 'pi pi-volume-off' : 'pi pi-volume-up'"
