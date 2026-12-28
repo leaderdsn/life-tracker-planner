@@ -57,16 +57,24 @@ watch(() => settings.place, (place, _, cleanUp) => {
 <template>
   <section v-if="settings.place" class="guest-weather" aria-label="Текущая погода">
     <div v-if="weather && condition" class="guest-weather__reading">
-      <i class="pi" :class="condition.icon" aria-hidden="true" />
+      <a
+        class="guest-weather__source"
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Источник данных о погоде: Open‑Meteo"
+      >
+        <i class="pi" :class="condition.icon" aria-hidden="true" />
+        <span class="guest-weather__source-label" aria-hidden="true">Источник: Open‑Meteo</span>
+      </a>
       <strong>{{ temperature.format(weather.temperature) }} °C</strong>
       <span>{{ condition.label }}</span>
     </div>
     <div class="guest-weather__details">
       <span class="guest-weather__location"><i class="pi pi-map-marker" aria-hidden="true" /> {{ settings.place.name }}</span>
-      <span v-if="weather">{{ weather.precipitation > 0 ? `Осадки: ${precipitation.format(weather.precipitation)} мм` : 'Без осадков' }}</span>
+      <span v-if="weather && weather.precipitation > 0">Осадки: {{ precipitation.format(weather.precipitation) }} мм</span>
       <span v-if="failed">{{ weather ? 'Последние доступные данные' : 'Погода недоступна' }}</span>
       <span v-else-if="!weather">Загружаем погоду…</span>
-      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open‑Meteo</a>
     </div>
   </section>
 </template>
@@ -97,9 +105,28 @@ watch(() => settings.place, (place, _, cleanUp) => {
   &__details
     color: rgb(255 255 255 / 86%)
 
-    a
-      color: inherit
-      font-size: .78em
+  &__source
+    position: relative
+    color: inherit
+    text-decoration: none
+
+    &:hover .guest-weather__source-label,
+    &:focus-visible .guest-weather__source-label
+      visibility: visible
+
+  &__source-label
+    position: absolute
+    z-index: 1
+    inset-block-start: calc(100% + .35rem)
+    inset-inline-start: 0
+    padding: .2rem .45rem
+    border-radius: .35rem
+    background: var(--app-surface-raised)
+    color: var(--app-ink)
+    font-size: .75rem
+    white-space: nowrap
+    visibility: hidden
+    pointer-events: none
 
   &__location
     font-weight: 650
