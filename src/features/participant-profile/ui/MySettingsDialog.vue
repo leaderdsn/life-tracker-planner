@@ -56,7 +56,7 @@ async function leave() {
         />
       </section>
     </div>
-    <Button label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="leave" />
+    <Button class="my-settings__leave" label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="leave" />
     <p v-if="error" role="alert">{{ error }}</p>
   </AppDialog>
 </template>
