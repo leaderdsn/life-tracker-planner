@@ -1,40 +1,47 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 import { useWeatherPlace } from '../model/useWeatherPlace'
 import { loadCurrentWeather, weatherAppearance } from '../model/weather'
-import type { CurrentWeather } from '../model/weather'
+import type { CurrentWeather, WeatherPlace } from '../model/weather'
 
 const UPDATE_INTERVAL = 15 * 60_000
+
+type Reading = { place: WeatherPlace; weather: CurrentWeather | null; failed: boolean }
+
 const settings = useWeatherPlace()
-const weather = ref<CurrentWeather | null>(null)
-const failed = ref(false)
+const readings = ref<Reading[]>([])
 const temperature = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0, signDisplay: 'exceptZero' })
 const precipitation = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
-const condition = computed(() => weather.value ? weatherAppearance(weather.value.code, weather.value.isDay) : null)
+const condition = (weather: CurrentWeather) => weatherAppearance(weather.code, weather.isDay)
 
-watch(() => settings.place, (place, _, cleanUp) => {
-  weather.value = null
-  failed.value = false
-  if (!place) return
+watch(() => settings.places, (places, _, cleanUp) => {
+  const known = new Map(readings.value.map((reading) => [reading.place.id, reading]))
+  readings.value = places.map((place) => {
+    const reading = known.get(place.id)
+    return reading ? { ...reading, failed: false } : { place, weather: null, failed: false }
+  })
+  if (!places.length) return
   let active = true
   let controller: AbortController | undefined
   let lastAttempt = -Infinity
 
   async function refresh() {
-    if (!place || controller || document.hidden || Date.now() - lastAttempt < UPDATE_INTERVAL) return
+    if (controller || document.hidden || Date.now() - lastAttempt < UPDATE_INTERVAL) return
     const request = new AbortController()
     controller = request
     lastAttempt = Date.now()
     const timeout = setTimeout(() => request.abort(), 10_000)
     try {
-      const current = await loadCurrentWeather(place, request.signal)
-      if (active) {
-        weather.value = current
-        failed.value = false
-      }
-    } catch {
-      if (active) failed.value = true
+      const results = await Promise.allSettled(places.map((place) => loadCurrentWeather(place, request.signal)))
+      if (!active) return
+      readings.value = places.map((place, index) => {
+        const result = results[index]
+        const previous = readings.value.find((reading) => reading.place.id === place.id)
+        return result?.status === 'fulfilled'
+          ? { place, weather: result.value, failed: false }
+          : { place, weather: previous?.weather ?? null, failed: true }
+      })
     } finally {
       clearTimeout(timeout)
       controller = undefined
@@ -55,26 +62,28 @@ watch(() => settings.place, (place, _, cleanUp) => {
 </script>
 
 <template>
-  <section v-if="settings.place" class="guest-weather" aria-label="Текущая погода">
-    <div v-if="weather && condition" class="guest-weather__reading">
-      <a
-        class="guest-weather__source"
-        href="https://open-meteo.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Источник данных о погоде: Open‑Meteo"
-      >
-        <i class="pi" :class="condition.icon" aria-hidden="true" />
-        <span class="guest-weather__source-label" aria-hidden="true">Источник: Open‑Meteo</span>
-      </a>
-      <strong>{{ temperature.format(weather.temperature) }} °C</strong>
-      <span>{{ condition.label }}</span>
-    </div>
-    <div class="guest-weather__details">
-      <span class="guest-weather__location"><i class="pi pi-map-marker" aria-hidden="true" /> {{ settings.place.name }}</span>
-      <span v-if="weather && weather.precipitation > 0">Осадки: {{ precipitation.format(weather.precipitation) }} мм</span>
-      <span v-if="failed">{{ weather ? 'Последние доступные данные' : 'Погода недоступна' }}</span>
-      <span v-else-if="!weather">Загружаем погоду…</span>
+  <section v-if="readings.length" class="guest-weather" aria-label="Текущая погода">
+    <div v-for="reading in readings" :key="reading.place.id" class="guest-weather__place">
+      <div v-if="reading.weather" class="guest-weather__reading">
+        <a
+          class="guest-weather__source"
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Источник данных о погоде: Open‑Meteo"
+        >
+          <i class="pi" :class="condition(reading.weather).icon" aria-hidden="true" />
+          <span class="guest-weather__source-label" aria-hidden="true">Источник: Open‑Meteo</span>
+        </a>
+        <strong>{{ temperature.format(reading.weather.temperature) }} °C</strong>
+        <span>{{ condition(reading.weather).label }}</span>
+      </div>
+      <div class="guest-weather__details">
+        <span class="guest-weather__location"><i class="pi pi-map-marker" aria-hidden="true" /> {{ reading.place.name }}</span>
+        <span v-if="reading.weather && reading.weather.precipitation > 0">Осадки: {{ precipitation.format(reading.weather.precipitation) }} мм</span>
+        <span v-if="reading.failed">{{ reading.weather ? 'Последние доступные данные' : 'Погода недоступна' }}</span>
+        <span v-else-if="!reading.weather">Загружаем погоду…</span>
+      </div>
     </div>
   </section>
 </template>
@@ -82,6 +91,8 @@ watch(() => settings.place, (place, _, cleanUp) => {
 <style lang="sass" scoped>
 .guest-weather
   align-self: center
+  display: grid
+  gap: .45em
   max-width: 100%
   min-width: 0
   padding: .45em .7em
@@ -91,6 +102,15 @@ watch(() => settings.place, (place, _, cleanUp) => {
   color: var(--app-on-board)
   font-size: .76em
   overflow-wrap: anywhere
+
+  &__place
+    display: grid
+    gap: .15em
+    min-width: 0
+
+    & + &
+      padding-block-start: .45em
+      border-block-start: 1px solid rgb(255 255 255 / 22%)
 
   &__reading, &__details
     display: flex

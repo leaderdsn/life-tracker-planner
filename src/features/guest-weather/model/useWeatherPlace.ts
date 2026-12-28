@@ -6,23 +6,49 @@ import type { WeatherPlace } from './weather'
 
 const STORAGE_KEY = 'life-tracker:guest-weather'
 
-function readPlace(): WeatherPlace | null {
+export const MAX_WEATHER_PLACES = 2
+
+function readPlaces(): WeatherPlace[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    return isWeatherPlace(parsed) ? parsed : null
-  } catch { return null }
+    if (isWeatherPlace(parsed)) return [parsed]
+    if (!Array.isArray(parsed)) return []
+    const places: WeatherPlace[] = []
+    for (const item of parsed) {
+      if (!isWeatherPlace(item) || places.some((place) => place.id === item.id)) continue
+      places.push(item)
+      if (places.length === MAX_WEATHER_PLACES) break
+    }
+    return places
+  } catch { return [] }
+}
+
+function savePlaces(places: WeatherPlace[]) {
+  try {
+    if (places.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(places))
+    else localStorage.removeItem(STORAGE_KEY)
+  } catch { /* Keep the choice for this session. */ }
 }
 
 export const useWeatherPlace = defineStore('guest-weather', () => {
-  const place = ref<WeatherPlace | null>(readPlace())
+  const places = ref<WeatherPlace[]>(readPlaces())
 
-  function setPlace(value: WeatherPlace | null) {
-    place.value = value
-    try {
-      if (value) localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
-      else localStorage.removeItem(STORAGE_KEY)
-    } catch { /* Keep the choice for this session. */ }
+  function addPlace(value: WeatherPlace) {
+    if (places.value.length >= MAX_WEATHER_PLACES || places.value.some((place) => place.id === value.id)) return false
+    places.value = [...places.value, value]
+    savePlaces(places.value)
+    return true
   }
 
-  return { place, setPlace }
+  function removePlace(id: number) {
+    places.value = places.value.filter((place) => place.id !== id)
+    savePlaces(places.value)
+  }
+
+  function clearPlaces() {
+    places.value = []
+    savePlaces(places.value)
+  }
+
+  return { places, addPlace, removePlace, clearPlaces }
 })
