@@ -80,6 +80,7 @@ describe('migration v1 -> v2', () => {
       alarmSound: 'chime',
       alarmVolume: 0.8,
       adminPinHash: null,
+      guestPinHash: null,
       autoComplete: false,
       hiddenSections: { progress: false, yearSummary: false, legend: false },
     })
@@ -97,6 +98,11 @@ describe('migration v1 -> v2', () => {
     ['known sound', { alarmSound: 'bell' }, 'bell'],
   ])('validates %s', (_name, patch, expected) => {
     expect(migrate({ ...valid(), settings: patch }).settings.alarmSound).toBe(expected)
+  })
+
+  it('parses the guest PIN hash and drops malformed values', () => {
+    expect(migrate({ ...valid(), settings: { guestPinHash: 'guest-hash' } }).settings.guestPinHash).toBe('guest-hash')
+    expect(migrate({ ...valid(), settings: { guestPinHash: 1234 } }).settings.guestPinHash).toBeNull()
   })
 
   it.each<[string, unknown, number]>([

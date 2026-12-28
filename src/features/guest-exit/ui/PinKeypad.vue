@@ -7,8 +7,9 @@ const props = withDefaults(
     busy?: boolean
     minLength?: number
     maxLength?: number
+    keyboard?: boolean
   }>(),
-  { error: '', busy: false, minLength: 4, maxLength: 6 },
+  { error: '', busy: false, minLength: 4, maxLength: 6, keyboard: true },
 )
 
 const emit = defineEmits<{
@@ -35,6 +36,7 @@ function submit() {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  if (!props.keyboard) return
   if (/^\d$/.test(event.key)) press(event.key)
   else if (event.key === 'Backspace') backspace()
   else if (event.key === 'Enter') submit()

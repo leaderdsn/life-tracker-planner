@@ -25,6 +25,7 @@ const device = useDeviceStore()
 const sync = useSyncStore()
 const router = useRouter()
 const hasPin = computed(() => store.settings.adminPinHash !== null)
+const hasGuestPin = computed(() => Boolean(store.settings.guestPinHash))
 const firebaseReady = Boolean(env.firebase)
 
 const volumePercent = computed({
@@ -68,6 +69,39 @@ async function savePin() {
 function removePin() {
   store.updateSettings({ adminPinHash: null })
   pinSaved.value = false
+}
+
+const guestPinFormOpen = ref(false)
+const guestPin = ref('')
+const guestPinRepeat = ref('')
+const guestPinError = ref('')
+const guestPinSaved = ref(false)
+
+function openGuestPinForm() {
+  guestPin.value = ''
+  guestPinRepeat.value = ''
+  guestPinError.value = ''
+  guestPinSaved.value = false
+  guestPinFormOpen.value = true
+}
+
+async function saveGuestPin() {
+  if (!PIN_PATTERN.test(guestPin.value)) {
+    guestPinError.value = 'PIN состоит из 4–6 цифр'
+    return
+  }
+  if (guestPin.value !== guestPinRepeat.value) {
+    guestPinError.value = 'PIN в двух полях не совпадает'
+    return
+  }
+  store.updateSettings({ guestPinHash: await hashPin(guestPin.value) })
+  guestPinFormOpen.value = false
+  guestPinSaved.value = true
+}
+
+function removeGuestPin() {
+  store.updateSettings({ guestPinHash: null })
+  guestPinSaved.value = false
 }
 
 function openGuestHere() {
@@ -138,9 +172,52 @@ function openGuestHere() {
       />
     </div>
 
+    <div class="sync-settings__pin sync-settings__pin--guest">
+      <div class="sync-settings__row">
+        <span>PIN для гостевого экрана</span>
+        <div class="sync-settings__inline">
+          <Button
+            :label="hasGuestPin ? 'Изменить PIN' : 'Задать PIN'"
+            severity="secondary"
+            @click="openGuestPinForm"
+          />
+          <Button v-if="hasGuestPin" label="Убрать" severity="secondary" variant="text" @click="removeGuestPin" />
+        </div>
+      </div>
+      <p v-if="!hasGuestPin" class="sync-settings__hint" role="note">
+        Если PIN не задан, звук на гостевом экране отключается без подтверждения, а выход к расписанию работает как раньше.
+      </p>
+      <p v-else class="sync-settings__hint" role="note">
+        Нужен для отключения звука и выхода к расписанию на гостевом экране. Вводится кнопками на экране.
+      </p>
+      <p v-if="guestPinSaved" class="sync-settings__hint" role="status">PIN сохранён.</p>
+      <form v-if="guestPinFormOpen" class="sync-settings__pin-form" @submit.prevent="saveGuestPin">
+        <InputText
+          v-model="guestPin"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="6"
+          placeholder="Новый PIN"
+          aria-label="Новый PIN гостевого экрана"
+        />
+        <InputText
+          v-model="guestPinRepeat"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="6"
+          placeholder="Ещё раз"
+          aria-label="Повторите PIN гостевого экрана"
+        />
+        <Button type="submit" label="Сохранить" />
+        <p v-if="guestPinError" class="sync-settings__error" role="alert">{{ guestPinError }}</p>
+      </form>
+    </div>
+
     <div v-if="!firebaseReady" class="sync-settings__pin">
       <div class="sync-settings__row">
-        <span>PIN для выхода с гостевого экрана</span>
+        <span>PIN администратора</span>
         <div class="sync-settings__inline">
           <Button
             :label="hasPin ? 'Изменить PIN' : 'Задать PIN'"
@@ -179,7 +256,7 @@ function openGuestHere() {
       </form>
     </div>
 
-    <p v-if="firebaseReady" class="sync-settings__hint">Для выхода с гостевого экрана используется пароль вашего аккаунта администратора.</p>
+    <p v-if="firebaseReady && !hasGuestPin" class="sync-settings__hint">PIN для выхода не задан — используется пароль вашего аккаунта администратора.</p>
     <Button
       label="Открыть гостевой экран на этом устройстве"
       icon="pi pi-desktop"

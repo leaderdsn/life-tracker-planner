@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import PinKeypad from './PinKeypad.vue'
 
-function mountKeypad(props: { error?: string; busy?: boolean } = {}) {
+function mountKeypad(props: { error?: string; busy?: boolean; keyboard?: boolean } = {}) {
   return mount(PinKeypad, { props })
 }
 
@@ -55,6 +55,13 @@ describe('PinKeypad', () => {
     await wrapper.trigger('keydown', { key: 'Backspace' })
     await wrapper.trigger('keydown', { key: 'Enter' })
     expect(wrapper.emitted('submit')).toEqual([['1234']])
+  })
+
+  it('не принимает ввод с клавиатуры, когда keyboard отключён', async () => {
+    const wrapper = mountKeypad({ keyboard: false })
+    for (const key of ['1', '2', '3', '4', 'Enter']) await wrapper.trigger('keydown', { key })
+    expect(filled(wrapper)).toBe(0)
+    expect(wrapper.emitted('submit')).toBeUndefined()
   })
 
   it('очищается через clear() и показывает ошибку', async () => {

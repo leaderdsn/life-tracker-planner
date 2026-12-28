@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 
-import { useDeviceStore } from '@/entities/schedule'
-import { GuestExit } from '@/features/guest-exit'
+import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
+import { GuestExit, PinKeypad } from '@/features/guest-exit'
+import { AppDialog } from '@/shared/ui'
 import { GuestBoard } from '@/widgets/guest-board'
 
 import { useGuestSession } from '../model/useGuestSession'
 
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
 const device = useDeviceStore()
+const store = useScheduleStore()
 const isAdmin = computed(() => device.role === 'admin')
 const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
+const muteKeypad = useTemplateRef<{ clear: () => void }>('muteKeypad')
+const muteDialogOpen = ref(false)
+const muteError = ref('')
+const muteBusy = ref(false)
 const MOTION_KEY = 'life-tracker:guest-alarm-motion'
 const alarmMotion = ref(false)
 const motionLabel = computed(() => (alarmMotion.value ? 'Отключить анимацию' : 'Включить анимацию'))
@@ -20,6 +26,43 @@ function toggleAlarmMotion() {
   alarmMotion.value = !alarmMotion.value
   try { localStorage.setItem(MOTION_KEY, alarmMotion.value ? 'on' : 'system') } catch { /* Apply for this session. */ }
 }
+
+function requestMuteToggle() {
+  if (device.muted || !store.settings.guestPinHash) {
+    device.toggleMuted()
+    return
+  }
+  muteError.value = ''
+  muteDialogOpen.value = true
+}
+
+async function submitMutePin(pin: string) {
+  if (muteBusy.value) return
+  muteBusy.value = true
+  muteError.value = ''
+  try {
+    const hash = store.settings.guestPinHash
+    if (hash && await verifyPin(pin, hash)) {
+      device.toggleMuted()
+      muteDialogOpen.value = false
+      return
+    }
+    muteError.value = 'Неверный PIN'
+    muteKeypad.value?.clear()
+  } finally {
+    muteBusy.value = false
+  }
+}
+
+function closeMuteDialog() {
+  if (!muteBusy.value) muteDialogOpen.value = false
+}
+
+watch(muteDialogOpen, (open) => {
+  if (open) return
+  muteError.value = ''
+  muteKeypad.value?.clear()
+})
 </script>
 
 <template>
@@ -48,7 +91,7 @@ function toggleAlarmMotion() {
           :aria-label="muteLabel"
           :title="muteLabel"
           :aria-pressed="device.muted"
-          @click="device.toggleMuted()"
+          @click="requestMuteToggle"
         />
         <span v-if="started" class="guest-page__alarm-motion">
           <Button
@@ -79,6 +122,20 @@ function toggleAlarmMotion() {
       <span class="guest-page__start-title">Нажмите, чтобы начать</span>
       <span class="guest-page__start-hint">Включим звук и полноэкранный режим</span>
     </button>
+
+    <AppDialog v-model:visible="muteDialogOpen" header="Отключение звука" :busy="muteBusy">
+      <div class="guest-page__mute-dialog">
+        <p class="guest-page__mute-hint">Введите PIN гостевого экрана, чтобы отключить звук.</p>
+        <PinKeypad
+          ref="muteKeypad"
+          :keyboard="false"
+          :error="muteError"
+          :busy="muteBusy"
+          @submit="submitMutePin"
+          @cancel="closeMuteDialog"
+        />
+      </div>
+    </AppDialog>
   </div>
 </template>
 

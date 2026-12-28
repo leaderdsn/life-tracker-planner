@@ -76,6 +76,17 @@
     color: var(--app-ink-muted)
     font-size: clamp(1.125rem, 2.6vmin, 2rem)
 
+  &__mute-dialog
+    display: flex
+    flex-direction: column
+    gap: ds.$space-4
+
+  &__mute-hint
+    margin: 0
+    color: var(--app-ink-muted)
+    font-size: ds.$font-size-sm
+    text-align: center
+
 @container guest-top (max-width: 70em)
   .guest-page__tool.p-button
     justify-content: center

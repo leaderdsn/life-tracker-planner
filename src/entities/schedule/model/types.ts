@@ -115,6 +115,8 @@ export type Settings = {
   alarmVolume: number
   /** SHA-256 hex of the admin PIN; null = not set */
   adminPinHash: string | null
+  /** SHA-256 hex of the guest-screen PIN for muting and returning to the schedule; null = no PIN */
+  guestPinHash: string | null
   /** derive 'done' for occurrences whose participant moved on to the next one */
   autoComplete: boolean
   /** sections hidden for every schedule page */

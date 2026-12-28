@@ -95,6 +95,7 @@ function parseSettings(raw: unknown): Settings {
     autoComplete: typeof s.autoComplete === 'boolean' ? s.autoComplete : DEFAULT_SETTINGS.autoComplete,
     hiddenSections: parseHiddenSections(s.hiddenSections),
     adminPinHash: typeof s.adminPinHash === 'string' && s.adminPinHash ? s.adminPinHash : null,
+    guestPinHash: typeof s.guestPinHash === 'string' && s.guestPinHash ? s.guestPinHash : null,
   }
 }
 

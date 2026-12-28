@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { roomError, useRoomStore } from '@/entities/room'
@@ -7,11 +7,19 @@ import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule
 import { env, ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 
+import PinKeypad from './PinKeypad.vue'
+
 const router = useRouter()
 const device = useDeviceStore()
 const store = useScheduleStore()
 const rooms = useRoomStore()
 const cloud = Boolean(env.firebase)
+const exitKeypad = useTemplateRef<{ clear: () => void }>('exitKeypad')
+const pinHash = computed(() => store.settings.guestPinHash ?? (cloud ? null : store.settings.adminPinHash))
+const pinMode = computed(() => Boolean(pinHash.value))
+const pinHint = computed(() => (store.settings.guestPinHash
+  ? 'Введите PIN гостевого экрана, чтобы вернуться к расписанию.'
+  : 'Введите PIN администратора, чтобы вернуться к расписанию.'))
 
 const dialogOpen = ref(false)
 const credential = ref('')
@@ -25,6 +33,17 @@ function open() {
   resetMessage.value = ''
   dialogOpen.value = true
 }
+
+function closeDialog() {
+  if (!busy.value) dialogOpen.value = false
+}
+
+watch(dialogOpen, (open) => {
+  if (open) return
+  credential.value = ''
+  error.value = ''
+  exitKeypad.value?.clear()
+})
 
 async function resetPassword() {
   const session = rooms.session
@@ -42,6 +61,16 @@ async function resetPassword() {
   }
 }
 
+async function leaveGuest() {
+  if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => undefined)
+  setGuestScreenLocked(false)
+  try { await router.replace({ name: ROUTE_NAMES.all }) }
+  finally {
+    if (router.currentRoute.value.name === ROUTE_NAMES.guest) setGuestScreenLocked(true)
+  }
+  dialogOpen.value = false
+}
+
 async function submit() {
   if (busy.value || !credential.value) return
   busy.value = true
@@ -56,17 +85,30 @@ async function submit() {
         return
       }
     }
-    if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => undefined)
-    setGuestScreenLocked(false)
-    try { await router.replace({ name: ROUTE_NAMES.all }) }
-    finally {
-      if (router.currentRoute.value.name === ROUTE_NAMES.guest) setGuestScreenLocked(true)
-    }
-    dialogOpen.value = false
+    await leaveGuest()
   } catch (reason) {
     error.value = roomError(reason)
   } finally {
     credential.value = ''
+    busy.value = false
+  }
+}
+
+async function submitPin(pin: string) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    const hash = pinHash.value
+    if (!hash || device.role !== 'admin' || !(await verifyPin(pin, hash))) {
+      error.value = store.settings.guestPinHash ? 'Неверный PIN' : 'Неверный PIN администратора'
+      exitKeypad.value?.clear()
+      return
+    }
+    await leaveGuest()
+  } catch (reason) {
+    error.value = roomError(reason)
+  } finally {
     busy.value = false
   }
 }
@@ -85,7 +127,18 @@ async function submit() {
     @click="open"
   />
   <AppDialog v-model:visible="dialogOpen" header="Выход с гостевого экрана" :busy="busy">
-    <form class="guest-exit-form" @submit.prevent="submit">
+    <div v-if="pinMode" class="guest-exit-pin">
+      <p class="guest-exit-form__hint">{{ pinHint }}</p>
+      <PinKeypad
+        ref="exitKeypad"
+        :keyboard="false"
+        :error="error"
+        :busy="busy"
+        @submit="submitPin"
+        @cancel="closeDialog"
+      />
+    </div>
+    <form v-else class="guest-exit-form" @submit.prevent="submit">
       <p v-if="cloud" class="guest-exit-form__hint">Введите пароль, с которым вы вошли в аккаунт администратора. Отдельный PIN не нужен.</p>
       <label for="guest-exit-credential">{{ cloud ? 'Пароль администратора' : 'PIN администратора' }}</label>
       <InputText
@@ -105,7 +158,7 @@ async function submit() {
       <p v-if="resetMessage" class="guest-exit-form__hint" role="status">{{ resetMessage }}</p>
       <div class="guest-exit-form__actions">
         <Button v-if="cloud" type="button" label="Забыли пароль?" severity="secondary" variant="text" :disabled="busy" @click="resetPassword" />
-        <Button type="button" label="Отмена" severity="secondary" variant="text" :disabled="busy" @click="dialogOpen = false" />
+        <Button type="button" label="Отмена" severity="secondary" variant="text" :disabled="busy" @click="closeDialog" />
         <Button type="submit" label="Выйти" :loading="busy" :disabled="!credential" />
       </div>
     </form>
@@ -145,6 +198,13 @@ async function submit() {
     &:hover
       background: var(--app-surface-muted)
       color: var(--app-ink)
+
+.guest-exit-pin
+  display: grid
+  gap: .75rem
+
+  > p
+    margin: 0
 
 .guest-exit-form
   display: grid

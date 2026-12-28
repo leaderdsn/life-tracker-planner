@@ -120,6 +120,8 @@ describe('GuestBoard', () => {
       await wrapper.vm.$nextTick()
       expect(stopLoop).toHaveBeenCalledTimes(1)
       expect(wrapper.text()).toContain('Для Ани')
+      expect(wrapper.findAll('.guest-card.is-ringing')).toHaveLength(1)
+      expect(wrapper.text()).toContain('Нажмите, чтобы отключить')
       device.toggleMuted()
       await wrapper.vm.$nextTick()
       expect(playLoop).toHaveBeenLastCalledWith(['chime'], expect.any(Number))

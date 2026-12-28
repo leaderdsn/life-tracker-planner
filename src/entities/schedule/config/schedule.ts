@@ -180,6 +180,7 @@ export const DEFAULT_SETTINGS: Settings = {
   alarmSound: 'chime',
   alarmVolume: 0.8,
   adminPinHash: null,
+  guestPinHash: null,
   autoComplete: false,
   hiddenSections: { progress: false, yearSummary: false, legend: false },
 }
