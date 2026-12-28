@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="246" height="182" viewBox="0 0 246 182">
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="188" viewBox="0 0 252 188">
   <g fill="none" stroke="#ffe0f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" opacity=".30">
-    <path id="flower" d="M44 33c-5-11-17-4-11 4-10-1-13 10-3 12 2 8 13 7 15-1 8 6 16-4 8-10 3-10-7-15-9-5Zm-1 17v18m0-5q10-8 18-5m-18 8q-8-6-15-4"/>
-    <use href="#flower" transform="translate(128 42) rotate(12 44 45)"/>
-    <path d="M97 127q7-13 14 0-7 10-14 0Zm54-100q7-13 14 0-7 10-14 0Z"/>
+    <path id="tulip" d="M44 66v22m0-22c-8 0-12-7-10-14 4 2 8 5 10 9 2-4 6-7 10-9 2 7-2 14-10 14Zm0 9q-10-2-15-10m15 15q11-3 17-12"/>
+    <use href="#tulip" transform="translate(126 30) rotate(8 44 68)"/>
+    <path d="M172 138q8-14 15 0-8 11-15 0ZM36 150q8-14 15 0-8 11-15 0Z"/>
   </g>
 </svg>

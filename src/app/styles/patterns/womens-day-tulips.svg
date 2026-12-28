@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="32" viewBox="0 0 160 32">
+  <defs>
+    <g id="bloom-pink">
+      <path d="M0 0C-6.5-.8-8.6-8-7-14.2-2.8-12.2-.9-9 0-6.4-.9-9 2.8-12.2 7-14.2 8.6-8 6.5-.8 0 0Z" fill="#ff8fbf"/>
+      <path d="M0 0C-4.6-3.8-4.6-10.8 0-16.3 4.6-10.8 4.6-3.8 0 0Z" fill="#ffc6de"/>
+      <path d="M0-15.6C-.9-11.4-.9-5.4 0 0" fill="none" stroke="#ec6fa6" stroke-width=".65" stroke-linecap="round" opacity=".55"/>
+    </g>
+    <g id="bloom-white">
+      <path d="M0 0C-6.5-.8-8.6-8-7-14.2-2.8-12.2-.9-9 0-6.4-.9-9 2.8-12.2 7-14.2 8.6-8 6.5-.8 0 0Z" fill="#fff3f9" stroke="#f0bad1" stroke-width=".6" stroke-linejoin="round"/>
+      <path d="M0 0C-4.6-3.8-4.6-10.8 0-16.3 4.6-10.8 4.6-3.8 0 0Z" fill="#ffdce9"/>
+      <path d="M0-15.6C-.9-11.4-.9-5.4 0 0" fill="none" stroke="#e9a5c2" stroke-width=".6" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <g id="bloom-blush">
+      <path d="M0 0C-6.5-.8-8.6-8-7-14.2-2.8-12.2-.9-9 0-6.4-.9-9 2.8-12.2 7-14.2 8.6-8 6.5-.8 0 0Z" fill="#ffb0cc"/>
+      <path d="M0 0C-4.6-3.8-4.6-10.8 0-16.3 4.6-10.8 4.6-3.8 0 0Z" fill="#ffe5ee"/>
+      <path d="M0-15.6C-.9-11.4-.9-5.4 0 0" fill="none" stroke="#ef89b4" stroke-width=".65" stroke-linecap="round" opacity=".55"/>
+    </g>
+  </defs>
+  <path d="M0 31.5Q20 29.5 40 31.5T80 31.5T120 31.5T160 31.5" fill="none" stroke="#8cbb7d" stroke-width="1.2" opacity=".65"/>
+  <g fill="#7faf71">
+    <path d="M18 31c-3-4-8-6-12-9 5-.6 10 1.6 12 6Z"/>
+    <path d="M18 31c2-4 7-6 12-7-3 4-7 6-12 7.5Z" fill="#9acb86"/>
+    <path d="M58 31c-3-3.5-7-5-10-7.5 4-.5 8 1.4 10 5Z"/>
+    <path d="M58 31c2-3.5 6-5 10-6-2.5 3.5-6 5-10 6.5Z" fill="#9acb86"/>
+    <path d="M98 31c-3-4-8-6-12-9 5-.6 10 1.6 12 6Z"/>
+    <path d="M98 31c2-4 7-6 12-7-3 4-7 6-12 7.5Z" fill="#9acb86"/>
+    <path d="M138 31c-3-4-8-6-12-9 5-.6 10 1.6 12 6Z"/>
+    <path d="M138 31c2-4 7-6 12-7-3 4-7 6-12 7.5Z" fill="#9acb86"/>
+  </g>
+  <g fill="none" stroke="#7cae6d" stroke-width="1.9" stroke-linecap="round">
+    <path d="M18 24.5c0 3-.4 5 0 7.5"/>
+    <path d="M58 25c.5 3 .2 4.5 0 7"/>
+    <path d="M98 24c0 3-.3 5 0 8"/>
+    <path d="M138 24.5c.3 3 0 5 0 7.5"/>
+  </g>
+  <use href="#bloom-pink" transform="translate(18 25) rotate(-4) scale(1.1)"/>
+  <use href="#bloom-white" transform="translate(58 25) rotate(5) scale(.88)"/>
+  <use href="#bloom-blush" transform="translate(98 24) rotate(-5) scale(1)"/>
+  <use href="#bloom-white" transform="translate(138 25) rotate(4) scale(1.1)"/>
+</svg>

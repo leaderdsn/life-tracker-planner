@@ -522,3 +522,14 @@ $palettes: (
 
     :root[data-calendar-theme="unity-day"] .app-header::after
       background-image: url('./patterns/unity-ribbon.svg')
+
+    :root[data-calendar-theme="womens-day"] .app-header
+      padding-bottom: 30px
+
+      &::after
+        content: ''
+        position: absolute
+        inset: auto 0 0
+        height: 28px
+        background: url('./patterns/womens-day-tulips.svg') left bottom / auto 28px repeat-x
+        pointer-events: none

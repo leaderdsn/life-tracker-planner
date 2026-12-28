@@ -7,6 +7,7 @@ import { CALENDAR_THEMES } from '../config/calendarThemes'
 import { useCalendarThemeStore } from '../model/calendarThemeStore'
 
 import specialForcesEmblem from './special-forces-emblem.png'
+import womensDayEight from './womens-day-eight.png'
 
 const themes = useCalendarThemeStore()
 const { bannerTheme: motif } = storeToRefs(themes)
@@ -14,7 +15,8 @@ const { bannerTheme: motif } = storeToRefs(themes)
 
 <template>
   <div v-if="motif !== 'standard'" class="calendar-theme-banner" :data-motif="motif">
-    <img v-if="motif === 'special-forces-day'" :src="specialForcesEmblem" width="96" height="48" alt="">
+    <img v-if="motif === 'womens-day'" :src="womensDayEight" width="167" height="207" alt="">
+    <img v-else-if="motif === 'special-forces-day'" :src="specialForcesEmblem" width="96" height="48" alt="">
     <img v-else-if="motif === 'unity-day'" :src="`${unityMonument}#badge`" width="96" height="48" alt="Памятник Минину и Пожарскому">
     <img v-else-if="motif === 'victory-day'" :src="`${victoryEmblems}#badge`" width="96" height="48" alt="Георгиевская лента и орден Отечественной войны">
     <svg v-else viewBox="0 0 96 48" width="96" height="48" aria-hidden="true" focusable="false">
@@ -54,12 +56,6 @@ const { bannerTheme: motif } = storeToRefs(themes)
       <g v-else-if="motif === 'spring-labor'">
         <path class="tint" d="M30 37 32 9q13-6 28 1v18q-15-7-28-1" />
         <path d="M38 40q9-12 25-13m-8 7q12 4 18-7-13-4-18 7m-9 4q6-15-6-18-5 11 6 18" />
-      </g>
-      <g v-else-if="motif === 'womens-day'">
-        <path class="tint" d="M47 13c-5-12-17-4-11 4-10-2-13 10-3 12 2 9 14 8 15-1 8 6 16-4 8-10 3-10-7-15-9-5Z" />
-        <path d="M46 33v10m0-5q10-8 18-5m-18 7q-8-6-15-4" />
-        <circle cx="45" cy="22" r="3" />
-        <path class="detail" d="M66 10v12m-6-6h12" />
       </g>
       <g v-else-if="motif === 'february-23'">
         <path class="tint" d="m48 6 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" />
@@ -149,6 +145,10 @@ const { bannerTheme: motif } = storeToRefs(themes)
     width: clamp(4rem, 11vw, 6rem)
     height: 3rem
     object-fit: contain
+
+  &[data-motif="womens-day"] img
+    width: auto
+    height: 2.9rem
 
   .tint
     fill: color-mix(in srgb, currentcolor 22%, transparent)
