@@ -3,21 +3,35 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useRoomStore } from '@/entities/room'
 import { useScheduleStore } from '@/entities/schedule'
+import { isBirthDate } from '@/shared/lib'
 
-import { isCalendarTheme, isThemeAvailable } from '../config/calendarThemes'
+import { isCalendarTheme, isFederalHoliday, isThemeAvailable } from '../config/calendarThemes'
 
-import { calendarTheme, isBirthdayOn } from './calendarTheme'
+import { calendarTheme, federalHolidayOn, isBirthdayOn } from './calendarTheme'
 
-import type { CalendarTheme } from '../config/calendarThemes'
+import type { CalendarTheme, FederalHoliday } from '../config/calendarThemes'
 
-type Preferences = { enabled: boolean; manual: CalendarTheme | 'auto' }
-const defaults = (): Preferences => ({ enabled: true, manual: 'auto' })
+type RelativeBirthday = { id: string; name: string; date: string; visible: boolean }
+type Preferences = { enabled: boolean; manual: CalendarTheme | 'auto'; hiddenHolidays: FederalHoliday[]; relatives: RelativeBirthday[] }
+const defaults = (): Preferences => ({ enabled: true, manual: 'auto', hiddenHolidays: [], relatives: [] })
+
+function isRelative(value: unknown): value is RelativeBirthday {
+  if (!value || typeof value !== 'object') return false
+  const entry = value as Partial<RelativeBirthday>
+  return typeof entry.id === 'string' && typeof entry.name === 'string' && Boolean(entry.name.trim()) &&
+    isBirthDate(entry.date) && typeof entry.visible === 'boolean'
+}
 
 function readPreferences(key: string | null): Preferences {
   if (!key) return defaults()
   try {
     const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Preferences> | null
-    return { enabled: raw?.enabled !== false, manual: raw?.manual && isCalendarTheme(raw.manual) ? raw.manual : 'auto' }
+    return {
+      enabled: raw?.enabled !== false,
+      manual: raw?.manual && isCalendarTheme(raw.manual) ? raw.manual : 'auto',
+      hiddenHolidays: Array.isArray(raw?.hiddenHolidays) ? raw.hiddenHolidays.filter((id) => typeof id === 'string' && isFederalHoliday(id)) : [],
+      relatives: Array.isArray(raw?.relatives) ? raw.relatives.filter(isRelative) : [],
+    }
   } catch { return defaults() }
 }
 
@@ -32,7 +46,7 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
   const storageKey = computed(() => {
     const session = rooms.session
     if (session?.role === 'admin') return `app:calendar-theme:${session.room}:${session.email}`
-    return !rooms.enabled && schedule.isAdmin ? 'app:calendar-theme:local' : null
+    return !rooms.enabled && (schedule.isAdmin || schedule.isGuest) ? 'app:calendar-theme:local' : null
   })
   const preferences = ref(readPreferences(storageKey.value))
 
@@ -51,12 +65,26 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
   const birthdayIds = computed(() => new Set(visibleParticipants.value
     .filter((participant) => participant.birthDate && isBirthdayOn(participant.birthDate, now.value))
     .map((participant) => participant.id)))
+  const relativeBirthdaysToday = computed(() => preferences.value.relatives.filter((entry) => entry.visible && isBirthdayOn(entry.date, now.value)))
+  const birthdayNames = computed(() => [...new Set([
+    ...visibleParticipants.value.filter((p) => birthdayIds.value.has(p.id)).map((p) => p.name),
+    ...relativeBirthdaysToday.value.map((entry) => entry.name),
+  ])])
+  const appearanceEnabled = computed(() => preferences.value.enabled)
+  const todayHoliday = computed(() => federalHolidayOn(now.value, preferences.value.hiddenHolidays))
 
   const active = computed<CalendarTheme>(() => {
-    if (canCustomize.value && !preferences.value.enabled) return 'standard'
+    if (!appearanceEnabled.value) return 'standard'
+    if (birthdayIds.value.size) return 'birthday'
     if (canChooseAny.value && manual.value !== 'auto') return manual.value
-    const dates = visibleParticipants.value.flatMap((participant) => participant.birthDate ? [participant.birthDate] : [])
-    return calendarTheme(now.value, dates, eligible.value)
+    return calendarTheme(now.value, [], eligible.value, preferences.value.hiddenHolidays)
+  })
+  const bannerTheme = computed<CalendarTheme>(() => {
+    if (!appearanceEnabled.value) return 'standard'
+    if (birthdayNames.value.length) return 'birthday'
+    if (todayHoliday.value) return todayHoliday.value
+    if (isFederalHoliday(active.value) && preferences.value.hiddenHolidays.includes(active.value)) return 'standard'
+    return active.value
   })
 
   function save(changes: Partial<Preferences>) {
@@ -72,7 +100,32 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
     }
   }
 
-  return { active, birthdayIds, canCustomize, canChooseAny, preferences, eligible, manual, setManual, setEnabled: (enabled: boolean) => save({ enabled }),
+  function setHolidayVisible(holiday: FederalHoliday, visible: boolean) {
+    const hiddenHolidays = preferences.value.hiddenHolidays.filter((id) => id !== holiday)
+    if (!visible) hiddenHolidays.push(holiday)
+    save({ hiddenHolidays })
+  }
+
+  function saveRelative(name: string, date: string, id?: string): boolean {
+    name = name.trim()
+    if (!canCustomize.value || !name || name.length > 80 || !isBirthDate(date)) return false
+    const relatives = preferences.value.relatives
+    save({ relatives: id
+      ? relatives.map((entry) => entry.id === id ? { ...entry, name, date } : entry)
+      : [...relatives, { id: crypto.randomUUID(), name, date, visible: true }] })
+    return true
+  }
+
+  function setRelativeVisible(id: string, visible: boolean) {
+    save({ relatives: preferences.value.relatives.map((entry) => entry.id === id ? { ...entry, visible } : entry) })
+  }
+
+  function removeRelative(id: string) {
+    save({ relatives: preferences.value.relatives.filter((entry) => entry.id !== id) })
+  }
+
+  return { active, bannerTheme, birthdayIds, birthdayNames, canCustomize, canChooseAny, preferences, eligible, manual, setManual,
+    setHolidayVisible, saveRelative, setRelativeVisible, removeRelative, setEnabled: (enabled: boolean) => save({ enabled }),
     refreshDate: () => { now.value = new Date() } }
 })
 

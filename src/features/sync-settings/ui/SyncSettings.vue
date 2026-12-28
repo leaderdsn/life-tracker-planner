@@ -71,10 +71,8 @@ function removePin() {
 }
 
 function openGuestHere() {
-  if (!firebaseReady) {
-    if (!device.householdId) sync.enableSync()
-    device.setRole('guest')
-  }
+  if (!store.isAdmin || (!firebaseReady && !hasPin.value)) return
+  if (!firebaseReady && !device.householdId) sync.enableSync()
   void router.replace({ name: ROUTE_NAMES.guest })
 }
 </script>
@@ -154,7 +152,7 @@ function openGuestHere() {
       </div>
       <p v-if="!hasPin" class="sync-settings__warning" role="note">
         <i class="pi pi-exclamation-triangle" aria-hidden="true" />
-        PIN не задан: выйти из гостевого режима сможет любой, кто удержит угол экрана.
+        Перед открытием гостевого экрана задайте PIN администратора для выхода.
       </p>
       <p v-if="pinSaved" class="sync-settings__hint" role="status">PIN сохранён.</p>
       <form v-if="pinFormOpen" class="sync-settings__pin-form" @submit.prevent="savePin">
@@ -185,6 +183,7 @@ function openGuestHere() {
       label="Открыть гостевой экран на этом устройстве"
       icon="pi pi-desktop"
       severity="secondary"
+      :disabled="!firebaseReady && !hasPin"
       @click="openGuestHere"
     />
   </div>

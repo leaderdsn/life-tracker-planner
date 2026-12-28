@@ -10,10 +10,11 @@
 
 .ringing-panel
   padding: ds.$space-4
-  border: 2px solid var(--app-now)
-  border-radius: ds.$radius-lg
-  background: var(--app-conflict-soft)
-  box-shadow: var(--app-shadow)
+  border: 1px solid var(--app-border-strong)
+  border-radius: ds.$radius-xl
+  background: var(--app-surface-muted)
+  color: var(--app-ink)
+  box-shadow: var(--app-shadow-1)
 
   &__head
     display: flex
@@ -28,15 +29,23 @@
     align-items: center
     gap: ds.$space-2
     margin: 0
-    color: var(--app-conflict)
-    font-size: ds.$font-size-lg
+    font-size: ds.$font-size-md
 
   &__bell
-    transform-origin: 50% 0
-    animation: ringing-panel-shake 1.6s ease-in-out infinite
+    display: inline-grid
+    flex: none
+    place-items: center
+    width: 1.85rem
+    height: 1.85rem
+    border-radius: ds.$radius-full
+    background: var(--app-conflict-soft)
+    color: var(--app-conflict)
+    font-size: ds.$font-size-sm
 
-    @media (prefers-reduced-motion: reduce)
-      animation: none
+    &::before
+      transform-origin: 50% 0
+      @media (prefers-reduced-motion: no-preference)
+        animation: ringing-panel-shake 1.6s ease-in-out infinite
 
   &__list
     display: flex
@@ -53,6 +62,7 @@
     justify-content: space-between
     gap: ds.$space-3
     padding: ds.$space-3
+    border: 1px solid var(--app-border)
     border-radius: ds.$radius-md
     background: var(--app-surface)
 
@@ -68,3 +78,4 @@
   &__meta
     color: var(--app-ink-muted)
     font-size: ds.$font-size-sm
+    overflow-wrap: anywhere

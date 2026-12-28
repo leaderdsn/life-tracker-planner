@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_SETTINGS } from '../config'
 import { LocalTransport } from '../lib'
 
 import { useDeviceStore } from './deviceStore'
@@ -50,6 +51,28 @@ describe('sync store', () => {
     await vi.waitFor(() => expect(Object.keys(sync.ringing)).toHaveLength(2))
     sync.silenceAll()
     expect(sync.ringing).toEqual({})
+  })
+
+  it('retries an offline room without clearing the already received schedule', async () => {
+    const sync = useSyncStore()
+    const schedule = { version: 2, participants: [], events: [], settings: { ...DEFAULT_SETTINGS } }
+    sync.start()
+    await other.pushSchedule(schedule)
+    await vi.waitFor(() => expect(sync.remoteSchedule).toEqual(schedule))
+
+    const reconnect = vi.spyOn(LocalTransport.prototype, 'connect')
+    try {
+      sync.status = 'offline'
+      const retry = sync.retryConnection()
+      expect(sync.remoteReceived).toBe(true)
+      expect(sync.remoteSchedule).toEqual(schedule)
+      await retry
+      expect(reconnect).toHaveBeenCalledExactlyOnceWith(HOUSEHOLD)
+      await vi.waitFor(() => expect(sync.status).toBe('online'))
+      expect(sync.canRetry).toBe(false)
+    } finally {
+      reconnect.mockRestore()
+    }
   })
 
   it('enableSync() creates a household once and builds the guest link', () => {

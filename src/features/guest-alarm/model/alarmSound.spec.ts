@@ -23,10 +23,15 @@ describe('alarmSoundFor', () => {
 
   it('uses the birthday melody only on the birthday of an assigned participant', () => {
     const participants = [...people, { id: 'd', alarmSound: 'harp' as const, birthDate: '2015-06-12' }]
-    const event = { participantIds: ['a', 'd'] }
-    expect(alarmSoundFor(event, participants, 'chime', new Date(2026, 5, 11, 23, 59))).toBe('bell')
+    const event = { participantIds: ['d'] }
+    expect(alarmSoundFor(event, participants, 'chime', new Date(2026, 5, 11, 23, 59))).toBe('harp')
     expect(alarmSoundFor(event, participants, 'chime', new Date(2026, 5, 12))).toBe('birthday')
-    expect(alarmSoundFor(event, participants, 'chime', new Date(2026, 5, 13))).toBe('bell')
+    expect(alarmSoundFor(event, participants, 'chime', new Date(2026, 5, 13))).toBe('harp')
     expect(alarmSoundFor({ participantIds: ['a'] }, participants, 'chime', new Date(2026, 5, 12))).toBe('bell')
+  })
+
+  it('uses the ordinary sound for a shared event if only one participant has a birthday', () => {
+    const participants = [...people, { id: 'd', alarmSound: 'harp' as const, birthDate: '2015-06-12' }]
+    expect(alarmSoundFor({ participantIds: ['a', 'd'] }, participants, 'chime', new Date(2026, 5, 12))).toBe('bell')
   })
 })

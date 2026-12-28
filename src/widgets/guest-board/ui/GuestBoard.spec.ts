@@ -2,18 +2,103 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { useScheduleStore } from '@/entities/schedule'
+import { STORAGE_KEY, useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import type * as GuestAlarm from '@/features/guest-alarm'
+import { playLoop, stopLoop } from '@/shared/lib'
 
 import GuestBoard from './GuestBoard.vue'
 
 vi.mock('@/features/sync-settings', () => ({ SyncBadge: { template: '<span />' } }))
+vi.mock('@/features/guest-alarm', async (importOriginal) => {
+  const actual = await importOriginal<typeof GuestAlarm>()
+  return { ...actual, useGuestAlarms: () => actual.useGuestAlarms(true) }
+})
+vi.mock('@/shared/lib', async (importOriginal) => ({
+  ...await importOriginal<Record<string, unknown>>(),
+  playLoop: vi.fn(),
+  stopLoop: vi.fn(),
+}))
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.clearAllMocks()
+  vi.useRealTimers()
   localStorage.clear()
 })
 
 describe('GuestBoard', () => {
+  it('only shows and plays the signed-in participant’s reminders on the room screen', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 28, 10, 5))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useScheduleStore()
+    const anna = store.addParticipant({ name: 'Аня', color: '#00897B' })
+    const ivan = store.addParticipant({ name: 'Иван', color: '#3748BF' })
+    store.updateParticipant(anna.id, { alarmSound: 'chime' })
+    store.updateParticipant(ivan.id, { alarmSound: 'beep' })
+    const event = { start: '10:00', end: '11:00', date: '2026-12-28', category: 'activity' } as const
+    store.addEvent({ ...event, title: 'Для Ани', participantIds: [anna.id] })
+    store.addEvent({ ...event, title: 'Для Ивана', participantIds: [ivan.id] })
+    store.addEvent({ ...event, title: 'Общее занятие', participantIds: [ivan.id, anna.id] })
+    localStorage.setItem(STORAGE_KEY, store.exportJson())
+    useDeviceStore().useRoomSession({ role: 'participant', room: 'room-test', participantId: anna.id })
+
+    const wrapper = mount(GuestBoard, { global: { plugins: [pinia], stubs: { CalendarThemeBanner: true } } })
+    try {
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.participant-bar').exists()).toBe(false)
+      expect(wrapper.findAll('.guest-column__name').map((name) => name.text())).toEqual(['Аня'])
+      expect(wrapper.text()).toContain('Для Ани')
+      expect(wrapper.text()).toContain('Общее занятие')
+      expect(wrapper.text()).not.toContain('Для Ивана')
+      expect(wrapper.find('.guest-board__alarms').exists()).toBe(false)
+      expect(playLoop).toHaveBeenLastCalledWith(['chime'], expect.any(Number))
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it.each(['admin', 'guest'] as const)('shows and plays reminders for the selected tab (%s)', async (role) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 28, 10, 5))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useScheduleStore()
+    const anna = store.addParticipant({ name: 'Аня', color: '#00897B' })
+    const ivan = store.addParticipant({ name: 'Иван', color: '#3748BF' })
+    store.addParticipant({ name: 'Оля', color: '#C92A55' })
+    store.updateParticipant(anna.id, { alarmSound: 'chime', birthDate: '2000-12-28' })
+    store.updateParticipant(ivan.id, { alarmSound: 'beep' })
+    const event = { start: '10:00', end: '11:00', date: '2026-12-28', category: 'activity' } as const
+    store.addEvent({ ...event, title: 'Для Ивана', participantIds: [ivan.id] })
+    store.addEvent({ ...event, title: 'Для Ани', participantIds: [anna.id] })
+    store.addEvent({ ...event, title: 'Общее', participantIds: [ivan.id, anna.id] })
+    localStorage.setItem(STORAGE_KEY, store.exportJson())
+    useDeviceStore().setRole(role)
+
+    const wrapper = mount(GuestBoard, { global: { plugins: [pinia], stubs: { CalendarThemeBanner: true } } })
+    try {
+      expect(playLoop).toHaveBeenLastCalledWith(['beep', 'birthday'], expect.any(Number))
+      await wrapper.get('button[aria-label="Аня"]').trigger('click')
+      expect(playLoop).toHaveBeenLastCalledWith(['birthday'], expect.any(Number))
+      expect(wrapper.text()).toContain('Для Ани')
+      expect(wrapper.text()).toContain('Общее')
+      expect(wrapper.text()).not.toContain('Для Ивана')
+      expect(wrapper.find('.guest-board__alarms').exists()).toBe(false)
+      await wrapper.get('button[aria-label="Иван"]').trigger('click')
+      expect(playLoop).toHaveBeenLastCalledWith(['beep'], expect.any(Number))
+      await wrapper.get('button[aria-label="Оля"]').trigger('click')
+      expect(stopLoop).toHaveBeenCalledTimes(1)
+      await wrapper.get('.participant-bar__pill:first-child').trigger('click')
+      expect(playLoop).toHaveBeenLastCalledWith(['beep', 'birthday'], expect.any(Number))
+      expect(wrapper.text()).toContain('Для Ани')
+      expect(wrapper.text()).toContain('Для Ивана')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('lets ten participants be browsed in readable groups and opened individually', async () => {
     localStorage.clear()
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1440)

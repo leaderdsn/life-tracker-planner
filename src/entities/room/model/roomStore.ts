@@ -1,7 +1,7 @@
 import { deleteApp, initializeApp } from 'firebase/app'
 import {
-  createUserWithEmailAndPassword, deleteUser, getAuth, initializeAuth, inMemoryPersistence,
-  onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
+  createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, initializeAuth, inMemoryPersistence,
+  onAuthStateChanged, reauthenticateWithCredential, sendEmailVerification, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
 } from 'firebase/auth'
 import { equalTo, get, getDatabase, onValue, orderByChild, query, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
 import { defineStore } from 'pinia'
@@ -236,6 +236,19 @@ export const useRoomStore = defineStore('room', () => {
     await observe(user)
   }
 
+  async function confirmAdminPassword(password: string): Promise<void> {
+    const active = session.value
+    const user = auth().currentUser
+    if (active?.role !== 'admin' || !user?.email || user.isAnonymous || user.email !== active.email) {
+      throw new Error('Войдите как администратор комнаты')
+    }
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password))
+    const confirmed = session.value
+    if (confirmed?.role !== 'admin' || confirmed.room !== active.room || confirmed.email !== active.email || auth().currentUser?.uid !== user.uid) {
+      throw new Error('Войдите как администратор комнаты')
+    }
+  }
+
   async function sendVerification() {
     const user = auth().currentUser
     if (user && !user.isAnonymous) await sendEmailVerification(user)
@@ -402,7 +415,7 @@ export const useRoomStore = defineStore('room', () => {
     if (!result.committed) throw new Error('Эта почта уже назначена другому профилю')
   }
 
-  return { enabled, session, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, resetAdminPassword,
+  return { enabled, session, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
     loginParticipant, logout, refreshVerification, sendVerification, watchAccounts, watchRequests, saveAccount,
     removeAccount, approveDevice, removeDevice, watchEditor, setEditor, watchEventManagement, setEventManagement, watchAdministrator, setAdministrator,
     isThemeOwner, watchRestrictedThemes }

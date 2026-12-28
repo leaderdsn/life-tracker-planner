@@ -38,7 +38,7 @@ const items = computed(() =>
             {{ item.participantNames.join(', ') }} · с {{ clock.format(item.startedAt) }}
           </span>
         </div>
-        <Button label="Выключить" icon="pi pi-bell-slash" size="small" @click="sync.silence(item.key)" />
+        <Button label="Выключить" icon="pi pi-bell-slash" variant="outlined" size="small" @click="sync.silence(item.key)" />
       </li>
     </ul>
   </section>

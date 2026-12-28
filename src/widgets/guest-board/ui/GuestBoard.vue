@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, toValue, watch } from 'vue'
 
-import { alarmKey, eventStatus, initialLabels, occurrences, useScheduleStore, useSyncStore } from '@/entities/schedule'
+import { alarmKey, eventStatus, initialLabels, occurrences, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import type { Occurrence, Participant } from '@/entities/schedule'
 import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { SyncBadge } from '@/features/sync-settings'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
-import { env } from '@/shared/config'
 import { parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { useAlarmSound } from '../model/useAlarmSound'
@@ -18,26 +17,31 @@ import ParticipantBar from './ParticipantBar.vue'
 
 import type { BoardItem } from '../model/types'
 
+const props = withDefaults(defineProps<{ audioEnabled?: boolean }>(), { audioEnabled: true })
+
 const clockFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' })
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 const alarmDateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
 
 const store = useScheduleStore()
+const device = useDeviceStore()
 const sync = useSyncStore()
-const alarms = useGuestAlarms(Boolean(env.firebase))
+const alarms = useGuestAlarms(true)
 const now = useNow()
 
 const selected = ref('all')
-const labels = computed(() => initialLabels(store.sortedParticipants))
+const viewedParticipantId = computed(() => store.isParticipant ? device.participantId : selected.value)
+const people = computed(() => store.isParticipant ? (store.ownParticipant ? [store.ownParticipant] : []) : store.sortedParticipants)
+const labels = computed(() => initialLabels(people.value))
 const columnGrid = ref<HTMLElement | null>(null)
 const page = ref(0)
 const pageSize = ref(1)
-const pageCount = computed(() => Math.max(1, Math.ceil(store.sortedParticipants.length / pageSize.value)))
+const pageCount = computed(() => Math.max(1, Math.ceil(people.value.length / pageSize.value)))
 const currentPage = computed(() => Math.min(page.value, pageCount.value - 1))
 const pageStart = computed(() => currentPage.value * pageSize.value)
-const visiblePeople = computed(() => selected.value === 'all'
-  ? store.sortedParticipants.slice(pageStart.value, pageStart.value + pageSize.value)
-  : store.sortedParticipants.filter((participant) => participant.id === selected.value))
+const visiblePeople = computed(() => viewedParticipantId.value === 'all'
+  ? people.value.slice(pageStart.value, pageStart.value + pageSize.value)
+  : people.value.filter((participant) => participant.id === viewedParticipantId.value))
 const visibleIds = computed(() => new Set(visiblePeople.value.map((participant) => participant.id)))
 let resizeObserver: ResizeObserver | undefined
 
@@ -64,7 +68,7 @@ watch(pageCount, (count) => { page.value = Math.min(page.value, count - 1) })
 const todayIso = computed(() => toIsoDate(new Date(now.value)))
 const dayOccurrences = computed(() => {
   const day = parseIsoDate(todayIso.value)
-  return occurrences(store.events, day, day)
+  return occurrences(store.isParticipant ? store.ownEvents : store.events, day, day)
 })
 
 const ringingKeys = computed(
@@ -86,7 +90,7 @@ function toItem(occ: Occurrence, among: Occurrence[]): BoardItem {
     status: eventStatus(occ, among, now.value),
     ringing,
     seen: !ringing && key in sync.acks,
-    participants: occ.event.participantIds.flatMap((id) => store.participantById(id) ?? []),
+    participants: people.value.filter((participant) => occ.event.participantIds.includes(participant.id)),
   }
 }
 
@@ -97,8 +101,15 @@ const columns = computed(() => {
   })
 })
 
+const ringingInView = computed(() => {
+  const participantId = viewedParticipantId.value
+  if (participantId === 'all') return alarms.ringing.value
+  if (!participantId) return []
+  return alarms.ringing.value.filter((occ) => occ.event.participantIds.includes(participantId))
+})
+
 const hiddenRinging = computed(() =>
-  alarms.ringing.value
+  ringingInView.value
     .filter((occ) => occ.date !== todayIso.value || !occ.event.participantIds.some((id) => visibleIds.value.has(id)))
     .map((occ) => toItem(occ, dayOccurrences.value))
 )
@@ -117,6 +128,7 @@ watch(
 const order = computed(() => ['all', ...store.sortedParticipants.map((p) => p.id)])
 
 function step(delta: number) {
+  if (store.isParticipant) return
   const index = order.value.indexOf(selected.value)
   selected.value = order.value[Math.min(order.value.length - 1, Math.max(0, index + delta))] ?? 'all'
 }
@@ -125,15 +137,16 @@ const swipe = useSwipe({ left: () => step(1), right: () => step(-1) })
 
 useIdleReturn({
   timeout: () => store.settings.guestIdleReturn * 1000,
-  enabled: () => selected.value !== 'all',
+  enabled: () => !store.isParticipant && selected.value !== 'all',
   onIdle: () => (selected.value = 'all'),
 })
 
 useAlarmSound({
-  active: () => ringingKeys.value.size > 0,
-  sound: () => {
-    const first = toValue(alarms.ringing)[0]
-    return first ? alarms.soundOf(first) : store.settings.alarmSound
+  sounds: () => {
+    if (!props.audioEnabled) return []
+    const participantId = viewedParticipantId.value
+    if (!participantId) return []
+    return ringingInView.value.map((occ) => alarms.soundOf(occ, participantId === 'all' ? undefined : participantId))
   },
   volume: () => store.settings.alarmVolume,
 })
@@ -168,16 +181,16 @@ function dismiss(key: string) {
 
     <CalendarThemeBanner />
 
-    <div class="guest-board__navigation">
+    <div v-if="!store.isParticipant" class="guest-board__navigation">
       <ParticipantBar
-        :participants="store.sortedParticipants"
+        :participants="people"
         :selected="selected"
         :labels="labels"
         @select="selected = $event"
       />
       <nav v-if="selected === 'all' && pageCount > 1" class="guest-board__pages" aria-label="Страницы участников">
         <Button icon="pi pi-chevron-left" aria-label="Предыдущая страница участников" text :disabled="currentPage === 0" @click="page = currentPage - 1" />
-        <span aria-live="polite">{{ pageStart + 1 }}–{{ pageStart + visiblePeople.length }} из {{ store.sortedParticipants.length }}</span>
+        <span aria-live="polite">{{ pageStart + 1 }}–{{ pageStart + visiblePeople.length }} из {{ people.length }}</span>
         <Button icon="pi pi-chevron-right" aria-label="Следующая страница участников" text :disabled="currentPage === pageCount - 1" @click="page = currentPage + 1" />
       </nav>
     </div>
@@ -193,21 +206,21 @@ function dismiss(key: string) {
           :participants="item.participants"
           :status="item.status"
           ringing
-          show-who
+          :show-who="!store.isParticipant"
           :labels="labels"
           @dismiss="dismiss(item.key)"
         />
       </li>
     </ul>
 
-    <main ref="columnGrid" class="guest-board__columns" :class="{ 'is-single': selected !== 'all' }" :style="{ '--guest-column-count': columns.length || 1 }">
+    <main ref="columnGrid" class="guest-board__columns" :class="{ 'is-single': viewedParticipantId !== 'all' }" :style="{ '--guest-column-count': columns.length || 1 }">
       <p v-if="!columns.length" class="guest-board__empty">Участников пока нет</p>
       <GuestColumn
         v-for="col in columns"
         :key="col.participant.id"
         :participant="col.participant"
         :items="col.items"
-        :wide="selected !== 'all'"
+        :wide="viewedParticipantId !== 'all'"
         :labels="labels"
         @dismiss="dismiss"
       />

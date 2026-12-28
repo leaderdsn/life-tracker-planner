@@ -57,7 +57,7 @@ const LOOP_INTERVAL_MS = 3000
 const SILENT = 0.0001
 
 let context: AudioContext | null = null
-let loopTimer: ReturnType<typeof setInterval> | undefined
+let loopTimer: ReturnType<typeof setTimeout> | undefined
 let stopLoopVoice: (() => void) | undefined
 
 function getContext(): AudioContext | null {
@@ -259,22 +259,25 @@ function schedule(ctx: AudioContext, sound: PlaybackSound, volume: number) {
 
 /** Must be called from a user gesture; browsers keep audio suspended until then. */
 export async function unlockAudio(): Promise<boolean> {
-  const ctx = getContext()
-  if (!ctx) return false
-  if (ctx.state === 'suspended') {
-    try {
+  try {
+    const ctx = getContext()
+    if (!ctx) return false
+    if (ctx.state !== 'running') {
       await ctx.resume()
-    } catch {
-      return false
     }
+    return ctx.state === 'running'
+  } catch {
+    return false
   }
-  return ctx.state === 'running'
 }
 
-function play(sound: PlaybackSound, volume: number) {
+function play(sound: PlaybackSound, volume: number, waitForUnlock = false) {
   const ctx = getContext()
   if (!ctx) return
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
+  if (ctx.state !== 'running') {
+    void ctx.resume().catch(() => undefined)
+    if (waitForUnlock) return
+  }
   return schedule(ctx, sound, volume)
 }
 
@@ -282,18 +285,23 @@ export function playOnce(sound: PlaybackSound, volume: number): void {
   play(sound, volume)
 }
 
-export function playLoop(sound: PlaybackSound, volume: number, intervalMs = LOOP_INTERVAL_MS): void {
+export function playLoop(sound: PlaybackSound | readonly PlaybackSound[], volume: number, intervalMs = LOOP_INTERVAL_MS): void {
   stopLoop()
+  const sounds = typeof sound === 'string' ? [sound] : sound
+  let index = 0
   const repeat = () => {
+    const current = sounds[index]
+    if (!current) return
     stopLoopVoice?.()
-    stopLoopVoice = play(sound, volume)
+    stopLoopVoice = play(current, volume, true)
+    index = (index + 1) % sounds.length
+    loopTimer = setTimeout(repeat, Math.max(intervalMs, soundDuration(current) * 1000 + 500))
   }
   repeat()
-  loopTimer = setInterval(repeat, sound === 'birthday' ? Math.max(intervalMs, soundDuration(sound) * 1000 + 500) : intervalMs)
 }
 
 export function stopLoop(): void {
-  clearInterval(loopTimer)
+  clearTimeout(loopTimer)
   loopTimer = undefined
   stopLoopVoice?.()
   stopLoopVoice = undefined

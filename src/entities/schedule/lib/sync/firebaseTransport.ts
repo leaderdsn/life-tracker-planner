@@ -144,6 +144,17 @@ export class FirebaseTransport implements SyncTransport {
     this.setStatus('off')
   }
 
+  async retryConnection(householdId: string): Promise<void> {
+    const db = this.db
+    if (!db) return this.connect(householdId)
+    const session = this.session
+    const { goOffline, goOnline } = await import('firebase/database')
+    if (session !== this.session || this.status !== 'offline') return
+    // Reset the SDK's reconnect delay while retaining subscriptions and pending writes.
+    goOffline(db)
+    goOnline(db)
+  }
+
   getStatus = () => this.status
   onStatus = (cb: (status: SyncStatus) => void) => this.statusEmitter.on(cb)
   onSchedule = (cb: (schedule: SharedSchedule | null) => void) => this.scheduleEmitter.on(cb)

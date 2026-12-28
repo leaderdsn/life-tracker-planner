@@ -1,5 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="44" height="36" viewBox="0 0 44 36">
-  <path d="M0 3.7Q22 14 44 3.7" fill="none" stroke="#f9d1c2" stroke-width="1.05"/>
-  <path d="m4 5 15 3.7-3.8 15.5-6.1-4.9-7.9 1.1Z" fill="#ffc0d6"/>
-  <path d="m25 8.7 15-3.7 2.8 15.4-7.9-1.1-6.1 4.9Z" fill="#ffd69b"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="56" viewBox="0 0 308 56">
+  <defs>
+    <path id="pennant" d="M0 0h16v18l-8-3-8 3Z"/>
+  </defs>
+  <path d="M0 4Q154 62 308 4" fill="none" stroke="#f9d1c2" stroke-width="1.15"/>
+  <use href="#pennant" fill="#ffc0d6" transform="translate(7 6.6) rotate(20)"/>
+  <use href="#pennant" fill="#ffd69b" transform="translate(26 13) rotate(17)"/>
+  <use href="#pennant" fill="#ffcfdb" transform="translate(48 19.3) rotate(14)"/>
+  <use href="#pennant" fill="#ffc0d6" transform="translate(70 24.4) rotate(11)"/>
+  <use href="#pennant" fill="#ffd69b" transform="translate(92 28.3) rotate(8)"/>
+  <use href="#pennant" fill="#ffcfdb" transform="translate(114 31) rotate(5)"/>
+  <use href="#pennant" fill="#ffc0d6" transform="translate(136 32.6) rotate(2)"/>
+  <use href="#pennant" fill="#ffd69b" transform="translate(158 33) rotate(-1)"/>
+  <use href="#pennant" fill="#ffcfdb" transform="translate(180 32.2) rotate(-4)"/>
+  <use href="#pennant" fill="#ffc0d6" transform="translate(202 30.2) rotate(-7)"/>
+  <use href="#pennant" fill="#ffd69b" transform="translate(224 27) rotate(-10)"/>
+  <use href="#pennant" fill="#ffcfdb" transform="translate(246 22.7) rotate(-13)"/>
+  <use href="#pennant" fill="#ffc0d6" transform="translate(268 17.1) rotate(-16)"/>
+  <use href="#pennant" fill="#ffd69b" transform="translate(286 11.7) rotate(-19)"/>
 </svg>

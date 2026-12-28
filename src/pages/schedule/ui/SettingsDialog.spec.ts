@@ -33,6 +33,7 @@ async function setup(household: string | null) {
       plugins: [pinia, router, ConfirmationService],
       stubs: {
         AppDialog: { template: '<div><slot /></div>' },
+        CalendarThemeSettings: true,
         NotificationSettings: true,
         SyncSettings: true,
         ImportExportPanel: true,

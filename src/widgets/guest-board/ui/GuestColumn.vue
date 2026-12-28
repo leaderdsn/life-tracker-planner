@@ -3,7 +3,6 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import type { Participant } from '@/entities/schedule'
 import { GuestEventCard } from '@/features/guest-alarm'
-import { richColor } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 
 import type { BoardItem } from '../model/types'
@@ -53,7 +52,7 @@ const pending = computed(() => props.items.filter((i) => i.status !== 'past').le
 <template>
   <section class="guest-column" :class="{ 'is-wide': wide }" :aria-label="`Расписание: ${participant.name}`">
     <header class="guest-column__head">
-      <Avatar :name="participant.name" :color="richColor(participant.color)" :src="participant.avatar" :label="labels[participant.id]" size="md" />
+      <Avatar :name="participant.name" :color="participant.color" :src="participant.avatar" :label="labels[participant.id]" size="md" />
       <h2 class="guest-column__name">{{ participant.name }}</h2>
       <span v-if="items.length" class="guest-column__count">
         {{ pending ? `осталось ${pending}` : 'всё готово' }}

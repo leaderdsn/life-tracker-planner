@@ -1,0 +1,66 @@
+@use '@/shared/styles' as ds
+
+.year-summary
+  &__title
+    display: flex
+    align-items: center
+    gap: ds.$space-2
+    margin: 0
+    color: var(--app-on-board)
+    font-size: ds.$font-size-xl
+    font-weight: 750
+
+    .pi
+      color: var(--app-board-accent, var(--app-on-board))
+
+  &__intro
+    margin: ds.$space-1 0 ds.$space-4
+    color: var(--app-on-board)
+    font-size: ds.$font-size-sm
+
+  &__cards
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))
+    gap: ds.$space-4
+    margin: 0
+    padding: 0
+    list-style: none
+
+  &__card
+    +ds.schedule-card-surface
+    padding: ds.$space-4
+    border: 1px solid var(--app-border)
+    border-radius: ds.$radius-xl
+
+  &__name
+    display: flex
+    align-items: center
+    gap: ds.$space-2
+    margin: 0 0 ds.$space-3
+    font-size: ds.$font-size-md
+    overflow-wrap: anywhere
+
+  &__stats
+    display: grid
+    gap: ds.$space-1
+    margin: 0
+
+    > div
+      display: grid
+      grid-template-columns: minmax(0, 1fr) auto
+      align-items: baseline
+      gap: ds.$space-2
+
+    dt
+      color: var(--app-card-muted)
+      font-size: ds.$font-size-sm
+
+    dd
+      margin: 0
+      font-weight: 750
+      font-variant-numeric: tabular-nums
+
+  &__empty
+    margin: 0
+    color: var(--app-card-muted)
+    font-size: ds.$font-size-sm

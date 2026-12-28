@@ -13,6 +13,37 @@
   font-weight: 600
   white-space: nowrap
 
+  &__status
+    display: inline-flex
+    align-items: center
+    gap: inherit
+
+  &__retry
+    display: inline-grid
+    place-items: center
+    width: 1.75rem
+    height: 1.75rem
+    padding: 0
+    border: 0
+    border-radius: ds.$radius-full
+    background: transparent
+    color: inherit
+    cursor: pointer
+
+    &:hover
+      background: color-mix(in srgb, currentcolor 14%, transparent)
+
+    &:focus-visible
+      +ds.focus-ring
+
+    &:disabled
+      cursor: wait
+
+  @media (hover: hover) and (pointer: fine)
+    &:not(:hover):not(:focus-within) &__retry:not(:disabled)
+      opacity: 0
+      pointer-events: none
+
   &__dot
     width: 0.7em
     height: 0.7em
@@ -20,10 +51,16 @@
     background: var(--app-ink-muted)
 
   &__label
-    display: none
+    +ds.visually-hidden
+    display: inline
 
     +ds.media(md)
-      display: inline
+      position: static
+      width: auto
+      height: auto
+      margin: 0
+      overflow: visible
+      clip-path: none
 
     &.is-hidden
       +ds.visually-hidden

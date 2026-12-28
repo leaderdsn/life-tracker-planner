@@ -1,4 +1,25 @@
 @use 'sass:list'
+@use 'sass:color'
+
+// Compute palette colors at build time: Chrome 109 cannot resolve color-mix(),
+// including when it is hidden inside a custom property.
+@mixin surface-palette($start, $end, $accent, $dark: false)
+  $surface: if(sass($dark): color.mix($start, #17141f, 30%); else: color.mix($start, #ffffff, 5%))
+  $raised: if(sass($dark): color.mix($start, #1a1724, 50%); else: color.mix($start, #ffffff, 9%))
+  --dialog-surface: #{$surface}
+  --dialog-surface-raised: #{$raised}
+  --dialog-surface-muted: #{if(sass($dark): color.mix($end, #211e2c, 40%); else: color.mix($end, #ffffff, 12%))}
+  --dialog-border: #{if(sass($dark): color.mix($accent, #322d45, 18%); else: color.mix($start, #ebe6f1, 20%))}
+  --dialog-border-strong: #{if(sass($dark): color.mix($accent, #443d61, 30%); else: color.mix($start, #d8d2e4, 30%))}
+  --dialog-accent-soft: #{color.mix($accent, $raised, if(sass($dark): 22%; else: 14%))}
+  --app-list: #{color.mix($end, $raised, if(sass($dark): 40%; else: 18%))}
+  --app-accent-strong: #{if(sass($dark): color.mix($accent, #ffffff, 82%); else: color.mix($accent, #000000, 84%))}
+  --app-accent-soft: #{color.mix($accent, $surface, 12%)}
+  --app-today: #{color.mix($accent, $surface, 10%)}
+  --app-glow: 0 0 0 4px #{rgba($accent, .23)}
+  --app-board-accent: #{if(sass($dark): $accent; else: color.mix($accent, #ffffff, 20%))}
+  --calendar-accent-hover: #{rgba($accent, .18)}
+  --calendar-accent-selected: #{rgba($accent, .26)}
 
 @mixin dialog-tokens
   --app-surface: var(--dialog-surface)
@@ -15,6 +36,8 @@ $palettes: (
   "summer": (#21634d, #3c6484, #173b32, #1e3c56, #147460, #8ee4c7),
   "autumn": (#834626, #743b4c, #482719, #402535, #995025, #ffbd89),
   "new-year": (#812c46, #255b53, #491d32, #173b36, #984460, #ffabc1),
+  "christmas": (#31486f, #665339, #192942, #392b27, #755637, #f8d59a),
+  "spring-labor": (#526a3d, #a35043, #263d2d, #492d28, #a2463f, #ffb9a2),
   "womens-day": (#8e3b65, #654985, #4b223c, #38294f, #9b4978, #f8b5dc),
   "february-23": (#364f43, #535a35, #25362e, #353921, #536537, #c0d295),
   "victory-day": (#712f37, #655035, #421e28, #382d24, #8b3d48, #ffad9d),
@@ -36,8 +59,11 @@ $palettes: (
         --calendar-start: #{list.nth($colors, 1)}
         --calendar-end: #{list.nth($colors, 2)}
         --calendar-accent: #{list.nth($colors, 5)}
+        +surface-palette(list.nth($colors, 1), list.nth($colors, 2), list.nth($colors, 5))
         @if $theme == 'unity-day'
           --calendar-pattern: url('../../shared/styles/unity-day.svg')
+        @else if $theme == 'victory-day'
+          --calendar-pattern: url('../../shared/styles/victory-day.svg')
         @else
           --calendar-pattern: url('./patterns/#{$theme}.svg')
 
@@ -45,35 +71,16 @@ $palettes: (
           --calendar-start: #{list.nth($colors, 3)}
           --calendar-end: #{list.nth($colors, 4)}
           --calendar-accent: #{list.nth($colors, 6)}
+          +surface-palette(list.nth($colors, 3), list.nth($colors, 4), list.nth($colors, 6), true)
 
     :root[data-calendar-theme]:not([data-calendar-theme="standard"])
       --app-board: var(--calendar-pattern) left top repeat fixed, linear-gradient(140deg, var(--calendar-start), var(--calendar-end))
       --app-accent: var(--calendar-accent)
-      --app-accent-strong: color-mix(in srgb, var(--calendar-accent) 84%, black)
-      --app-accent-soft: color-mix(in srgb, var(--calendar-accent) 12%, var(--app-surface))
-      --app-today: color-mix(in srgb, var(--calendar-accent) 10%, var(--app-surface))
-      --app-list: color-mix(in srgb, var(--calendar-accent) 5%, var(--app-surface-muted))
-      --app-card: color-mix(in srgb, var(--calendar-accent) 3%, var(--app-surface))
-      --app-glow: 0 0 0 4px color-mix(in srgb, var(--calendar-accent) 23%, transparent)
-      --app-board-accent: color-mix(in srgb, var(--calendar-accent) 20%, #ffffff)
+      --app-card: var(--dialog-surface)
       --app-button-text: var(--app-accent)
-      --dialog-surface: color-mix(in srgb, var(--calendar-start) 5%, #ffffff)
-      --dialog-surface-raised: color-mix(in srgb, var(--calendar-start) 9%, #ffffff)
-      --dialog-surface-muted: color-mix(in srgb, var(--calendar-end) 12%, #ffffff)
-      --dialog-border: color-mix(in srgb, var(--calendar-start) 20%, #ebe6f1)
-      --dialog-border-strong: color-mix(in srgb, var(--calendar-start) 30%, #d8d2e4)
-      --dialog-accent-soft: color-mix(in srgb, var(--calendar-accent) 14%, var(--dialog-surface-raised))
 
       &.app-dark
-        --app-accent-strong: color-mix(in srgb, var(--calendar-accent) 82%, white)
         --app-accent-contrast: #171721
-        --app-board-accent: var(--calendar-accent)
-        --dialog-surface: color-mix(in srgb, var(--calendar-start) 30%, #17141f)
-        --dialog-surface-raised: color-mix(in srgb, var(--calendar-start) 50%, #1a1724)
-        --dialog-surface-muted: color-mix(in srgb, var(--calendar-end) 40%, #211e2c)
-        --dialog-border: color-mix(in srgb, var(--calendar-accent) 18%, #322d45)
-        --dialog-border-strong: color-mix(in srgb, var(--calendar-accent) 30%, #443d61)
-        --dialog-accent-soft: color-mix(in srgb, var(--calendar-accent) 22%, var(--dialog-surface-raised))
 
       .guest-board
         --app-button-text: var(--app-board-accent)
@@ -116,7 +123,11 @@ $palettes: (
       .p-autocomplete-overlay,
       .p-menu,
       .p-popover,
-      .p-toast-message
+      .p-toast-message,
+      .participant-bar,
+      .notification-banner,
+      .ringing-panel,
+      .schedule-legend
         +dialog-tokens
 
       .p-dialog
@@ -193,7 +204,7 @@ $palettes: (
 
         &:not(.p-select-option-selected):not(.p-disabled):hover,
         &:not(.p-select-option-selected):not(.p-disabled).p-focus
-          background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+          background: var(--calendar-accent-hover)
           color: var(--app-ink)
 
       .p-select-option-check-icon
@@ -237,6 +248,7 @@ $palettes: (
           outline-color: var(--app-accent)
 
       .p-slider
+        background: var(--app-border-strong)
         background: color-mix(in srgb, var(--app-border-strong) 75%, transparent)
 
         .p-slider-range
@@ -271,7 +283,7 @@ $palettes: (
 
         .p-menu-item.p-focus .p-menu-item-content,
         .p-menu-item:not(.p-disabled) .p-menu-item-content:hover
-          background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+          background: var(--calendar-accent-hover)
           color: var(--app-ink)
 
         .p-menu-item.p-focus .p-menu-item-icon,
@@ -344,7 +356,7 @@ $palettes: (
           color: var(--app-ink)
 
           &:enabled:hover
-            background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+            background: var(--calendar-accent-hover)
             color: var(--app-ink)
 
           &:focus-visible
@@ -364,7 +376,7 @@ $palettes: (
           color: var(--app-ink)
 
           &:not(.p-datepicker-day-selected):not(.p-disabled):hover
-            background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+            background: var(--calendar-accent-hover)
             color: var(--app-ink)
 
           &:focus-visible
@@ -396,7 +408,7 @@ $palettes: (
           color: var(--app-ink)
 
           &:not(.p-disabled):not(.p-datepicker-month-selected):not(.p-datepicker-year-selected):hover
-            background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+            background: var(--calendar-accent-hover)
             color: var(--app-ink)
 
           &:focus-visible
@@ -423,7 +435,7 @@ $palettes: (
 
         .p-autocomplete-option:not(.p-autocomplete-option-selected):not(.p-disabled):hover,
         .p-autocomplete-option:not(.p-autocomplete-option-selected):not(.p-disabled).p-focus
-          background: color-mix(in srgb, var(--calendar-accent) 18%, transparent)
+          background: var(--calendar-accent-hover)
           color: var(--app-ink)
 
         .p-autocomplete-option-selected
@@ -431,7 +443,7 @@ $palettes: (
           color: var(--app-ink)
 
         .p-autocomplete-option-selected.p-focus
-          background: color-mix(in srgb, var(--calendar-accent) 26%, transparent)
+          background: var(--calendar-accent-selected)
           color: var(--app-ink)
 
         .p-autocomplete-option-group
@@ -465,23 +477,23 @@ $palettes: (
         pointer-events: none
 
     :root[data-calendar-theme="birthday"] .app-header
-      padding-bottom: 36px
+      padding-bottom: 56px
 
       &::before,
       &::after
         content: ''
         position: absolute
         inset: auto 0 0
-        height: 36px
+        height: 56px
         pointer-events: none
 
       &::before
-        // The 308px gap is seven tiles wide, so the two cords meet between flags.
-        background: url('./patterns/birthday-pennants.svg') center / 44px 36px repeat-x
+        // The gap replaces one full arc, so the cords join at their high points.
+        background: url('./patterns/birthday-pennants.svg') center top / 308px 56px repeat-x
         mask-image: linear-gradient(to right, #000 calc(50% - 154px), transparent 0 calc(50% + 154px), #000 0)
 
       &::after
-        background: url('./patterns/birthday-flags.svg') center / min(100%, 308px) 100% no-repeat
+        background: url('./patterns/birthday-flags.svg') center top / min(100%, 308px) 39px no-repeat
 
     :root[data-calendar-theme="russia-day"] .app-header,
     :root[data-calendar-theme="unity-day"] .app-header

@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { env, ROUTE_NAMES } from '@/shared/config'
 import { GuestExit } from '@/features/guest-exit'
 import { GuestBoard } from '@/widgets/guest-board'
 
 import { useGuestSession } from '../model/useGuestSession'
 
-const { started, fullscreen, start, toggleFullscreen } = useGuestSession()
+const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
 </script>
 
 <template>
   <div class="guest-page">
-    <GuestBoard>
+    <GuestBoard :audio-enabled="audioReady">
       <template #actions>
-        <RouterLink v-if="env.firebase" :to="{ name: ROUTE_NAMES.all }" class="p-button p-button-text">
-          К расписанию
-        </RouterLink>
+        <GuestExit />
+        <Button v-if="started && !audioReady" label="Включить звук" icon="pi pi-volume-up" severity="secondary" size="small" @click="enableAudio" />
         <button
           type="button"
           class="guest-page__fullscreen"
@@ -25,8 +23,6 @@ const { started, fullscreen, start, toggleFullscreen } = useGuestSession()
         </button>
       </template>
     </GuestBoard>
-
-    <GuestExit v-if="!env.firebase" />
 
     <button v-if="!started" type="button" class="guest-page__start" @click="start">
       <i class="pi pi-play-circle guest-page__start-icon" aria-hidden="true" />

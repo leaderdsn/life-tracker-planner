@@ -41,6 +41,8 @@ export const useSyncStore = defineStore('sync', () => {
   const connectCount = ref(0)
   /** true once the remote schedule (null for a fresh household included) arrived since the last connect */
   const remoteReceived = ref(false)
+  const retrying = ref(false)
+  const canRetry = computed(() => status.value === 'offline' && Boolean(device.householdId))
 
   let transport: SyncTransport | null = null
   let connectedTo: string | null = null
@@ -100,12 +102,35 @@ export const useSyncStore = defineStore('sync', () => {
     acks.value = {}
   }
 
+  async function retryConnection() {
+    const id = device.householdId
+    if (!id || !canRetry.value || retrying.value) return
+    const current = transport
+    if (!current || connectedTo !== id) {
+      start()
+      return
+    }
+    retrying.value = true
+    try {
+      if (current.retryConnection) await current.retryConnection(id)
+      else {
+        await current.connect(id)
+        if (transport === current) connectCount.value++
+      }
+    } catch {
+      if (transport === current && status.value === 'connecting') status.value = 'offline'
+    } finally {
+      if (transport === current) retrying.value = false
+    }
+  }
+
   function stop() {
     unsubs.forEach((u) => u())
     unsubs = []
     transport?.disconnect()
     transport = null
     connectedTo = null
+    retrying.value = false
     remoteReceived.value = false
     if (env.firebase) clearRemote()
     status.value = 'off'
@@ -188,6 +213,8 @@ export const useSyncStore = defineStore('sync', () => {
 
   return {
     status,
+    canRetry,
+    retrying,
     remoteSchedule,
     remoteProfiles,
     remoteCompletions,
@@ -199,6 +226,7 @@ export const useSyncStore = defineStore('sync', () => {
     guestLink,
     inviteLink,
     start,
+    retryConnection,
     stop,
     enableSync,
     pushSchedule,

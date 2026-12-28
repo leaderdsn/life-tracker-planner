@@ -1,18 +1,21 @@
-import { onScopeDispose, watch } from 'vue'
+import { computed, onScopeDispose, watch } from 'vue'
 
 import { playLoop, stopLoop } from '@/shared/lib'
 import type { PlaybackSound } from '@/shared/lib'
 
 type Options = {
-  active: () => boolean
-  sound: () => PlaybackSound
+  sounds: () => readonly PlaybackSound[]
   volume: () => number
 }
 
-/** Loops the alarm sound while `active()` is true. */
-export function useAlarmSound({ active, sound, volume }: Options) {
-  watch([() => active() ? sound() : null, volume], ([current, level]) => {
-    if (current) playLoop(current, level)
+/** Cycles through distinct sounds without restarting on each refresh of the active alarms. */
+export function useAlarmSound({ sounds, volume }: Options) {
+  const queue = computed<PlaybackSound[]>((previous) => {
+    const next = [...new Set(sounds())].sort((a, b) => Number(a === 'birthday') - Number(b === 'birthday'))
+    return previous?.length === next.length && previous.every((sound, index) => sound === next[index]) ? previous : next
+  })
+  watch([queue, volume], ([current, level]) => {
+    if (current.length) playLoop(current, level)
     else stopLoop()
   }, { immediate: true })
   onScopeDispose(stopLoop)

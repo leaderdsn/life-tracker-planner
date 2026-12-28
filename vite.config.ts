@@ -15,6 +15,11 @@ const pkg = JSON.parse(
 // https://vite.dev/config/
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/life-tracker-planner/' : '/',
+  // Keep the guest display usable on the last Chrome release for Windows 7.
+  build: {
+    target: ['chrome109', 'edge109', 'firefox115', 'safari16.4'],
+    cssTarget: ['chrome109', 'edge109', 'firefox115', 'safari16.4'],
+  },
   plugins: [
     vue(),
     // Auto-imports PrimeVue components only. Our own components are imported explicitly

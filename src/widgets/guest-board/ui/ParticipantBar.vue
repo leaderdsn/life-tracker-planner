@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Participant } from '@/entities/schedule'
-import { richColor } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 
 defineProps<{
@@ -37,7 +36,7 @@ const emit = defineEmits<{
       :title="p.name"
       @click="emit('select', p.id)"
     >
-      <Avatar :name="p.name" :color="richColor(p.color)" :src="p.avatar" :label="labels[p.id]" size="md" />
+      <Avatar :name="p.name" :color="p.color" :src="p.avatar" :label="labels[p.id]" size="md" />
       <span class="participant-bar__name">{{ p.name }}</span>
     </button>
   </nav>

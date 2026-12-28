@@ -187,11 +187,13 @@
 
   // Now: elevated with a soft glow ring
   &.is-current
+    outline: 1px solid var(--app-accent)
     outline: 1px solid color-mix(in srgb, var(--app-accent) 45%, transparent)
     outline-offset: -1px
 
   // Next: dashed ring
   &.is-next
+    outline: 1px dashed var(--app-accent)
     outline: 1px dashed color-mix(in srgb, var(--app-accent) 45%, transparent)
     outline-offset: -1px
 
@@ -221,5 +223,6 @@
       color: var(--app-conflict)
 
   &.has-conflict
+    outline: 1px solid var(--app-conflict)
     outline: 1px solid color-mix(in srgb, var(--app-conflict) 45%, transparent)
     outline-offset: -1px

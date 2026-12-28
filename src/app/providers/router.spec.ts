@@ -1,10 +1,14 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useDeviceStore } from '@/entities/schedule'
-import { ROUTE_NAMES } from '@/shared/config'
+import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import { isGuestScreenLocked, ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 
 import { launchRouteFromSearch, router } from './router'
+
+vi.mock('@/pages/schedule', () => ({ SchedulePage: {} }))
+vi.mock('@/pages/guest', () => ({ GuestPage: {} }))
+vi.mock('@/pages/join', () => ({ JoinPage: {} }))
 
 async function visit(path: string) {
   await router.push(path)
@@ -13,6 +17,7 @@ async function visit(path: string) {
 
 beforeEach(async () => {
   localStorage.clear()
+  setGuestScreenLocked(false)
   setActivePinia(createPinia())
   await router.replace('/nowhere')
 })
@@ -51,6 +56,25 @@ describe('router guards by role', () => {
 
   it('администратор не остаётся на экране входа', async () => {
     expect((await visit('/join')).name).toBe(ROUTE_NAMES.all)
+  })
+
+  it('требует настроенный PIN для локального входа и блокирует переход к расписанию до подтверждения', async () => {
+    expect((await visit('/guest')).name).toBe(ROUTE_NAMES.all)
+    useScheduleStore().updateSettings({ adminPinHash: 'configured-pin-hash' })
+    expect((await visit('/guest')).name).toBe(ROUTE_NAMES.guest)
+    expect(isGuestScreenLocked()).toBe(true)
+    expect((await visit('/all')).name).toBe(ROUTE_NAMES.guest)
+
+    setGuestScreenLocked(false)
+    expect((await visit('/all')).name).toBe(ROUTE_NAMES.all)
+  })
+
+  it('старая гостевая ссылка не открывает экран для участника', async () => {
+    const device = useDeviceStore()
+    device.$patch({ role: 'participant', participantId: 'anna', householdId: 'own-room' })
+    expect((await visit('/guest?h=another-room')).name).toBe(ROUTE_NAMES.participant)
+    expect(device.householdId).toBe('own-room')
+    expect(isGuestScreenLocked()).toBe(false)
   })
 
   it('ссылка-приглашение запоминает дом и просит войти', async () => {

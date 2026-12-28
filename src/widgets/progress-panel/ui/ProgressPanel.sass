@@ -69,11 +69,13 @@
     height: 8px
     overflow: hidden
     border-radius: ds.$radius-full
+    background: var(--app-surface-muted)
     background: color-mix(in srgb, var(--app-ink) 9%, transparent)
 
   &__fill
     display: block
     height: 100%
     border-radius: inherit
+    background: linear-gradient(90deg, var(--app-done), var(--app-accent))
     background: linear-gradient(90deg, var(--app-done), color-mix(in srgb, var(--app-done) 70%, var(--app-accent)))
     transition: width ds.$transition-base

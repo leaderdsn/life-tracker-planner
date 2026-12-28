@@ -166,6 +166,7 @@ export type Unsubscribe = () => void
 
 export type SyncTransport = {
   connect(householdId: string): Promise<void>
+  retryConnection?(householdId: string): Promise<void>
   disconnect(): void
   getStatus(): SyncStatus
   onStatus(cb: (status: SyncStatus) => void): Unsubscribe

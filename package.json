@@ -64,6 +64,7 @@
     "pnpm": ">=11.18.0"
   },
   "browserslist": [
+    "Chrome 109",
     "> 0.5%",
     "last 2 versions",
     "not dead",

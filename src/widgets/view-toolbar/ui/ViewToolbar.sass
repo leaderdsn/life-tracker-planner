@@ -28,16 +28,19 @@
 
   &__controls
     display: flex
+    flex-wrap: wrap
     flex-shrink: 0
     align-items: center
     justify-content: space-between
     gap: ds.$space-3
 
     +ds.media(md)
+      max-width: 100%
       justify-content: flex-end
 
   &__nav
     display: flex
+    flex: none
     align-items: center
     gap: ds.$space-1
     padding: 3px
@@ -68,6 +71,7 @@
     color: var(--app-accent-strong)
 
     &:not(:disabled):hover
+      background: var(--app-accent-soft)
       background: color-mix(in srgb, var(--app-accent) 22%, var(--app-accent-soft))
       color: var(--app-accent-strong)
 

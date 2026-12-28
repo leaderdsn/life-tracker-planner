@@ -1,8 +1,8 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 
 import { useRoomStore } from '@/entities/room'
-import { useDeviceStore } from '@/entities/schedule'
-import { env, ROUTE_NAMES } from '@/shared/config'
+import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import { env, isGuestScreenLocked, ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 
 import type { RouteRecordRaw } from 'vue-router'
 
@@ -52,28 +52,32 @@ export const router = createRouter({
 
 router.beforeEach(async (to) => {
   const device = useDeviceStore()
+  const guestRoute = to.name === ROUTE_NAMES.guest
   if (env.firebase) {
     const rooms = useRoomStore()
     await rooms.initialize()
     const session = rooms.session
     device.useRoomSession(session)
     const authPage = to.name === ROUTE_NAMES.login || to.name === ROUTE_NAMES.register
+    if (session?.role !== 'admin') setGuestScreenLocked(false)
     if (!session) return authPage ? true : { name: ROUTE_NAMES.login }
-    if (to.name === ROUTE_NAMES.guest && !Object.keys(to.query).length) return true
-    if (to.name === ROUTE_NAMES.guest) return { name: ROUTE_NAMES.guest }
     if (session.role === 'participant') {
       if (to.name === ROUTE_NAMES.participant && to.params.id === session.participantId) return true
       return { name: ROUTE_NAMES.participant, params: { id: session.participantId } }
     }
+    if (guestRoute) return Object.keys(to.query).length ? { name: ROUTE_NAMES.guest } : true
+    if (isGuestScreenLocked()) return { name: ROUTE_NAMES.guest, replace: true }
     return authPage || to.name === ROUTE_NAMES.join ? { name: ROUTE_NAMES.all } : true
   }
-  const household = typeof to.query.h === 'string' ? to.query.h : ''
 
-  if (to.name === ROUTE_NAMES.guest && household) {
-    device.setHousehold(household)
-    device.setRole('guest')
-    return { name: ROUTE_NAMES.guest }
+  const canOpenGuest = device.role === 'admin' && Boolean(useScheduleStore().settings.adminPinHash)
+  if (!canOpenGuest) setGuestScreenLocked(false)
+  if (canOpenGuest) {
+    if (guestRoute) return Object.keys(to.query).length ? { name: ROUTE_NAMES.guest } : true
+    if (isGuestScreenLocked()) return { name: ROUTE_NAMES.guest, replace: true }
   }
+
+  const household = typeof to.query.h === 'string' ? to.query.h : ''
 
   if (to.name === ROUTE_NAMES.join && household) {
     const sameAdmin = device.role === 'admin' && device.householdId === household
@@ -85,7 +89,7 @@ router.beforeEach(async (to) => {
     return { name: ROUTE_NAMES.join }
   }
 
-  if (device.role === 'guest') return to.name === ROUTE_NAMES.guest ? true : { name: ROUTE_NAMES.guest }
+  if (device.role === 'guest') return to.name === ROUTE_NAMES.join ? true : { name: ROUTE_NAMES.join }
 
   if (device.role === 'participant') {
     const own = device.participantId
@@ -96,4 +100,8 @@ router.beforeEach(async (to) => {
 
   if (to.name === ROUTE_NAMES.guest || to.name === ROUTE_NAMES.join) return { name: ROUTE_NAMES.all }
   return true
+})
+
+router.afterEach((to, _from, failure) => {
+  if (!failure && to.name === ROUTE_NAMES.guest) setGuestScreenLocked(true)
 })

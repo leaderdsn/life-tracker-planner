@@ -29,7 +29,8 @@ export function useGuestAlarms(roomScreen = false) {
     if (!roomScreen && device.role !== 'guest') return []
     const today = new Date(now.value)
     const until = new Date(now.value + MAX_REMINDER_LEAD_MS)
-    return activeAlarms(occurrences(schedule.events, today, until), sync.acks, schedule.settings, now.value)
+    const events = schedule.isParticipant ? schedule.ownEvents : schedule.events
+    return activeAlarms(occurrences(events, today, until), sync.acks, schedule.settings, now.value)
   })
 
   // Publish start/stop of each alarm so the admin can see and silence it.
@@ -64,8 +65,10 @@ export function useGuestAlarms(roomScreen = false) {
   })
 
   /** Resolve the sound on the local day of playback, including reminders for tomorrow. */
-  const soundOf = (occ: Occurrence) =>
-    alarmSoundFor(occ.event, schedule.participants, schedule.settings.alarmSound, new Date(now.value))
+  const soundOf = (occ: Occurrence, participantId?: string) => {
+    const event = participantId === undefined ? occ.event : { participantIds: [participantId] }
+    return alarmSoundFor(event, schedule.participants, schedule.settings.alarmSound, new Date(now.value))
+  }
 
   function ack(key: AlarmKey) {
     void sync.ack(key, 'guest')

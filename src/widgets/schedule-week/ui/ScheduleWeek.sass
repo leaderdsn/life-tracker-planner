@@ -154,6 +154,7 @@
     vertical-align: top
 
     &.is-today
+      background: var(--app-today)
       background: color-mix(in srgb, var(--app-list) 88%, var(--app-accent))
 
   tbody tr:last-child &__cell
@@ -174,6 +175,7 @@
     left: 0
     z-index: 1
     height: 2px
+    background: var(--app-now)
     background: color-mix(in srgb, var(--app-now) 45%, transparent)
     pointer-events: none
 

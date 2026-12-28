@@ -6,6 +6,9 @@ import type { ProgressPeriod } from '@/entities/schedule'
 import { parseIsoDate } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 
+import { yearForSummary } from '../model/yearSummary'
+import YearSummary from './YearSummary.vue'
+
 const props = defineProps<{
   participantId: string
 }>()
@@ -26,6 +29,12 @@ const participants = computed(() =>
     ? store.sortedParticipants
     : store.sortedParticipants.filter((p) => p.id === props.participantId),
 )
+
+const summaryYear = computed(() => yearForSummary(parseIsoDate(todayIso.value)))
+const summaryParticipants = computed(() => {
+  if (store.isParticipant) return store.ownParticipant ? [store.ownParticipant] : []
+  return store.isAdmin ? participants.value : []
+})
 
 const sections = computed(() => {
   const ids = participants.value.map((p) => p.id)
@@ -74,6 +83,12 @@ const sections = computed(() => {
       </article>
     </div>
   </section>
+  <YearSummary
+    v-if="summaryYear !== null && summaryParticipants.length"
+    :year="summaryYear"
+    :today="todayIso"
+    :participants="summaryParticipants"
+  />
 </template>
 
 <style lang="sass" scoped>

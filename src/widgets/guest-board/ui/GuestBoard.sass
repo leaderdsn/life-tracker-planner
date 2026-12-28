@@ -1,6 +1,19 @@
 @use "@/shared/styles" as ds
 
 .guest-board
+  @media not (prefers-reduced-transparency: reduce)
+    --guest-card-gloss: linear-gradient(155deg, rgb(255 255 255 / 16%), transparent 58%)
+    --guest-card-edge: rgb(255 255 255 / 24%)
+
+    @supports (color: color-mix(in srgb, white, transparent))
+      --guest-column-surface: color-mix(in srgb, var(--app-list) 82%, transparent)
+      --guest-card-surface: color-mix(in srgb, var(--app-card) 52%, transparent)
+      --guest-card-backdrop: blur(7px) saturate(135%)
+
+    @supports (color: light-dark(white, black))
+      --guest-card-gloss: linear-gradient(155deg, light-dark(rgb(255 255 255 / 62%), rgb(255 255 255 / 18%)), light-dark(rgb(255 255 255 / 18%), rgb(255 255 255 / 4%)) 40%, color-mix(in srgb, var(--app-accent) 9%, transparent))
+      --guest-card-edge: light-dark(rgb(255 255 255 / 62%), rgb(255 255 255 / 20%))
+
   display: flex
   flex-direction: column
   gap: 0.9em

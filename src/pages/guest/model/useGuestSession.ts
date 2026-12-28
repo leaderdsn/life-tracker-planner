@@ -8,6 +8,7 @@ type WakeLockNavigator = { wakeLock?: { request: (type: 'screen') => Promise<Wak
 /** Audio unlock, fullscreen and screen wake lock for the guest screen; all of them need a user gesture. */
 export function useGuestSession() {
   const started = ref(false)
+  const audioReady = ref(false)
   const fullscreen = ref(Boolean(document.fullscreenElement))
   let sentinel: WakeLockSentinelLike | null = null
 
@@ -34,15 +35,20 @@ export function useGuestSession() {
     else await enterFullscreen()
   }
 
+  async function enableAudio() {
+    audioReady.value = await unlockAudio()
+  }
+
   async function start() {
     started.value = true
-    await Promise.all([unlockAudio(), enterFullscreen(), acquireWakeLock()])
+    await Promise.all([enableAudio(), enterFullscreen(), acquireWakeLock()])
   }
 
   function onVisibility() {
     if (document.visibilityState !== 'visible' || !started.value) return
     sentinel = null
     void acquireWakeLock()
+    void enableAudio()
   }
 
   const onFullscreenChange = () => (fullscreen.value = Boolean(document.fullscreenElement))
@@ -61,5 +67,5 @@ export function useGuestSession() {
     void sentinel?.release().catch(() => undefined)
   })
 
-  return { started: readonly(started), fullscreen: readonly(fullscreen), start, toggleFullscreen }
+  return { started: readonly(started), audioReady: readonly(audioReady), fullscreen: readonly(fullscreen), start, enableAudio, toggleFullscreen }
 }

@@ -4,7 +4,7 @@ import { parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { isThemeAvailable } from '../config/calendarThemes'
 
-import { calendarTheme, isBirthdayOn, orthodoxEaster } from './calendarTheme'
+import { calendarTheme, federalHolidayOn, isBirthdayOn, orthodoxEaster } from './calendarTheme'
 
 const on = (value: string, restricted = false, birthdays: string[] = []) => calendarTheme(parseIsoDate(value), birthdays, restricted)
 
@@ -66,6 +66,15 @@ describe('calendar appearance', () => {
     expect(on('2026-03-08', false, ['2028-03-08'])).toBe('womens-day')
     expect(on('2027-02-28', false, ['2012-02-29'])).toBe('winter')
     expect(on('2028-02-29', false, ['2012-02-29'])).toBe('birthday')
+  })
+
+  it('distinguishes Christmas and May Day and falls back when a holiday is hidden', () => {
+    expect(on('2027-01-07')).toBe('christmas')
+    expect(on('2027-05-01')).toBe('spring-labor')
+    const christmas = parseIsoDate('2027-01-07')
+    expect(federalHolidayOn(christmas, ['christmas'])).toBe('new-year')
+    expect(calendarTheme(christmas, [], false, ['christmas', 'new-year'])).toBe('winter')
+    expect(calendarTheme(parseIsoDate('2026-05-09'), [], false, ['victory-day'])).toBe('spring')
   })
 
   it('matches a birthday on the civil date only after the birth date', () => {
