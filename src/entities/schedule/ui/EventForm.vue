@@ -16,6 +16,7 @@ import type { EventCategory, ScheduleEvent, Weekday } from '../model/types'
 
 const props = defineProps<{
   participantIds: string[]
+  chooseParticipants?: boolean
   initial?: ScheduleEvent
   lockVisibility?: boolean
   submitLabel: string
@@ -35,6 +36,7 @@ const suggestions = ref<string[]>([])
 const reminder = useTemplateRef('reminder')
 
 const editing = computed(() => Boolean(props.initial))
+const selectedParticipants = ref([...props.participantIds])
 
 const categoryOptions = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({
   value: value as EventCategory,
@@ -57,6 +59,7 @@ watch(
   () => props.initial,
   (event) => {
     draft.value = event ? eventToDraft(event) : createDraft()
+    selectedParticipants.value = [...(event?.participantIds ?? props.participantIds)]
     error.value = null
   },
 )
@@ -78,7 +81,10 @@ function submit(): boolean {
   error.value = null
   if (reminder.value && !reminder.value.commit()) return false
   try {
-    const events = draftToEvents(draft.value, props.participantIds, props.initial)
+    const participants = props.chooseParticipants
+      ? selectedParticipants.value.filter((id) => store.participantById(id))
+      : props.participantIds
+    const events = draftToEvents(draft.value, participants, props.initial)
     error.value = null
     emit('submit', events)
     if (!editing.value) {
@@ -104,6 +110,15 @@ defineExpose({ submit, isBlank })
 
 <template>
   <form class="event-form" novalidate @submit.prevent="submit">
+    <fieldset v-if="chooseParticipants" class="event-form__field event-form__fieldset">
+      <legend class="event-form__label">Участники</legend>
+      <div class="event-form__participants">
+        <label v-for="person in store.sortedParticipants" :key="person.id">
+          <input v-model="selectedParticipants" type="checkbox" :value="person.id">
+          {{ person.name }}
+        </label>
+      </div>
+    </fieldset>
     <div class="event-form__field">
       <label class="event-form__label" :for="`${uid}-title`">Название</label>
       <AutoComplete

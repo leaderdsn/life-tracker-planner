@@ -27,6 +27,7 @@
       font-size: 1.75rem
 
   &__controls
+    --toolbar-control-height: 2.5rem
     display: flex
     flex-wrap: wrap
     flex-shrink: 0
@@ -48,6 +49,9 @@
     border-radius: ds.$radius-full
     background: var(--app-surface)
     box-shadow: var(--app-shadow-1)
+
+    +ds.media(md)
+      height: var(--toolbar-control-height)
 
   &__step
     width: 2.25rem
@@ -121,6 +125,14 @@
 
     +ds.media(md)
       min-width: 16rem
+      height: var(--toolbar-control-height)
+      grid-template-rows: minmax(0, 1fr)
+
+      .p-togglebutton
+        min-height: 0
+
+      .p-togglebutton-content
+        padding-block: 0
 
   // Mobile: the view switcher floats at the bottom, within thumb reach
   @media (max-width: 47.99rem)

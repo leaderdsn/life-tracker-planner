@@ -142,8 +142,9 @@ function confirmEvent() {
       </div>
 
       <EventForm
-        v-if="editable"
+        v-if="visible && editable"
         :participant-ids="owners"
+        :choose-participants="store.isAdmin"
         :initial="event"
         :lock-visibility="!store.isAdmin"
         :submit-label="creating ? 'Добавить' : 'Сохранить'"

@@ -86,10 +86,12 @@ function openCreate() {
         </div>
       </div>
 
-      <div v-if="personal && isAdmin" class="schedule-page__personal">
+      <div v-if="isAdmin && store.participants.length" class="schedule-page__personal">
         <Button label="Занятие" icon="pi pi-plus" size="small" @click="openCreate" />
-        <Button label="Профиль" icon="pi pi-user" severity="secondary" size="small" @click="profileOpen = true" />
-        <RemoveParticipantButton :participant-id="personal.id" />
+        <template v-if="personal">
+          <Button label="Профиль" icon="pi pi-user" severity="secondary" size="small" @click="profileOpen = true" />
+          <RemoveParticipantButton :participant-id="personal.id" />
+        </template>
       </div>
       <div v-else-if="store.canManageOwnEvents" class="schedule-page__personal">
         <Button label="Новое занятие" icon="pi pi-plus" size="small" @click="openCreate" />

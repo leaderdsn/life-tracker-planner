@@ -12,8 +12,8 @@ import { calendarTheme, federalHolidayOn, isBirthdayOn } from './calendarTheme'
 import type { CalendarTheme, FederalHoliday } from '../config/calendarThemes'
 
 type RelativeBirthday = { id: string; name: string; date: string; visible: boolean }
-type Preferences = { enabled: boolean; manual: CalendarTheme | 'auto'; hiddenHolidays: FederalHoliday[]; relatives: RelativeBirthday[] }
-const defaults = (): Preferences => ({ enabled: true, manual: 'auto', hiddenHolidays: [], relatives: [] })
+type Preferences = { enabled: boolean; transparentPanels: boolean; manual: CalendarTheme | 'auto'; hiddenHolidays: FederalHoliday[]; relatives: RelativeBirthday[] }
+const defaults = (): Preferences => ({ enabled: true, transparentPanels: false, manual: 'auto', hiddenHolidays: [], relatives: [] })
 
 function isRelative(value: unknown): value is RelativeBirthday {
   if (!value || typeof value !== 'object') return false
@@ -28,6 +28,7 @@ function readPreferences(key: string | null): Preferences {
     const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Preferences> | null
     return {
       enabled: raw?.enabled !== false,
+      transparentPanels: raw?.transparentPanels === true,
       manual: raw?.manual && isCalendarTheme(raw.manual) ? raw.manual : 'auto',
       hiddenHolidays: Array.isArray(raw?.hiddenHolidays) ? raw.hiddenHolidays.filter((id) => typeof id === 'string' && isFederalHoliday(id)) : [],
       relatives: Array.isArray(raw?.relatives) ? raw.relatives.filter(isRelative) : [],
@@ -125,12 +126,16 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
   }
 
   return { active, bannerTheme, birthdayIds, birthdayNames, canCustomize, canChooseAny, preferences, eligible, manual, setManual,
+    setTransparentPanels: (transparentPanels: boolean) => save({ transparentPanels }),
     setHolidayVisible, saveRelative, setRelativeVisible, removeRelative, setEnabled: (enabled: boolean) => save({ enabled }),
     refreshDate: () => { now.value = new Date() } }
 })
 
 export function useCalendarAppearance() {
   const store = useCalendarThemeStore()
+  watch(() => store.preferences.transparentPanels, (enabled) => {
+    document.documentElement.classList.toggle('transparent-panels', enabled)
+  }, { immediate: true })
   watch(() => store.active, (theme) => { document.documentElement.dataset.calendarTheme = theme }, { immediate: true })
   let timer: ReturnType<typeof setInterval> | undefined
   onMounted(() => {
@@ -141,5 +146,6 @@ export function useCalendarAppearance() {
     clearInterval(timer)
     document.removeEventListener('visibilitychange', store.refreshDate)
     delete document.documentElement.dataset.calendarTheme
+    document.documentElement.classList.remove('transparent-panels')
   })
 }

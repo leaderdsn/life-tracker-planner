@@ -47,6 +47,7 @@ const route = useRoute()
         <div class="app-header__brand">
           <h1 class="app-header__title">
             <img :src="logo" alt="" width="28" height="28">
+            <i class="app-header__calendar pi pi-calendar" aria-hidden="true" />
             {{ env.appTitle }}
           </h1>
           <p v-if="identity" class="app-header__identity" :title="identity.name ? `${identity.role} · ${identity.name}` : identity.role">

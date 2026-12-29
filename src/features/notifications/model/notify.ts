@@ -1,3 +1,5 @@
+import { hasGuestScreenInBrowser, isGuestScreenLocked, isLocalGuestScreenOpen } from '@/shared/config'
+
 export async function requestNotificationPermission(): Promise<NotificationPermission | 'unsupported'> {
   if (typeof Notification === 'undefined') return 'unsupported'
   if (Notification.permission !== 'default') return Notification.permission
@@ -43,7 +45,18 @@ async function showViaWorker(message: string, { tag, silent }: ShowOptions): Pro
 
 /** Returns false when no system notification can be shown, so the caller can fall back to a toast. */
 export function showNotification(message: string, options: ShowOptions = {}): boolean {
+  if (isLocalGuestScreenOpen() || isGuestScreenLocked()) return true
   if (!canShowNotification()) return false
+  if (navigator.locks) {
+    void hasGuestScreenInBrowser().then((open) => {
+      if (!open) deliverNotification(message, options)
+    })
+    return true
+  }
+  return deliverNotification(message, options)
+}
+
+function deliverNotification(message: string, options: ShowOptions): boolean {
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     void showViaWorker(message, options).then((ok) => ok || showDirect(message, options))
     return true
@@ -68,3 +81,4 @@ export function beep(): void {
     // Audio is blocked until the user interacts with the page.
   }
 }
+

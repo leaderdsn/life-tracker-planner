@@ -57,6 +57,25 @@
       border-radius: ds.$radius-sm
       box-shadow: var(--app-shadow-1)
 
+  &__calendar
+    display: none
+
+  @media not (prefers-reduced-transparency: reduce)
+    .transparent-panels &__title img
+      display: none
+
+    .transparent-panels &__calendar
+      display: inline-grid
+      flex: none
+      place-items: center
+      width: 28px
+      height: 28px
+      border: 1px solid var(--app-on-board-hover)
+      border-radius: ds.$radius-sm
+      background: var(--app-on-board-soft)
+      color: var(--app-on-board)
+      font-size: 1rem
+
   &__identity
     display: flex
     flex-wrap: wrap

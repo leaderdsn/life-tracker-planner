@@ -21,6 +21,22 @@
     font-size: ds.$font-size-sm
     font-weight: 600
 
+  &__participants
+    display: flex
+    flex-wrap: wrap
+    gap: ds.$space-2 ds.$space-4
+
+    label
+      display: inline-flex
+      align-items: center
+      gap: ds.$space-1
+      min-height: 2rem
+      overflow-wrap: anywhere
+      cursor: pointer
+
+    input
+      accent-color: var(--app-accent)
+
   &__days
     display: grid
     grid-template-columns: repeat(7, 1fr)

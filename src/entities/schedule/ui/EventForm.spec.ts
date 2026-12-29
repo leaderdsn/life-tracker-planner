@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import Select from 'primevue/select'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { useScheduleStore } from '../model/scheduleStore'
 import EventForm from './EventForm.vue'
 
 import type { ScheduleEvent } from '../model/types'
@@ -29,6 +30,19 @@ function mountForm(initial?: ScheduleEvent) {
 const toggle = (wrapper: ReturnType<typeof mountForm>) => wrapper.get('input[id$="-show-all"]')
 const submitted = (wrapper: ReturnType<typeof mountForm>) =>
   (wrapper.emitted('submit')![0] as [Record<string, unknown>[]])[0][0]
+
+it('сохраняет нескольких выбранных участников одного занятия', async () => {
+  const store = useScheduleStore()
+  const first = store.addParticipant({ name: 'Руслан', color: '#00897B' })
+  const second = store.addParticipant({ name: 'Ратмир', color: '#3748BF' })
+  const initial = { ...base, participantIds: [first.id] }
+  const wrapper = mount(EventForm, { props: { initial, participantIds: initial.participantIds, chooseParticipants: true, submitLabel: 'Сохранить' } })
+  const checkbox = (id: string) => wrapper.get<HTMLInputElement>(`input[type="checkbox"][value="${id}"]`)
+  expect(checkbox(first.id).element.checked).toBe(true)
+  await checkbox(second.id).setValue(true)
+  await wrapper.get('form').trigger('submit')
+  expect(submitted(wrapper)).toMatchObject({ participantIds: [first.id, second.id] })
+})
 
 describe('EventForm «Показывать во вкладке «Все»»', () => {
   it('включено по умолчанию и подписано', () => {

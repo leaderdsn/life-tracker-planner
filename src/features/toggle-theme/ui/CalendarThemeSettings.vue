@@ -61,6 +61,10 @@ async function perform(action: () => Promise<void>, message = '') {
 <template>
   <div v-if="themes.canCustomize" class="calendar-theme-settings">
     <div class="calendar-theme-settings__row">
+      <label for="transparent-panels">Эффект прозрачности</label>
+      <ToggleSwitch input-id="transparent-panels" :model-value="themes.preferences.transparentPanels" @update:model-value="themes.setTransparentPanels" />
+    </div>
+    <div class="calendar-theme-settings__row">
       <label for="calendar-appearance">Сезонные и праздничные темы</label>
       <ToggleSwitch input-id="calendar-appearance" :model-value="themes.preferences.enabled" @update:model-value="themes.setEnabled" />
     </div>

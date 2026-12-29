@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 
 import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
 import { GuestExit, PinKeypad } from '@/features/guest-exit'
+import { registerGuestScreen } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 import { GuestBoard } from '@/widgets/guest-board'
 
 import { useGuestSession } from '../model/useGuestSession'
 
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
+onScopeDispose(registerGuestScreen())
 const device = useDeviceStore()
 const store = useScheduleStore()
 const isAdmin = computed(() => device.role === 'admin')

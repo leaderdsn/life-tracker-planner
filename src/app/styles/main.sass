@@ -5,6 +5,108 @@
 
 +CalendarThemes.apply
 
+@keyframes board-panel-glow
+  0%, 100%
+    box-shadow: var(--app-shadow-1), 0 0 0 1px rgb(255 227 186 / 23%), 0 0 1.2rem rgb(255 194 117 / 19%)
+  50%
+    box-shadow: var(--app-shadow-1), 0 0 0 1px rgb(255 227 186 / 55%), 0 0 1.2rem rgb(255 194 117 / 47%)
+
+=board-panel
+  background: var(--app-on-board-soft)
+  color: var(--app-on-board)
+  border-color: var(--app-on-board-soft)
+  box-shadow: var(--app-shadow-1), 0 0 .35rem rgb(255 194 117 / 12%)
+
+.ringing-panel
+  +board-panel
+  box-shadow: var(--app-shadow-1), 0 0 0 1px rgb(255 227 186 / 32%), 0 0 1.2rem rgb(255 194 117 / 28%)
+  @media (prefers-reduced-motion: no-preference)
+    animation: board-panel-glow 3s ease-in-out infinite
+
+@media not (prefers-reduced-transparency: reduce)
+  :root.transparent-panels
+    .view-toolbar__nav
+      +board-panel
+
+      .p-button
+        background: transparent
+        color: var(--app-on-board)
+
+        &:not(:disabled):hover
+          background: var(--app-on-board-hover)
+          color: var(--app-on-board)
+
+        &:focus-visible
+          outline: 2px solid var(--app-on-board)
+          outline-offset: 1px
+
+      .view-toolbar__today
+        background: var(--board-panel-item)
+
+    .schedule-legend, .legend-popover, .schedule-day, .schedule-week, .schedule-month, .progress-panel__section, .year-summary__card, .notification-banner, .guest-column
+      +board-panel
+      --app-ink: var(--app-on-board)
+      --app-ink-muted: rgb(255 255 255 / 85%)
+      --app-list-ink: var(--app-on-board)
+      --app-list-muted: var(--app-ink-muted)
+      --app-card: var(--board-panel-item)
+      --app-card-ink: var(--app-on-board)
+      --app-card-muted: var(--app-ink-muted)
+      --app-past-ink: var(--app-ink-muted)
+      --app-surface-muted: var(--board-panel-item)
+
+    .guest-board
+      --guest-card-surface: var(--board-panel-item)
+      --guest-card-gloss: none
+      --guest-card-backdrop: none
+      --guest-card-edge: var(--app-on-board-soft)
+      --app-card-ink: var(--app-on-board)
+      --app-card-muted: rgb(255 255 255 / 85%)
+
+    .guest-column
+      border: 1px solid var(--app-on-board-soft)
+
+    .guest-board .participant-bar__pill, .guest-board__pages
+      +board-panel
+
+    .guest-board .participant-bar__pill.is-active
+      background: var(--board-panel-item)
+      border-color: var(--app-on-board)
+
+    .guest-board__pages button
+      color: inherit
+
+    .guest-board .guest-weather__place, .guest-board .calendar-theme-banner
+      background: var(--board-panel-item)
+
+    .schedule-week__cell, .schedule-week__head
+      background: var(--app-on-board-soft)
+
+    .schedule-week__cell.is-today
+      background: var(--app-on-board-hover)
+
+    .legend__group
+      padding: .75rem
+
+    .legend__group, .schedule-week__empty, .schedule-day__empty
+      border: 1px solid var(--app-on-board-soft)
+      border-radius: .75rem
+      background: var(--board-panel-item)
+
+    .schedule-week__empty, .schedule-day__empty
+      --app-ink: var(--app-on-board)
+      color: rgb(255 255 255 / 85%)
+
+    .schedule-week__empty-art, .schedule-day__empty-art
+      margin-bottom: 1.5rem
+
+    .event-chip, .schedule-month__cell:not(.is-outside)
+      background: var(--board-panel-item)
+      border-color: var(--app-on-board-soft)
+
+    .schedule-month__cell.is-today, .schedule-month__cell:hover
+      border-color: var(--app-on-board)
+
 @layer reset
   *,
   *::before,
@@ -28,6 +130,7 @@
 
 @layer app
   :root
+    --board-panel-item: rgb(0 0 0 / 48%)
     // Surfaces: warm off-white canvas, white cards, hairline borders
     --app-background: #faf8f6
     --app-surface: #ffffff
