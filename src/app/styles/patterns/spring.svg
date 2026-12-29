@@ -1,6 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="238" height="182" viewBox="0 0 238 182">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
-    <path stroke="#bcebd2" opacity=".30" d="M38 61q8-11 5-24m0 12q-19-2-19-15 17 2 19 15Zm1-8q0-16 13-21 1 13-13 21ZM174 140q4-12 1-25m1 18q-15-2-18-13 14 0 18 13Zm0-9q1-12 12-15 0 11-12 15Z"/>
-    <path stroke="#f5d6ef" opacity=".27" d="M132 45c-8-10-15 0-8 5-9 5-2 14 5 8 4 9 14 4 10-3 10-2 5-13-3-9-1-8-10-8-8 0Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="216" viewBox="0 0 286 216">
+  <defs>
+    <path id="petal" d="M-1.6-2.8C-5-7.5-3-12 0-12s5 4.5 1.6 9.2"/>
+    <g id="daisy">
+      <use href="#petal"/><use href="#petal" transform="rotate(45)"/>
+      <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/>
+      <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/>
+      <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/>
+      <circle r="3"/>
+    </g>
+    <g id="ribbon">
+      <path d="M-18 0Q0 5 18 0v7q-18 5-36 0ZM-18 3l-7-2 3 4-4 3 11 2V8M18 3l7-2-3 4 4 3-11 2V8"/>
+    </g>
+    <path id="tulip" d="M0 0c-6-2-8-8-7-15l5 4 2-7 3 7 4-4C8-8 6-2 0 0Z"/>
+  </defs>
+  <g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A nodding snowdrop and its single lance-shaped leaf. -->
+    <g transform="translate(22 16)">
+      <path stroke="#bcebd2" opacity=".34" d="M23 56C24 33 19 5 10 3c-3-1-5 1-5 4m18 49c2-20 13-27 30-34-10 10-10 24-30 34Z"/>
+      <path stroke="#f3f5e9" opacity=".39" d="M6 7C1 5-4 16-3 26c6-3 12-14 9-19Zm-8 6c-4 4-6 10-6 13l5-3M7 9c4 6 2 14-1 18l-3-6"/>
+    </g>
+    <!-- Three tulips tucked behind a folded ribbon. -->
+    <g transform="translate(176 75)" opacity=".32">
+      <path stroke="#bcebd2" d="M-7 1q-2-10-9-18M1 2v-26M7 1q3-10 11-18M-1 2q-8-9-13-8 4 6 9 8M3 2q6-10 12-10-3 6-9 10"/>
+      <g stroke="#ffd0e1">
+        <use href="#tulip" transform="translate(-16 -17) rotate(-23) scale(.8)"/>
+        <use href="#tulip" transform="translate(1 -24)"/>
+        <use href="#tulip" transform="translate(18 -17) rotate(23) scale(.8)"/>
+      </g>
+      <use href="#ribbon" stroke="#d4eafa"/>
+    </g>
+    <!-- Daisies on stems of different heights. -->
+    <g transform="translate(87 169) rotate(-6)" opacity=".31">
+      <path stroke="#bcebd2" d="M-4 2q-1-11-8-19M5 2q5-13 6-24M3 1q-1-9-6-12 0 7 6 12M6 1q8-2 12-9-9 1-12 9"/>
+      <g stroke="#ffe0a6">
+        <use href="#daisy" transform="translate(-15 -23) scale(.76)"/>
+        <use href="#daisy" transform="translate(12 -30) scale(.91)"/>
+      </g>
+      <use href="#ribbon" stroke="#d4eafa"/>
+    </g>
+    <g transform="translate(238 159) rotate(12)" stroke="#f5d6ef" opacity=".27">
+      <path d="M0 16Q4 7 1-1m1 11q6-1 10-8-8 0-10 8"/>
+      <use href="#daisy" transform="translate(0 -8) scale(.72)"/>
+    </g>
   </g>
 </svg>
