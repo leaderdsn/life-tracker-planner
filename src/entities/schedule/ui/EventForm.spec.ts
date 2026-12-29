@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import MultiSelect from 'primevue/multiselect'
 import Select from 'primevue/select'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -37,9 +38,10 @@ it('сохраняет нескольких выбранных участник�
   const second = store.addParticipant({ name: 'Ратмир', color: '#3748BF' })
   const initial = { ...base, participantIds: [first.id] }
   const wrapper = mount(EventForm, { props: { initial, participantIds: initial.participantIds, chooseParticipants: true, submitLabel: 'Сохранить' } })
-  const checkbox = (id: string) => wrapper.get<HTMLInputElement>(`input[type="checkbox"][value="${id}"]`)
-  expect(checkbox(first.id).element.checked).toBe(true)
-  await checkbox(second.id).setValue(true)
+  const participants = wrapper.getComponent(MultiSelect)
+  expect(participants.props('modelValue')).toEqual([first.id])
+  expect(participants.props('options')).toContainEqual(second)
+  participants.vm.$emit('update:modelValue', [first.id, second.id])
   await wrapper.get('form').trigger('submit')
   expect(submitted(wrapper)).toMatchObject({ participantIds: [first.id, second.id] })
 })

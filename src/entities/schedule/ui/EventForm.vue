@@ -110,15 +110,24 @@ defineExpose({ submit, isBlank })
 
 <template>
   <form class="event-form" novalidate @submit.prevent="submit">
-    <fieldset v-if="chooseParticipants" class="event-form__field event-form__fieldset">
-      <legend class="event-form__label">Участники</legend>
-      <div class="event-form__participants">
-        <label v-for="person in store.sortedParticipants" :key="person.id">
-          <input v-model="selectedParticipants" type="checkbox" :value="person.id">
-          {{ person.name }}
-        </label>
-      </div>
-    </fieldset>
+    <div v-if="chooseParticipants" class="event-form__field">
+      <label class="event-form__label" :for="`${uid}-participants`">Участники</label>
+      <MultiSelect
+        v-model="selectedParticipants"
+        :input-id="`${uid}-participants`"
+        :options="store.sortedParticipants"
+        option-label="name"
+        option-value="id"
+        placeholder="Выберите участников"
+        filter
+        filter-placeholder="Поиск по имени"
+        empty-filter-message="Участники не найдены"
+        :max-selected-labels="2"
+        selected-items-label="Участников выбрано: {0}"
+        :invalid="error?.field === 'participants'"
+        fluid
+      />
+    </div>
     <div class="event-form__field">
       <label class="event-form__label" :for="`${uid}-title`">Название</label>
       <AutoComplete

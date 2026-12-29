@@ -41,6 +41,7 @@ export default defineConfig(({ command, isPreview }) => ({
       'primevue/datepicker',
       'primevue/dialog',
       'primevue/inputtext',
+      'primevue/multiselect',
       'primevue/popover',
       'primevue/select',
       'primevue/slider',
