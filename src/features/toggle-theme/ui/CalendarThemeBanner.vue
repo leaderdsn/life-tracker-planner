@@ -150,7 +150,8 @@ const { bannerTheme: motif } = storeToRefs(themes)
     height: 2.9rem
 
   .tint
-    fill: color-mix(in srgb, currentcolor 22%, transparent)
+    fill: currentColor
+    fill-opacity: .22
 
   .detail
     opacity: .7

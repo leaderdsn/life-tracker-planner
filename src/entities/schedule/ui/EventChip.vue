@@ -81,6 +81,7 @@ const ariaLabel = computed(() => {
     class="event-chip"
     :class="{
       'is-current': status === 'current',
+      'is-editable': !readonly,
       'is-next': status === 'next',
       'is-past': status === 'past',
       'is-done': isDone,

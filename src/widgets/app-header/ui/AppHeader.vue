@@ -85,7 +85,7 @@ const route = useRoute()
         <RouterLink
           v-if="isAdmin"
           :to="{ name: ROUTE_NAMES.all, query: route.query }"
-          class="app-header__tab"
+          class="app-header__tab app-header__tab--all"
           active-class="is-active"
         >
           Все

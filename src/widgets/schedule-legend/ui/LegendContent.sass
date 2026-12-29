@@ -51,7 +51,9 @@
   &__today
     display: block
     height: 1.75rem
-    border: 1px solid color-mix(in srgb, var(--app-accent) 25%, var(--app-border))
+    border: 1px solid var(--app-border)
+    @supports (color: color-mix(in srgb, black, white))
+      border: 1px solid color-mix(in srgb, var(--app-accent) 25%, var(--app-border))
     border-radius: ds.$radius-sm
     background: var(--app-today)
 

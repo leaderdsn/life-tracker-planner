@@ -23,4 +23,6 @@
 
   &__text
     margin: 0
-    color: color-mix(in srgb, var(--app-on-board) 80%, transparent)
+    color: rgb(255 255 255 / 80%)
+    @supports (color: color-mix(in srgb, black, white))
+      color: color-mix(in srgb, var(--app-on-board) 80%, transparent)

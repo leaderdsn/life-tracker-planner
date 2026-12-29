@@ -34,7 +34,9 @@
     background: var(--app-accent-soft)
     color: var(--app-accent)
     font-size: 2rem
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--app-accent-soft) 55%, transparent), 0 0 0 22px color-mix(in srgb, var(--app-accent-soft) 25%, transparent)
+    box-shadow: 0 0 0 10px rgb(128 128 128 / 16%), 0 0 0 22px rgb(128 128 128 / 8%)
+    @supports (color: color-mix(in srgb, black, white))
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--app-accent-soft) 55%, transparent), 0 0 0 22px color-mix(in srgb, var(--app-accent-soft) 25%, transparent)
 
   &__empty-title
     margin: 0
@@ -98,7 +100,9 @@
       height: 10px
       border-radius: ds.$radius-full
       background: var(--app-now)
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-now) 24%, transparent)
+      box-shadow: 0 0 0 3px rgb(192 38 84 / 24%)
+      @supports (color: color-mix(in srgb, black, white))
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-now) 24%, transparent)
       transform: translateY(-50%)
 
   &__now-text

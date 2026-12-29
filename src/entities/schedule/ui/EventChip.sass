@@ -14,11 +14,13 @@
   line-height: ds.$line-height-snug
   transition: box-shadow ds.$transition-fast, opacity ds.$transition-fast, transform ds.$transition-press
 
-  &:has(.event-chip__main:not(.is-readonly)):hover
-    border-color: color-mix(in srgb, var(--app-card-ink) 25%, transparent)
+  &.is-editable:hover
+    border-color: var(--app-border-strong)
+    @supports (color: color-mix(in srgb, black, white))
+      border-color: color-mix(in srgb, var(--app-card-ink) 25%, transparent)
     box-shadow: var(--app-card-shadow-hover)
 
-  &:has(.event-chip__main:not(.is-readonly)):active
+  &.is-editable:active
     transform: scale(0.99)
     transition-duration: 90ms
 
@@ -125,7 +127,9 @@
       inset: -0.4rem
 
     &:hover
-      background: color-mix(in srgb, var(--app-card-ink) 10%, transparent)
+      background: rgb(128 128 128 / 16%)
+      @supports (color: color-mix(in srgb, black, white))
+        background: color-mix(in srgb, var(--app-card-ink) 10%, transparent)
 
     &:active
       transform: scale(0.9)
@@ -188,20 +192,23 @@
   // Now: elevated with a soft glow ring
   &.is-current
     outline: 1px solid var(--app-accent)
-    outline: 1px solid color-mix(in srgb, var(--app-accent) 45%, transparent)
+    @supports (color: color-mix(in srgb, black, white))
+      outline: 1px solid color-mix(in srgb, var(--app-accent) 45%, transparent)
     outline-offset: -1px
 
   // Next: dashed ring
   &.is-next
     outline: 1px dashed var(--app-accent)
-    outline: 1px dashed color-mix(in srgb, var(--app-accent) 45%, transparent)
+    @supports (color: color-mix(in srgb, black, white))
+      outline: 1px dashed color-mix(in srgb, var(--app-accent) 45%, transparent)
     outline-offset: -1px
 
   // Done: check mark plus a soft strike
   &.is-done
     .event-chip__title
       text-decoration: line-through
-      text-decoration-color: color-mix(in srgb, currentcolor 50%, transparent)
+      @supports (color: color-mix(in srgb, black, white))
+        text-decoration-color: color-mix(in srgb, currentcolor 50%, transparent)
       text-decoration-thickness: 1.5px
 
     .event-chip__main
@@ -226,5 +233,6 @@
 
   &.has-conflict
     outline: 1px solid var(--app-conflict)
-    outline: 1px solid color-mix(in srgb, var(--app-conflict) 45%, transparent)
+    @supports (color: color-mix(in srgb, black, white))
+      outline: 1px solid color-mix(in srgb, var(--app-conflict) 45%, transparent)
     outline-offset: -1px

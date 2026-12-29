@@ -33,7 +33,9 @@
     background: var(--app-accent-soft)
     color: var(--app-accent)
     font-size: 2rem
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--app-accent-soft) 55%, transparent), 0 0 0 22px color-mix(in srgb, var(--app-accent-soft) 25%, transparent)
+    box-shadow: 0 0 0 10px rgb(128 128 128 / 16%), 0 0 0 22px rgb(128 128 128 / 8%)
+    @supports (color: color-mix(in srgb, black, white))
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--app-accent-soft) 55%, transparent), 0 0 0 22px color-mix(in srgb, var(--app-accent-soft) 25%, transparent)
 
     &::after
       content: "\2726"
@@ -110,7 +112,9 @@
     transition: background ds.$transition-fast
 
     &:hover
-      background: color-mix(in srgb, var(--app-list-ink) 8%, transparent)
+      background: rgb(128 128 128 / 12%)
+      @supports (color: color-mix(in srgb, black, white))
+        background: color-mix(in srgb, var(--app-list-ink) 8%, transparent)
 
     &:focus-visible
       +ds.focus-ring
@@ -134,7 +138,9 @@
   &__head.is-today &__num
     background: var(--app-accent)
     color: var(--app-accent-contrast)
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--app-accent) 40%, transparent)
+    box-shadow: var(--app-shadow-2)
+    @supports (color: color-mix(in srgb, black, white))
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--app-accent) 40%, transparent)
 
   &__time
     padding: ds.$space-2 ds.$space-3 ds.$space-2 ds.$space-2
@@ -155,7 +161,8 @@
 
     &.is-today
       background: var(--app-today)
-      background: color-mix(in srgb, var(--app-list) 88%, var(--app-accent))
+      @supports (color: color-mix(in srgb, black, white))
+        background: color-mix(in srgb, var(--app-list) 88%, var(--app-accent))
 
   tbody tr:last-child &__cell
     border-radius: 0 0 12px 12px
@@ -176,7 +183,8 @@
     z-index: 1
     height: 2px
     background: var(--app-now)
-    background: color-mix(in srgb, var(--app-now) 45%, transparent)
+    @supports (color: color-mix(in srgb, black, white))
+      background: color-mix(in srgb, var(--app-now) 45%, transparent)
     pointer-events: none
 
     &.is-today
@@ -191,7 +199,9 @@
       height: 10px
       border-radius: ds.$radius-full
       background: var(--app-now)
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-now) 24%, transparent)
+      box-shadow: 0 0 0 3px rgb(192 38 84 / 24%)
+      @supports (color: color-mix(in srgb, black, white))
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-now) 24%, transparent)
       transform: translateY(-50%)
 
   &__now-label

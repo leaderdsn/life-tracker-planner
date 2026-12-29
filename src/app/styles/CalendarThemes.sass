@@ -107,11 +107,15 @@ $palettes: (
         color: var(--app-button-text)
 
         &:not(:disabled):hover
-          background: color-mix(in srgb, var(--app-button-text) 18%, transparent)
+          background: var(--calendar-accent-hover)
+          @supports (color: color-mix(in srgb, black, white))
+            background: color-mix(in srgb, var(--app-button-text) 18%, transparent)
           color: var(--app-button-text)
 
         &:not(:disabled):active
-          background: color-mix(in srgb, var(--app-button-text) 28%, transparent)
+          background: var(--calendar-accent-selected)
+          @supports (color: color-mix(in srgb, black, white))
+            background: color-mix(in srgb, var(--app-button-text) 28%, transparent)
           color: var(--app-button-text)
 
       .p-button-outlined:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text)
@@ -121,7 +125,9 @@ $palettes: (
 
         &:not(:disabled):hover
           border-color: var(--app-accent)
-          background: color-mix(in srgb, var(--app-accent) 14%, transparent)
+          background: var(--calendar-accent-hover)
+          @supports (color: color-mix(in srgb, black, white))
+            background: color-mix(in srgb, var(--app-accent) 14%, transparent)
           color: var(--app-accent)
 
       .p-dialog,
@@ -227,10 +233,12 @@ $palettes: (
           background: var(--app-ink)
           color: var(--app-accent-contrast)
 
-        &:not(.p-toggleswitch-checked):not(.p-disabled):has(.p-toggleswitch-input:hover)
+        &:not(.p-toggleswitch-checked):not(.p-disabled):hover
           .p-toggleswitch-slider
             border-color: var(--app-accent)
-            background: color-mix(in srgb, var(--app-border-strong) 78%, var(--app-accent))
+            background: var(--app-border-strong)
+            @supports (color: color-mix(in srgb, black, white))
+              background: color-mix(in srgb, var(--app-border-strong) 78%, var(--app-accent))
 
           .p-toggleswitch-handle
             background: var(--app-ink)
@@ -244,7 +252,7 @@ $palettes: (
             background: var(--app-accent-contrast)
             color: var(--app-accent)
 
-          &:not(.p-disabled):has(.p-toggleswitch-input:hover)
+          &:not(.p-disabled):hover
             .p-toggleswitch-slider
               border-color: var(--app-accent-strong)
               background: var(--app-accent-strong)
@@ -252,12 +260,13 @@ $palettes: (
             .p-toggleswitch-handle
               background: var(--app-accent-contrast)
 
-        &:not(.p-disabled):has(.p-toggleswitch-input:focus-visible) .p-toggleswitch-slider
+        &:not(.p-disabled) .p-toggleswitch-input:focus-visible + .p-toggleswitch-slider
           outline-color: var(--app-accent)
 
       .p-slider
         background: var(--app-border-strong)
-        background: color-mix(in srgb, var(--app-border-strong) 75%, transparent)
+        @supports (color: color-mix(in srgb, black, white))
+          background: color-mix(in srgb, var(--app-border-strong) 75%, transparent)
 
         .p-slider-range
           background: var(--app-accent)
@@ -395,7 +404,9 @@ $palettes: (
           opacity: 0.55
 
         .p-datepicker-today > .p-datepicker-day
-          border-color: color-mix(in srgb, var(--app-accent) 55%, transparent)
+          border-color: var(--app-accent)
+          @supports (color: color-mix(in srgb, black, white))
+            border-color: color-mix(in srgb, var(--app-accent) 55%, transparent)
           background: var(--dialog-accent-soft)
           color: var(--app-ink)
 

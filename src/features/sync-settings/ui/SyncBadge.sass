@@ -31,7 +31,9 @@
     cursor: pointer
 
     &:hover
-      background: color-mix(in srgb, currentcolor 14%, transparent)
+      background: var(--app-on-board-soft)
+      @supports (color: color-mix(in srgb, black, white))
+        background: color-mix(in srgb, currentcolor 14%, transparent)
 
     &:focus-visible
       +ds.focus-ring

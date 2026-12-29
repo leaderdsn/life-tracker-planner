@@ -95,7 +95,9 @@
     height: 4px
     overflow: hidden
     border-radius: ds.$radius-full
-    background: color-mix(in srgb, var(--app-ink) 10%, transparent)
+    background: var(--app-surface-muted)
+    @supports (color: color-mix(in srgb, black, white))
+      background: color-mix(in srgb, var(--app-ink) 10%, transparent)
 
   &__fill
     display: block

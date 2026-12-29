@@ -76,7 +76,8 @@
 
     &:not(:disabled):hover
       background: var(--app-accent-soft)
-      background: color-mix(in srgb, var(--app-accent) 22%, var(--app-accent-soft))
+      @supports (color: color-mix(in srgb, black, white))
+        background: color-mix(in srgb, var(--app-accent) 22%, var(--app-accent-soft))
       color: var(--app-accent-strong)
 
   // Segmented control with a sliding indicator

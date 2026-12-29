@@ -37,7 +37,9 @@
     align-items: center
     gap: ds.$space-2
     padding: ds.$space-2 ds.$space-4
-    border: 1px solid color-mix(in srgb, var(--app-chip-ink) 18%, transparent)
+    border: 1px solid var(--app-border-strong)
+    @supports (color: color-mix(in srgb, black, white))
+      border: 1px solid color-mix(in srgb, var(--app-chip-ink) 18%, transparent)
     border-radius: ds.$radius-full
     +ds.aero-color-surface
     font-weight: 600

@@ -22,7 +22,9 @@
     place-items: center
     min-width: 2.75rem
     min-height: 2.75rem
-    border: 1px solid color-mix(in srgb, var(--aero-color) 45%, #222b38)
+    border: 1px solid var(--app-border-strong)
+    @supports (color: color-mix(in srgb, black, white))
+      border: 1px solid color-mix(in srgb, var(--aero-color) 45%, #222b38)
     border-radius: ds.$radius-sm
     +ds.aero-color-surface
     color: var(--swatch-ink, var(--app-chip-ink))

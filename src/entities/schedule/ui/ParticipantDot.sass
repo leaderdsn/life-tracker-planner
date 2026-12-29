@@ -5,5 +5,7 @@
   flex-shrink: 0
   width: 0.75rem
   height: 0.75rem
-  border: 1px solid color-mix(in srgb, var(--app-ink) 30%, transparent)
+  border: 1px solid var(--app-border-strong)
+  @supports (color: color-mix(in srgb, black, white))
+    border: 1px solid color-mix(in srgb, var(--app-ink) 30%, transparent)
   border-radius: ds.$radius-full
