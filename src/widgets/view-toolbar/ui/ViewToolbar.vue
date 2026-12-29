@@ -60,6 +60,7 @@ const label = computed(() => {
       </div>
       <SelectButton
         class="view-toolbar__switch"
+        :data-view="view"
         :model-value="view"
         :options="[...VIEW_OPTIONS]"
         option-label="label"

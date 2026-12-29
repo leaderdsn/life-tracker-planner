@@ -82,8 +82,8 @@
   // Segmented control with a sliding indicator
   :deep(.view-toolbar__switch.p-selectbutton)
     position: relative
-    display: grid
-    grid-template-columns: repeat(3, 1fr)
+    display: flex
+    align-items: stretch
     gap: 0
     min-width: 15rem
 
@@ -99,14 +99,18 @@
       box-shadow: var(--app-card-shadow)
       transition: transform 260ms ds.$ease-out
 
-    &:has(.p-togglebutton:nth-child(2).p-togglebutton-checked)::before
+    &[data-view="week"]::before
       transform: translateX(100%)
 
-    &:has(.p-togglebutton:nth-child(3).p-togglebutton-checked)::before
+    &[data-view="month"]::before
       transform: translateX(200%)
 
     .p-togglebutton
       z-index: 1
+      display: flex
+      flex: 1 1 0
+      align-items: center
+      justify-content: center
       min-height: 2.25rem
 
       &.p-togglebutton-checked,
@@ -121,12 +125,14 @@
         color: var(--app-on-board)
 
     .p-togglebutton-content
+      display: flex
+      align-items: center
       justify-content: center
+      line-height: 1.2
 
     +ds.media(md)
       min-width: 16rem
       height: var(--toolbar-control-height)
-      grid-template-rows: minmax(0, 1fr)
 
       .p-togglebutton
         min-height: 0
