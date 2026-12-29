@@ -59,6 +59,25 @@ afterEach(() => {
 })
 
 describe('admin push guard', () => {
+  it('restores a guest snapshot offline and replaces it on the next server update', () => {
+    const account = 'owner@example.test'
+    useSyncStore().start(account)
+    fake.schedule?.(remote())
+
+    setActivePinia(createPinia())
+    useDeviceStore().setHousehold('household-push-test-0123')
+    const sync = useSyncStore()
+    sync.start(account)
+    expect(sync.remoteReceived).toBe(false)
+    expect(sync.remoteSchedule?.participants[0]?.id).toBe('petya')
+
+    fake.schedule?.({ ...remote(), participants: [] })
+    expect(sync.remoteReceived).toBe(true)
+    expect(sync.remoteSchedule?.participants).toEqual([])
+    fake.status?.('denied')
+    expect(sync.remoteSchedule).toBeNull()
+  })
+
   it('does not push before the remote arrived, then adopts it and pushes later changes', async () => {
     const store = useScheduleStore()
     const sync = useSyncStore()

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { useRoomStore } from '@/entities/room'
+import { roomError, useRoomStore } from '@/entities/room'
 import { useScheduleStore } from '@/entities/schedule'
 import { isBirthDate } from '@/shared/lib'
 
@@ -22,18 +22,23 @@ function isRelative(value: unknown): value is RelativeBirthday {
     isBirthDate(entry.date) && typeof entry.visible === 'boolean'
 }
 
-function readPreferences(key: string | null): Preferences {
-  if (!key) return defaults()
+function parsePreferences(value: unknown): Preferences {
+  const raw = value as Partial<Preferences> | null
+  return {
+    enabled: raw?.enabled !== false,
+    transparentPanels: raw?.transparentPanels === true,
+    manual: raw?.manual && isCalendarTheme(raw.manual) ? raw.manual : 'auto',
+    hiddenHolidays: Array.isArray(raw?.hiddenHolidays) ? raw.hiddenHolidays.filter((id) => typeof id === 'string' && isFederalHoliday(id)) : [],
+    relatives: Array.isArray(raw?.relatives) ? raw.relatives.filter(isRelative) : [],
+  }
+}
+
+function readPreferences(key: string | null): Preferences | null {
+  if (!key) return null
   try {
-    const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Preferences> | null
-    return {
-      enabled: raw?.enabled !== false,
-      transparentPanels: raw?.transparentPanels === true,
-      manual: raw?.manual && isCalendarTheme(raw.manual) ? raw.manual : 'auto',
-      hiddenHolidays: Array.isArray(raw?.hiddenHolidays) ? raw.hiddenHolidays.filter((id) => typeof id === 'string' && isFederalHoliday(id)) : [],
-      relatives: Array.isArray(raw?.relatives) ? raw.relatives.filter(isRelative) : [],
-    }
-  } catch { return defaults() }
+    const stored = localStorage.getItem(key)
+    return stored ? parsePreferences(JSON.parse(stored)) : null
+  } catch { return null }
 }
 
 export const useCalendarThemeStore = defineStore('calendar-theme', () => {
@@ -49,9 +54,31 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
     if (session?.role === 'admin') return `app:calendar-theme:${session.room}:${session.email}`
     return !rooms.enabled && (schedule.isAdmin || schedule.isGuest) ? 'app:calendar-theme:local' : null
   })
-  const preferences = ref(readPreferences(storageKey.value))
+  const preferences = ref(defaults())
+  const syncError = ref('')
 
-  watch(storageKey, (key) => { preferences.value = readPreferences(key) }, { flush: 'sync' })
+  function applyPreferences(key: string, value: Preferences) {
+    preferences.value = value
+    try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Apply for this session. */ }
+  }
+
+  watch(storageKey, (key, _, cleanup) => {
+    const cached = readPreferences(key)
+    preferences.value = cached ?? defaults()
+    syncError.value = ''
+    if (!key || !rooms.enabled || rooms.session?.role !== 'admin') return
+    const report = (error: unknown) => { if (key === storageKey.value) syncError.value = roomError(error) }
+    let seeded = false
+    cleanup(rooms.watchAppearance((value) => {
+      if (key !== storageKey.value) return
+      if (value !== null) {
+        applyPreferences(key, parsePreferences(value))
+      } else if (cached && !seeded) {
+        seeded = true
+        void rooms.saveAppearance(cached).catch(report)
+      }
+    }, report))
+  }, { immediate: true, flush: 'sync' })
   watch(() => rooms.session, (session, _, cleanup) => {
     restricted.value = false
     if (session) cleanup(rooms.watchRestrictedThemes(session.room, (enabled) => { restricted.value = enabled }))
@@ -91,8 +118,14 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
   function save(changes: Partial<Preferences>) {
     const key = storageKey.value
     if (!key || !canCustomize.value) return
-    preferences.value = { ...preferences.value, ...changes }
-    try { localStorage.setItem(key, JSON.stringify(preferences.value)) } catch { /* Apply for this session. */ }
+    const value = { ...preferences.value, ...changes }
+    applyPreferences(key, value)
+    if (rooms.enabled) {
+      syncError.value = ''
+      void rooms.saveAppearance(value, changes).catch((error: unknown) => {
+        if (key === storageKey.value) syncError.value = roomError(error)
+      })
+    }
   }
 
   function setManual(value: unknown) {
@@ -125,7 +158,7 @@ export const useCalendarThemeStore = defineStore('calendar-theme', () => {
     save({ relatives: preferences.value.relatives.filter((entry) => entry.id !== id) })
   }
 
-  return { active, bannerTheme, birthdayIds, birthdayNames, canCustomize, canChooseAny, preferences, eligible, manual, setManual,
+  return { active, bannerTheme, birthdayIds, birthdayNames, canCustomize, canChooseAny, preferences, eligible, manual, setManual, syncError,
     setTransparentPanels: (transparentPanels: boolean) => save({ transparentPanels }),
     setHolidayVisible, saveRelative, setRelativeVisible, removeRelative, setEnabled: (enabled: boolean) => save({ enabled }),
     refreshDate: () => { now.value = new Date() } }

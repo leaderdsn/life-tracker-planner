@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { env } from '@/shared/config'
 
 import { createTransport, generateHouseholdId, mergeProfiles, pruneAcks } from '../lib'
+import { guestCache } from '../lib/sync/guestCache'
 
 import { useDeviceStore } from './deviceStore'
 
@@ -46,6 +47,8 @@ export const useSyncStore = defineStore('sync', () => {
 
   let transport: SyncTransport | null = null
   let connectedTo: string | null = null
+  let account: string | undefined
+  let cache: ReturnType<typeof guestCache> | undefined
   let unsubs: Unsubscribe[] = []
 
   /** Remote participants with their profiles applied; what a device without local data picks from at login. */
@@ -66,27 +69,41 @@ export const useSyncStore = defineStore('sync', () => {
 
   const inviteLink = computed(() => (device.householdId ? `${appBaseUrl()}?join=${device.householdId}` : ''))
 
-  function start() {
+  function start(requestedAccount: string | null | undefined = connectedTo === device.householdId ? account : undefined) {
+    const guestAccount = requestedAccount ?? undefined
     const id = device.householdId
-    if (!id || (transport && connectedTo === id)) return
+    if (!id || (transport && connectedTo === id && account === guestAccount)) return
     stop()
     const t = createTransport()
     transport = t
     connectedTo = id
+    account = guestAccount
+    cache = guestAccount ? guestCache(id, guestAccount) : undefined
+    const saved = cache?.load()
+    if (saved?.schedule) {
+      remoteSchedule.value = saved.schedule
+      remoteProfiles.value = saved.profiles
+      remoteCompletions.value = saved.completions
+      acks.value = pruneAcks(saved.acks, Date.now())
+    }
     remoteReceived.value = false
     unsubs = [
       t.onStatus((s) => {
-        if (s === 'denied') clearRemote()
+        if (s === 'denied') {
+          cache?.clear()
+          clearRemote()
+        }
         status.value = s
       }),
       t.onSchedule((s) => {
         remoteSchedule.value = s
         remoteReceived.value = true
+        cache?.write('schedule', s)
       }),
-      t.onProfiles((p) => (remoteProfiles.value = p)),
-      t.onCompletions((c) => (remoteCompletions.value = c)),
+      t.onProfiles((p) => { remoteProfiles.value = p; cache?.write('profiles', p) }),
+      t.onCompletions((c) => { remoteCompletions.value = c; cache?.write('completions', c) }),
       t.onRinging((r) => (rawRinging.value = r)),
-      t.onAcks((a) => (acks.value = pruneAcks(a, Date.now()))),
+      t.onAcks((a) => { acks.value = pruneAcks(a, Date.now()); cache?.write('acks', acks.value) }),
     ]
     void t.connect(id).then(() => {
       if (transport === t) connectCount.value++
@@ -107,7 +124,7 @@ export const useSyncStore = defineStore('sync', () => {
     if (!id || !canRetry.value || retrying.value) return
     const current = transport
     if (!current || connectedTo !== id) {
-      start()
+      start(account)
       return
     }
     retrying.value = true
@@ -130,6 +147,9 @@ export const useSyncStore = defineStore('sync', () => {
     transport?.disconnect()
     transport = null
     connectedTo = null
+    cache?.clear()
+    cache = undefined
+    account = undefined
     retrying.value = false
     remoteReceived.value = false
     if (env.firebase) clearRemote()

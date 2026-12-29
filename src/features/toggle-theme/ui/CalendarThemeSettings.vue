@@ -68,7 +68,11 @@ async function perform(action: () => Promise<void>, message = '') {
       <label for="calendar-appearance">Сезонные и праздничные темы</label>
       <ToggleSwitch input-id="calendar-appearance" :model-value="themes.preferences.enabled" @update:model-value="themes.setEnabled" />
     </div>
-    <p>Текущая тема: <strong>{{ CALENDAR_THEMES[themes.active] }}</strong>. Эта настройка действует для вашего входа на этом устройстве.</p>
+    <p>
+      Текущая тема: <strong>{{ CALENDAR_THEMES[themes.active] }}</strong>.
+      {{ rooms.enabled ? 'Настройки оформления этой комнаты синхронизируются между устройствами вашего аккаунта.' : 'Настройки оформления сохраняются на этом устройстве.' }}
+    </p>
+    <p v-if="themes.syncError" role="alert">Не удалось синхронизировать оформление. {{ themes.syncError }}</p>
     <template v-if="themes.canChooseAny">
       <label for="calendar-manual">Тема оформления</label>
       <Select

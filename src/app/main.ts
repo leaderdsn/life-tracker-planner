@@ -15,7 +15,9 @@ app.mount('#app')
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error: unknown) => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then((registration) => {
+      window.addEventListener('online', () => { void registration.update().catch(() => undefined) })
+    }).catch((error: unknown) => {
       console.error('Service worker registration failed', error)
     })
   })

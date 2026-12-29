@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -21,6 +22,26 @@ export default defineConfig(({ command, isPreview }) => ({
     cssTarget: ['chrome109', 'edge109', 'firefox115', 'safari16.4'],
   },
   plugins: [
+    {
+      name: 'offline-application-shell',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle(_, bundle) {
+        const files = Object.keys(bundle).filter((file) => !file.endsWith('.map')).sort()
+        const revision = createHash('sha256').update(files.join('\n'))
+        for (const file of ['manifest.webmanifest', 'favicon.svg', 'icon.svg']) {
+          files.push(file)
+          revision.update(readFileSync(new URL(`./public/${file}`, import.meta.url)))
+        }
+        const html = bundle['index.html']
+        if (html?.type !== 'asset') throw new Error('Missing offline application shell')
+        revision.update(html.source)
+        const worker = readFileSync(new URL('./src/app/offline/sw.js', import.meta.url), 'utf8')
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: worker
+          .replace('__PRECACHE_FILES__', JSON.stringify(files))
+          .replace('__SHELL_REVISION__', JSON.stringify(revision.update(worker).digest('hex').slice(0, 20))) })
+      },
+    },
     vue(),
     // Auto-imports PrimeVue components only. Our own components are imported explicitly
     // so FSD boundaries stay visible in the code.

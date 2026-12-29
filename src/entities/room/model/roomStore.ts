@@ -380,6 +380,25 @@ export const useRoomStore = defineStore('room', () => {
     return onValue(path(room, 'themeOptions/restricted'), (snap) => callback(snap.val() === true), () => callback(false))
   }
 
+  function adminAppearancePath() {
+    const active = session.value
+    const user = auth().currentUser
+    if (active?.role !== 'admin' || !user) throw new Error('Войдите как администратор')
+    // Keep personal preferences under the signed-in UID, including for delegated administrators.
+    return path(user.uid, `appearance/${active.room}`)
+  }
+
+  function watchAppearance(callback: (value: unknown) => void, onError: (error: Error) => void) {
+    return onValue(adminAppearancePath(), (snapshot) => callback(snapshot.val()), onError)
+  }
+
+  async function saveAppearance(initial: object, changes?: object) {
+    await runTransaction(adminAppearancePath(), (current: object | null) => {
+      if (!changes && current !== null) return
+      return { ...(current ?? initial), ...changes }
+    })
+  }
+
   function isThemeOwner() {
     const active = session.value
     return active?.role === 'admin' && active.owner && active.email.toLowerCase() === THEME_OWNER_EMAIL
@@ -418,5 +437,5 @@ export const useRoomStore = defineStore('room', () => {
   return { enabled, session, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
     loginParticipant, logout, refreshVerification, sendVerification, watchAccounts, watchRequests, saveAccount,
     removeAccount, approveDevice, removeDevice, watchEditor, setEditor, watchEventManagement, setEventManagement, watchAdministrator, setAdministrator,
-    isThemeOwner, watchRestrictedThemes }
+    isThemeOwner, watchRestrictedThemes, watchAppearance, saveAppearance }
 })

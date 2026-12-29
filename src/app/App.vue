@@ -39,8 +39,8 @@ if (rooms.enabled) {
 }
 
 watch(
-  () => device.householdId,
-  (id) => (id ? sync.start() : sync.stop()),
+  [() => device.householdId, () => rooms.session?.role === 'admin' ? rooms.session.email : undefined],
+  ([id, account]) => (id ? sync.start(account ?? null) : sync.stop()),
   { immediate: true },
 )
 
@@ -53,7 +53,7 @@ useGuestRingingNotifier({ onToast })
 </script>
 
 <template>
-  <RouterView v-if="!rooms.enabled || route.name === ROUTE_NAMES.login || route.name === ROUTE_NAMES.register || (rooms.session && sync.remoteReceived)" />
+  <RouterView v-if="!rooms.enabled || route.name === ROUTE_NAMES.login || route.name === ROUTE_NAMES.register || (rooms.session && (sync.remoteReceived || (route.name === ROUTE_NAMES.guest && sync.remoteSchedule)))" />
   <main v-else-if="rooms.session" class="room-loading" role="status">
     <p>{{ ['offline', 'denied'].includes(sync.status) ? 'Не удалось загрузить комнату. Проверьте подключение и доступ.' : 'Загружаем расписание…' }}</p>
     <Button label="Выйти" severity="secondary" @click="rooms.logout()" />
