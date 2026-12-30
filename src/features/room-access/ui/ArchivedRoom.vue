@@ -4,7 +4,6 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { roomError, useRoomStore } from '@/entities/room'
 
 import OwnedRoomPicker from './OwnedRoomPicker.vue'
-import ExpiredArchives from './ExpiredArchives.vue'
 
 const rooms = useRoomStore()
 const now = ref(Date.now())
@@ -41,7 +40,6 @@ async function run(action: () => Promise<void>) {
       <summary>Мои комнаты</summary>
       <OwnedRoomPicker />
     </details>
-    <ExpiredArchives />
   </main>
 </template>
 

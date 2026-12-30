@@ -3,7 +3,7 @@ import {
   createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, initializeAuth, inMemoryPersistence,
   onAuthStateChanged, reauthenticateWithCredential, sendEmailVerification, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
 } from 'firebase/auth'
-import { endAt, equalTo, get, getDatabase, limitToFirst, onValue, orderByChild, query, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
+import { equalTo, get, getDatabase, onValue, orderByChild, query, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 
@@ -528,34 +528,6 @@ export const useRoomStore = defineStore('room', () => {
     switchOwnedRoom(data.id)
   }
 
-  function canManageArchives() {
-    const active = session.value
-    return active?.role === 'admin' && active.emailVerified && active.email === THEME_OWNER_EMAIL
-  }
-
-  async function expiredArchives() {
-    if (!canManageArchives()) throw new Error('Доступно только разработчику')
-    const offset: unknown = (await get(databaseRef('.info/serverTimeOffset'))).val()
-    const cutoff = Date.now() + (typeof offset === 'number' ? offset : 0) - ROOM_ARCHIVE_TTL - 1000
-    const snapshot = await get(query(databaseRef('roomArchives'), orderByChild('archivedAt'), endAt(cutoff), limitToFirst(100)))
-    const entries: { id: string; ownerId: string; archivedAt: number }[] = []
-    snapshot.forEach((entry) => {
-      const ownerId: unknown = entry.child('ownerId').val()
-      const archivedAt: unknown = entry.child('archivedAt').val()
-      if (entry.key && typeof ownerId === 'string' && typeof archivedAt === 'number') entries.push({ id: entry.key, ownerId, archivedAt })
-    })
-    return entries
-  }
-
-  async function deleteExpiredArchive(id: string, ownerId: string) {
-    if (!canManageArchives() || !roomPattern.test(id) || !roomPattern.test(ownerId)) throw new Error('Нет доступа к удалению архива')
-    await update(databaseRef(), {
-      [`rooms/${id}`]: null,
-      [`roomArchives/${id}`]: null,
-      ...(id !== ownerId ? { [`ownedRooms/${ownerId}/${id}`]: null } : {}),
-    })
-  }
-
   function watchAdministrator(participantId: string, callback: (email: string) => void, onError: (error: Error) => void) {
     return onValue(path(primaryRoom(), `administrators/${databaseKey(participantId)}`), (snap) => callback(snap.child('email').val() ?? ''), onError)
   }
@@ -590,7 +562,7 @@ export const useRoomStore = defineStore('room', () => {
     if (!result.committed) throw new Error('Эта почта уже назначена другому профилю')
   }
 
-  return { enabled, session, archive, archiveLoading, deleteRoomAndLogout, restoreRoom, ownedRooms, switchOwnedRoom, createRoom, canManageArchives, expiredArchives, deleteExpiredArchive, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
+  return { enabled, session, archive, archiveLoading, deleteRoomAndLogout, restoreRoom, ownedRooms, switchOwnedRoom, createRoom, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
     loginParticipant, logout, refreshVerification, sendVerification, watchAccounts, watchRequests, saveAccount,
     removeAccount, approveDevice, removeDevice, watchEditor, setEditor, watchEventManagement, setEventManagement, watchAdministrator, setAdministrator,
     isThemeOwner, watchRestrictedThemes, watchAppearance, saveAppearance, watchAdministratorBadges }

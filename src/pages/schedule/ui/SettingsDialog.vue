@@ -8,7 +8,7 @@ import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { WeatherSettings } from '@/features/guest-weather'
 import { downloadScheduleBackup, ImportExportPanel } from '@/features/import-export'
 import { NotificationSettings } from '@/features/notifications'
-import { ExpiredArchives, OwnedRoomPicker, RoomDevices } from '@/features/room-access'
+import { OwnedRoomPicker, RoomDevices } from '@/features/room-access'
 import { SectionVisibilitySettings } from '@/features/schedule-sections'
 import { SyncSettings } from '@/features/sync-settings'
 import { CalendarThemeSettings } from '@/features/toggle-theme'
@@ -118,7 +118,6 @@ function switchUser() {
         <h3 id="settings-delete-room" class="settings-dialog__title">Удаление комнаты</h3>
         <Button label="Удалить текущую комнату" icon="pi pi-trash" severity="danger" outlined @click="confirmDelete" />
       </section>
-      <ExpiredArchives v-if="visible" />
     </div>
   </AppDialog>
 
