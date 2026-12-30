@@ -6,7 +6,5 @@ export type BoardItem = {
   status: EventStatus
   ringing: boolean
   seen: boolean
-  canMark?: boolean
-  markedForParticipant?: boolean
   participants: Participant[]
 }

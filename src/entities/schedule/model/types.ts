@@ -166,6 +166,7 @@ export type RingingInfo = {
 export type AlarmAck = {
   by: DeviceRole
   at: number
+  credit?: { participantKey: string; eventKey: string; date: IsoDate }
 }
 
 export type SyncStatus = 'off' | 'connecting' | 'online' | 'offline' | 'denied'
@@ -189,7 +190,7 @@ export type SyncTransport = {
   onSchedule(cb: (schedule: SharedSchedule | null) => void): Unsubscribe
   setRinging(key: AlarmKey, info: RingingInfo | null): Promise<void>
   onRinging(cb: (ringing: Record<AlarmKey, RingingInfo>) => void): Unsubscribe
-  ack(key: AlarmKey, by: DeviceRole): Promise<void>
+  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']): Promise<void>
   onAcks(cb: (acks: Record<AlarmKey, AlarmAck>) => void): Unsubscribe
   pushProfile(participantId: string, profile: ParticipantProfile): Promise<void>
   onProfiles(cb: (profiles: Record<string, ParticipantProfile>) => void): Unsubscribe

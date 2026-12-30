@@ -15,8 +15,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  dismiss: [key: string]
-  mark: [eventId: string, date: string, participantId: string]
+  dismiss: [key: string, participantId: string]
 }>()
 
 const SCROLL_TOP_OFFSET = 0.15
@@ -75,19 +74,8 @@ const pending = computed(() => props.items.filter((i) => i.status !== 'past').le
           :ringing="item.ringing"
           :show-who="item.participants.length > 1"
           :labels="labels"
-          @dismiss="emit('dismiss', item.key)"
+          @dismiss="emit('dismiss', item.key, participant.id)"
         />
-        <button
-          v-if="item.canMark"
-          type="button"
-          class="guest-column__mark"
-          :aria-pressed="item.markedForParticipant"
-          :aria-label="`${item.markedForParticipant ? 'Снять отметку' : 'Отметить выполненным'}: ${item.occ.event.title}`"
-          @click="emit('mark', item.occ.event.id, item.occ.date, participant.id)"
-        >
-          <i :class="item.markedForParticipant ? 'pi pi-check-circle' : 'pi pi-circle'" aria-hidden="true" />
-          {{ item.markedForParticipant ? 'Отмечено' : 'Отметить выполненным' }}
-        </button>
       </li>
     </ol>
   </section>
@@ -95,18 +83,4 @@ const pending = computed(() => props.items.filter((i) => i.status !== 'past').le
 
 <style lang="sass" scoped>
 @use './GuestColumn'
-
-.guest-column__mark
-  margin-block-start: .25rem
-  padding: .4rem .6rem
-  border: 1px solid var(--app-border)
-  border-radius: .5rem
-  background: var(--app-surface)
-  color: var(--app-ink)
-  font: inherit
-  cursor: pointer
-
-  &[aria-pressed='true']
-    background: var(--app-accent)
-    color: var(--app-accent-contrast)
 </style>

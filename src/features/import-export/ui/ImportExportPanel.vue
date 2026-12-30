@@ -8,7 +8,7 @@ import type { ImportMode, ImportSummary, ParsedImport, SpreadsheetFormat } from 
 import { env } from '@/shared/config'
 import { useUndoToast } from '@/shared/ui'
 
-import { fileName, saveBlob } from '../model/download'
+import { downloadScheduleBackup, fileName, saveBlob } from '../model/download'
 import ImportPreviewDialog from './ImportPreviewDialog.vue'
 
 const ACCEPT = '.json,.xlsx,.xls,.csv,application/json'
@@ -36,7 +36,7 @@ async function exportAs(format: 'json' | SpreadsheetFormat) {
   try {
     busy.value = 'export'
     if (format === 'json') {
-      saveBlob(new Blob([store.exportJson()], { type: 'application/json' }), fileName('json'))
+      downloadScheduleBackup(store.exportJson())
     } else {
       saveBlob(await writeSpreadsheet({ events: store.events, participants: store.participants }, format), fileName(format))
     }

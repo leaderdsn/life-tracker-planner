@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { roomError, useRoomStore } from '@/entities/room'
+import { AccessBadgeIcon, roomError, useRoomStore } from '@/entities/room'
 import { useScheduleStore } from '@/entities/schedule'
 
 const props = defineProps<{ participantId: string }>()
@@ -16,11 +16,12 @@ const emailLoaded = ref(false)
 const managementLoaded = ref(false)
 const management = ref<typeof rooms.eventManagement>(null)
 const error = ref('')
-const isOwnerProfile = computed(() => {
+const ownerEmail = computed(() => {
   const session = rooms.session
-  return emailLoaded.value && grantedEmail.value.trim() !== '' && session?.role === 'admin' && session.owner &&
-    grantedEmail.value.trim().toLowerCase() === session.email.trim().toLowerCase()
+  return session?.role === 'admin' && session.owner ? session.email : ''
 })
+const isOwnerProfile = computed(() => emailLoaded.value && !!ownerEmail.value &&
+  grantedEmail.value.trim().toLowerCase() === ownerEmail.value.trim().toLowerCase())
 const permissionsLocked = computed(() => {
   const session = rooms.session
   return isOwnerProfile.value || (session?.role === 'admin' && session.owner && !emailLoaded.value)
@@ -70,6 +71,12 @@ function toggleLeave(on: boolean) {
   if (permissionsLocked.value) return
   return act(() => rooms.setEventManagement(props.participantId, on ? 'own-and-leave' : 'own'))
 }
+
+function linkOwnerProfile() {
+  const address = ownerEmail.value
+  if (!address || !emailLoaded.value) return
+  return act(() => rooms.setAdministrator(props.participantId, address))
+}
 </script>
 
 <template>
@@ -78,6 +85,7 @@ function toggleLeave(on: boolean) {
     <p v-if="isOwnerProfile">Полные права владельца комнаты</p>
     <template v-else-if="!permissionsLocked">
       <div v-if="loaded" class="participant-permissions__row">
+        <AccessBadgeIcon v-if="allowed" badge="edit" />
         <label for="participant-event-edit">Редактировать назначенные занятия</label>
         <ToggleSwitch
           input-id="participant-event-edit"
@@ -88,10 +96,12 @@ function toggleLeave(on: boolean) {
       </div>
       <p class="participant-permissions__hint">Редактирование не даёт прав на создание, удаление и изменение состава участников.</p>
       <div v-if="managementLoaded" class="participant-permissions__row">
+        <AccessBadgeIcon v-if="management !== null" badge="own" />
         <label for="participant-event-own">Создавать и удалять свои занятия</label>
         <ToggleSwitch input-id="participant-event-own" :model-value="management !== null" :disabled="busy" @update:model-value="toggleOwn" />
       </div>
       <div v-if="managementLoaded && management !== null" class="participant-permissions__row">
+        <AccessBadgeIcon v-if="management === 'own-and-leave'" badge="leave" />
         <label for="participant-event-leave">Исключать себя из общих занятий</label>
         <ToggleSwitch
           input-id="participant-event-leave"
@@ -100,10 +110,16 @@ function toggleLeave(on: boolean) {
           @update:model-value="toggleLeave"
         />
       </div>
+      <div v-if="emailLoaded && ownerEmail" class="participant-permissions__owner">
+        <div class="participant-permissions__row">
+          <Button type="button" label="Это мой профиль" severity="secondary" :disabled="busy" @click="linkOwnerProfile" />
+        </div>
+        <p class="participant-permissions__hint">Привязать этот профиль к аккаунту владельца текущей комнаты: {{ ownerEmail }}.</p>
+      </div>
       <form v-if="emailLoaded" @submit.prevent="act(() => rooms.setAdministrator(participantId, email))">
         <label for="participant-admin-email">Email соадминистратора</label>
         <InputText id="participant-admin-email" v-model="email" type="email" required maxlength="254" autocomplete="off" />
-        <p class="participant-permissions__hint">Соадминистратор входит с кодом комнаты и подтверждённым email. Он может управлять расписанием, участниками и устройствами. Если это ваш профиль участника, укажите email владельца комнаты, чтобы на аватаре появилась корона.</p>
+        <p class="participant-permissions__hint">Соадминистратор входит с кодом комнаты и подтверждённым email. Он может управлять расписанием, участниками и устройствами.</p>
         <div class="participant-permissions__row">
           <Button type="submit" :label="grantedEmail ? 'Обновить email' : 'Назначить соадминистратором'" :loading="busy" />
           <Button
@@ -122,7 +138,7 @@ function toggleLeave(on: boolean) {
 </template>
 
 <style lang="sass" scoped>
-.participant-permissions, form
+.participant-permissions, .participant-permissions__owner, form
   display: grid
   gap: .6rem
   :is(h3, p)
@@ -131,6 +147,7 @@ function toggleLeave(on: boolean) {
   color: var(--app-ink-muted)
   font-size: ds.$font-size-xs
   line-height: 1.4
+  overflow-wrap: anywhere
 .participant-permissions__row
   display: flex
   align-items: center

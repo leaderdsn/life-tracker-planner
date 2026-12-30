@@ -117,7 +117,13 @@ export class FirebaseTransport implements SyncTransport {
       )
       watch(`${this.base}/acks`, (v) =>
         this.acksEmitter.emit(
-          decodeMap(v, (r): AlarmAck => ({ by: r.by === 'admin' ? 'admin' : 'guest', at: Number(r.at) || 0 })),
+          decodeMap(v, (r): AlarmAck => {
+            const credit = r.credit as Partial<NonNullable<AlarmAck['credit']>> | null | undefined
+            const { participantKey, eventKey, date } = credit ?? {}
+            return { by: r.by === 'admin' ? 'admin' : 'guest', at: Number(r.at) || 0,
+              ...(r.by === 'guest' && typeof participantKey === 'string' && typeof eventKey === 'string' && typeof date === 'string'
+                ? { credit: { participantKey, eventKey, date } } : {}) }
+          }),
         ),
       )
       watch(`${this.base}/profiles`, (v) =>
@@ -241,7 +247,7 @@ export class FirebaseTransport implements SyncTransport {
     return this.write(`completions/${encodeKey(key.slice(0, split))}/${encodeKey(key.slice(split + 1))}`, value)
   }
 
-  ack(key: AlarmKey, by: DeviceRole): Promise<void> {
-    return this.write(`acks/${encodeKey(key)}`, { by, at: Date.now() })
+  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']): Promise<void> {
+    return this.write(`acks/${encodeKey(key)}`, { by, at: Date.now(), ...(credit ? { credit } : {}) })
   }
 }

@@ -6,8 +6,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { useGuestRingingNotifier, useReminderScheduler } from '@/features/notifications'
+import { ArchivedRoom } from '@/features/room-access'
 import { useCalendarAppearance, useThemeStore } from '@/features/toggle-theme'
-import { ROUTE_NAMES } from '@/shared/config'
+import { ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 import { useIsMobile, UndoToast } from '@/shared/ui'
 
 const REMINDER_TOAST_MS = 10_000
@@ -30,6 +31,10 @@ if (rooms.enabled) {
   watch(() => rooms.eventManagement, (value) => { device.eventManagement = value }, { immediate: true, flush: 'sync' })
   watch(() => rooms.session, (session, previous) => {
     if (previous?.role === 'admin' && session?.role === 'admin' && previous.room === session.room && previous.owner === session.owner) return
+    if (previous?.room && previous.room !== session?.room) {
+      sync.stop()
+      setGuestScreenLocked(false)
+    }
     device.useRoomSession(session)
     if (!session) void router.replace({ name: ROUTE_NAMES.login })
     else if (session.role === 'participant') {
@@ -39,10 +44,15 @@ if (rooms.enabled) {
 }
 
 watch(
-  [() => device.householdId, () => rooms.session?.role === 'admin' ? rooms.session.email : undefined],
-  ([id, account]) => (id ? sync.start(account ?? null) : sync.stop()),
+  [() => device.householdId, () => rooms.session?.role === 'admin' ? rooms.session.email : undefined,
+    () => rooms.archiveLoading || !!rooms.archive],
+  ([id, account, blocked]) => (id && !blocked ? sync.start(account ?? null) : sync.stop()),
   { immediate: true },
 )
+
+watch(() => rooms.archive, (archive) => {
+  if (archive) setGuestScreenLocked(false)
+})
 
 function onToast(message: string) {
   if (device.role !== 'guest') toast.add({ severity: 'info', summary: message, life: REMINDER_TOAST_MS })
@@ -53,7 +63,8 @@ useGuestRingingNotifier({ onToast })
 </script>
 
 <template>
-  <RouterView v-if="!rooms.enabled || route.name === ROUTE_NAMES.login || route.name === ROUTE_NAMES.register || (rooms.session && (sync.remoteReceived || (route.name === ROUTE_NAMES.guest && sync.remoteSchedule)))" />
+  <ArchivedRoom v-if="rooms.archive && rooms.session?.role === 'admin' && rooms.session.owner" />
+  <RouterView v-else-if="!rooms.enabled || route.name === ROUTE_NAMES.login || route.name === ROUTE_NAMES.register || (rooms.session && !rooms.archiveLoading && (sync.remoteReceived || (route.name === ROUTE_NAMES.guest && sync.remoteSchedule)))" />
   <main v-else-if="rooms.session" class="room-loading" role="status">
     <p>{{ ['offline', 'denied'].includes(sync.status) ? 'Не удалось загрузить комнату. Проверьте подключение и доступ.' : 'Загружаем расписание…' }}</p>
     <Button label="Выйти" severity="secondary" @click="rooms.logout()" />

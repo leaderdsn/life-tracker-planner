@@ -24,5 +24,5 @@ export function pruneAcks(
   now: number,
   ttl = ACK_TTL_MS,
 ): Record<AlarmKey, AlarmAck> {
-  return Object.fromEntries(Object.entries(acks).filter(([, ack]) => now - ack.at <= ttl))
+  return Object.fromEntries(Object.entries(acks).filter(([, ack]) => now - ack.at <= (ack.credit ? Math.max(ttl, 15 * 24 * 60 * MINUTE_MS) : ttl)))
 }

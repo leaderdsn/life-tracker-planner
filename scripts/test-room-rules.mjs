@@ -18,14 +18,74 @@ async function signUp(email, password = 'example-password') {
 async function db(path, user, method = 'GET', value, allowed = true, params = {}) {
   const url = new URL(`${dbURL}/${path}.json`)
   url.searchParams.set('ns', `${project}-default-rtdb`)
-  if (user) url.searchParams.set('auth', user.idToken)
+  if (user && user.idToken !== 'owner') url.searchParams.set('auth', user.idToken)
   for (const [key, val] of Object.entries(params)) url.searchParams.set(key, JSON.stringify(val))
-  const response = await fetch(url, { method, body: JSON.stringify(value) })
+  const headers = user?.idToken === 'owner' ? { Authorization: 'Bearer owner' } : undefined
+  const response = await fetch(url, { method, headers, body: JSON.stringify(value) })
   const body = await response.json()
   assert.equal(response.ok, allowed, `${method} ${path}: ${JSON.stringify(body)}`)
   if (!allowed) assert.match(body.error, /permission denied/i)
   return body
 }
+
+test('only the owner can archive and restore the room without losing its contents', async () => {
+  const owner = await signUp(`${randomUUID()}@example.test`)
+  const outsider = await signUp(`${randomUUID()}@example.test`)
+  const participant = await signUp()
+  const room = `rooms/${owner.localId}`
+  const schedule = { version: 3, roster: { p1: 'p1' } }
+  const accountId = randomUUID()
+  await db(`${room}/data/schedule`, owner, 'PUT', schedule)
+  await db(`${room}/accounts/anna`, owner, 'PUT', { participantId: 'p1', directory: { id: accountId } })
+  await db(`${room}/requests/${participant.localId}`, owner, 'PUT', {
+    status: 'approved', login: 'anna', accountId, at: Date.now(), participantId: 'p1', participantKey: 'p1',
+  })
+  await db(`${room}/data/schedule`, participant)
+
+  const marker = `roomArchives/${owner.localId}`
+  const archive = { ownerId: owner.localId, archivedAt: { '.sv': 'timestamp' } }
+  await db(marker, outsider, 'PUT', archive, false)
+  await db(marker, participant, 'PUT', archive, false)
+  await db(marker, owner, 'PUT', { ...archive, archivedAt: 1 }, false)
+  await db(marker, owner, 'PUT', archive)
+  assert.equal((await db(marker, owner)).ownerId, owner.localId)
+  await db(marker, outsider, 'GET', undefined, false)
+  await db(`${room}/data/schedule`, participant, 'GET', undefined, false)
+  await db(`${room}/data/schedule`, owner, 'PUT', schedule, false)
+  await db(`${room}/data/profiles/p1`, participant, 'PUT', { at: Date.now() }, false)
+  await db(marker, outsider, 'DELETE', undefined, false)
+  await db(marker, owner, 'DELETE')
+  assert.deepEqual(await db(`${room}/data/schedule`, participant), schedule)
+  assert.equal(await db(marker, owner), null)
+
+  const second = `${owner.localId}_${randomUUID()}`
+  const namedRoom = `rooms/${second}`
+  const catalog = `ownedRooms/${owner.localId}/${second}`
+  await db(catalog, owner, 'PUT', { name: 'Студия' })
+  assert.deepEqual(await db(catalog, owner), { name: 'Студия' })
+  await db(catalog, outsider, 'GET', undefined, false)
+  await db(`ownedRooms/${outsider.localId}/${second}`, outsider, 'PUT', { name: 'Студия' }, false)
+  assert.equal(await db(`${namedRoom}/data/schedule`, owner), null)
+  await db(`${namedRoom}/data/schedule`, owner, 'PUT', { version: 3, roster: { p2: 'p2' } })
+  await db(`${namedRoom}/data/schedule`, participant, 'GET', undefined, false)
+  await db(`roomArchives/${second}`, outsider, 'PUT', archive, false)
+  await db(`roomArchives/${second}`, owner, 'PUT', archive)
+  await db(`${namedRoom}/data/schedule`, owner, 'GET', undefined, false)
+  assert.deepEqual(await db(`${room}/data/schedule`, participant), schedule)
+  const deletion = { [namedRoom]: null, [catalog]: null }
+  await db('', owner, 'PATCH', deletion, false)
+  await db(`roomArchives/${second}`, owner, 'DELETE')
+  assert.deepEqual(await db(`${namedRoom}/data/schedule`, owner), { version: 3, roster: { p2: 'p2' } })
+  await db(namedRoom, owner, 'DELETE', undefined, false)
+  await db(catalog, owner, 'DELETE', undefined, false)
+  await db('', outsider, 'PATCH', deletion, false)
+  await db('', owner, 'PATCH', deletion)
+  assert.equal(await db(namedRoom, { idToken: 'owner' }), null)
+  assert.equal(await db(catalog, owner), null)
+  assert.deepEqual(await db(`${room}/data/schedule`, participant), schedule)
+  await db(room, owner, 'DELETE')
+  assert.equal(await db(room, owner), null)
+})
 
 test('Firebase room isolation, password proof, device approval and assignment permissions', async () => {
   const owner = await signUp(`${randomUUID()}@example.test`)
@@ -115,6 +175,20 @@ test('Firebase room isolation, password proof, device approval and assignment pe
   await db(`${data}/profiles/p2`, openDevice, 'PUT', { at: Date.now() }, false)
   await db(`${data}/ringing/e1`, openDevice, 'PUT', { startedAt: Date.now(), title: 'Занятие' })
   await db(`${data}/acks/e1`, openDevice, 'PUT', { by: 'guest', at: Date.now() })
+  const alarm = 'e1|2026-03-07'
+  const timedAck = `${data}/acks/${alarm}`
+  const credit = { participantKey: 'p1', eventKey: 'e1', date: '2026-03-07' }
+  const ack = { by: 'guest', at: Date.now(), credit }
+  await db(timedAck, owner, 'PUT', ack, false)
+  await db(`${data}/ringing/${alarm}`, owner, 'PUT', { startedAt: Date.now(), title: 'Занятие' })
+  await db(timedAck, owner, 'PUT', { ...ack, by: 'admin' }, false)
+  await db(timedAck, protectedDevice, 'PUT', ack, false)
+  await db(`${room}/administrators/p1`, owner, 'PUT', { email: 'coadmin@example.test' })
+  await db(timedAck, owner, 'PUT', ack, false)
+  await db(`${room}/administrators/p1`, owner, 'DELETE')
+  await db(timedAck, owner, 'PUT', ack)
+  await db(timedAck, openDevice, 'PUT', ack, false)
+  assert.deepEqual(await db(timedAck, owner), ack)
   await db(`${room}/accounts/boris/directory/id`, owner, 'PUT', randomUUID())
   await db(data, protectedDevice, 'GET', undefined, false)
   await db(otherMark, protectedDevice, 'PUT', mark, false)
@@ -214,6 +288,35 @@ test('only the verified designated owner can enable restricted themes for their 
   await db(setting, regular, 'GET', undefined, false)
   assert.equal(await db(setting, verified), true)
   await db(setting, verified, 'DELETE')
+
+  const expiredRoom = `${regular.localId}_${randomUUID()}`
+  const freshRoom = `${regular.localId}_${randomUUID()}`
+  const marker = `roomArchives/${expiredRoom}`
+  const catalog = `ownedRooms/${regular.localId}/${expiredRoom}`
+  const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000 - 1000
+  // Seed historical records using the local emulator's admin credential.
+  await db('', { idToken: 'owner' }, 'PATCH', {
+    [marker]: { ownerId: regular.localId, archivedAt: cutoff - 1000 },
+    [catalog]: { name: 'Expired' },
+    [`rooms/${expiredRoom}/data/schedule`]: { version: 3 },
+    [`roomArchives/${freshRoom}`]: { ownerId: regular.localId, archivedAt: Date.now() },
+    [`ownedRooms/${regular.localId}/${freshRoom}`]: { name: 'Fresh' },
+    [`rooms/${freshRoom}/data/schedule`]: { version: 3 },
+  })
+  const expired = { orderBy: 'archivedAt', endAt: cutoff, limitToFirst: 100 }
+  await db('roomArchives', regular, 'GET', undefined, false, expired)
+  await db('roomArchives', verified, 'GET', undefined, false)
+  assert.deepEqual(Object.keys(await db('roomArchives', verified, 'GET', undefined, true, expired)), [expiredRoom])
+  await db(marker, regular, 'DELETE', undefined, false)
+  await db(`rooms/${expiredRoom}`, verified, 'GET', undefined, false)
+  await db(`rooms/${expiredRoom}`, verified, 'DELETE', undefined, false)
+  const deletion = (id) => ({ [`rooms/${id}`]: null, [`roomArchives/${id}`]: null, [`ownedRooms/${regular.localId}/${id}`]: null })
+  await db('', verified, 'PATCH', deletion(freshRoom), false)
+  await db('', regular, 'PATCH', deletion(expiredRoom), false)
+  await db('', verified, 'PATCH', deletion(expiredRoom))
+  assert.equal(await db(`rooms/${expiredRoom}`, { idToken: 'owner' }), null)
+  assert.equal(await db(catalog, regular), null)
+  assert.equal(await db(marker, { idToken: 'owner' }), null)
 })
 
 test('only the invited verified email can administer the room; only the owner can delegate', async () => {

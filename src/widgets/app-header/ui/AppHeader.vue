@@ -2,7 +2,7 @@
 import { computed, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { AccessBadgeIcon, participantAccessBadges, useRoomStore } from '@/entities/room'
+import { AccessBadgeIcon, useRoomStore } from '@/entities/room'
 import { initialLabels, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { SyncBadge } from '@/features/sync-settings'
 import { ThemeToggle, useCalendarThemeStore } from '@/features/toggle-theme'
@@ -23,19 +23,11 @@ const rooms = useRoomStore()
 const themes = useCalendarThemeStore()
 const labels = computed(() => initialLabels(store.sortedParticipants))
 const isAdmin = computed(() => device.role === 'admin')
+const roomName = computed(() => rooms.ownedRooms.slice(1).find((room) => room.id === rooms.session?.room)?.name)
 const ownerBadges = shallowRef(new Map<string, 'admin' | 'coadmin'>())
-const editors = shallowRef<ReadonlySet<string>>(new Set())
-const management = shallowRef<ReadonlyMap<string, 'own' | 'own-and-leave'>>(new Map())
 watch(() => rooms.session, (session, _, onCleanup) => {
   ownerBadges.value = new Map()
-  editors.value = new Set()
-  management.value = new Map()
-  if (session?.role !== 'admin') return
-  if (session.owner) onCleanup(rooms.watchAdministratorBadges((badges) => { ownerBadges.value = badges }))
-  onCleanup(rooms.watchParticipantAccess(
-    (keys) => { editors.value = keys },
-    (entries) => { management.value = entries },
-  ))
+  if (session?.role === 'admin' && session.owner) onCleanup(rooms.watchAdministratorBadges((badges) => { ownerBadges.value = badges }))
 }, { immediate: true })
 
 function adminBadgeFor(participantId: string) {
@@ -43,17 +35,6 @@ function adminBadgeFor(participantId: string) {
   if (!isAdmin.value || session?.role !== 'admin') return undefined
   const key = databaseKey(participantId)
   return session.owner ? ownerBadges.value.get(key) : session.participantKey === key ? 'coadmin' : undefined
-}
-function permissionsFor(participantId: string) {
-  const session = rooms.session
-  if (isAdmin.value && session?.role === 'admin') {
-    const key = databaseKey(participantId)
-    return participantAccessBadges(editors.value.has(key), management.value.get(key) ?? null)
-  }
-  if (device.role === 'participant' && session?.role === 'participant' && session.participantId === participantId) {
-    return participantAccessBadges(rooms.canEditAssigned, rooms.eventManagement)
-  }
-  return []
 }
 const identity = computed(() => {
   const session = rooms.session
@@ -69,7 +50,7 @@ const identity = computed(() => {
 })
 const tabs = computed(() =>
   (isAdmin.value ? store.sortedParticipants : store.sortedParticipants.filter((p) => p.id === device.participantId))
-    .map((participant) => ({ participant, badge: adminBadgeFor(participant.id), permissions: permissionsFor(participant.id) })),
+    .map((participant) => ({ participant, badge: adminBadgeFor(participant.id) })),
 )
 const muteLabel = computed(() =>
   device.muted ? 'Включить звук на этом устройстве' : 'Выключить звук на этом устройстве',
@@ -85,7 +66,7 @@ const route = useRoute()
           <h1 class="app-header__title">
             <img :src="logo" alt="" width="28" height="28">
             <i class="app-header__calendar pi pi-calendar" aria-hidden="true" />
-            {{ env.appTitle }}
+            {{ roomName ?? env.appTitle }}
           </h1>
           <p v-if="identity" class="app-header__identity" :title="identity.name ? `${identity.role} · ${identity.name}` : identity.role">
             <span class="app-header__identity-role">{{ identity.role }}</span>
@@ -128,7 +109,7 @@ const route = useRoute()
           Все
         </RouterLink>
         <RouterLink
-          v-for="{ participant: p, badge, permissions } in tabs"
+          v-for="{ participant: p, badge } in tabs"
           :key="p.id"
           :to="{ name: ROUTE_NAMES.participant, params: { id: p.id }, query: route.query }"
           class="app-header__tab"
@@ -143,9 +124,6 @@ const route = useRoute()
               class="app-header__avatar-badge"
               :class="`app-header__avatar-badge--${badge}`"
             />
-          </span>
-          <span v-if="permissions.length" class="app-header__permissions">
-            <AccessBadgeIcon v-for="permission in permissions" :key="permission" :badge="permission" />
           </span>
           <span class="app-header__tab-text">
             <span class="app-header__tab-name">{{ p.name }}</span>

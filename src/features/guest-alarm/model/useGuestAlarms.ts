@@ -9,7 +9,7 @@ import {
   useScheduleStore,
   useSyncStore,
 } from '@/entities/schedule'
-import type { AlarmKey, Occurrence } from '@/entities/schedule'
+import type { AlarmAck, AlarmKey, Occurrence } from '@/entities/schedule'
 
 import { alarmSoundFor } from './alarmSound'
 
@@ -70,8 +70,8 @@ export function useGuestAlarms(roomScreen = false) {
     return alarmSoundFor(event, schedule.participants, schedule.settings.alarmSound, new Date(now.value))
   }
 
-  function ack(key: AlarmKey) {
-    void sync.ack(key, 'guest')
+  function ack(key: AlarmKey, credit?: AlarmAck['credit']) {
+    if (ringing.value.some((occ) => alarmKey(occ.event.id, occ.date) === key)) void sync.ack(key, 'guest', credit)
   }
 
   return { ringing, soundOf, ack, now }

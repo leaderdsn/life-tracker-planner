@@ -3,7 +3,7 @@ import {
   createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, initializeAuth, inMemoryPersistence,
   onAuthStateChanged, reauthenticateWithCredential, sendEmailVerification, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, signOut,
 } from 'firebase/auth'
-import { equalTo, get, getDatabase, onValue, orderByChild, query, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
+import { endAt, equalTo, get, getDatabase, limitToFirst, onValue, orderByChild, query, ref as dbRef, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 
@@ -14,6 +14,7 @@ import type { User } from 'firebase/auth'
 
 const DEVICE_ROOM = 'life-tracker:device-room'
 const DELEGATED_ROOM = 'life-tracker:delegated-room'
+const OWNED_ROOM = 'life-tracker:owned-room:'
 const MEMBER_DOMAIN = '@participant.life-tracker.invalid'
 const roomPattern = /^[A-Za-z0-9_-]{20,128}$/
 const loginPattern = /^[a-z0-9][a-z0-9_-]{2,31}$/
@@ -34,10 +35,17 @@ export type DeviceRequest = {
 }
 
 type Session = { role: 'admin'; room: string; owner: boolean; email: string; emailVerified: boolean; participantKey?: string } | { role: 'participant'; room: string; participantId: string }
+type RoomArchive = { archivedAt: number; expiresAt: number }
+type OwnedRoom = { id: string; name: string }
+export const ROOM_ARCHIVE_TTL = 14 * 24 * 60 * 60 * 1000
 const THEME_OWNER_EMAIL = 'leaderdsn@yandex.ru'
 
 const auth = () => getAuth(firebaseApp())
 const path = (room: string, suffix: string) => dbRef(getDatabase(firebaseApp()), `rooms/${room}/${suffix}`)
+const databaseRef = (key?: string) => {
+  const database = getDatabase(firebaseApp())
+  return key === undefined ? dbRef(database) : dbRef(database, key)
+}
 
 async function withCredentials<T>(action: (app: ReturnType<typeof initializeApp>, auth: ReturnType<typeof getAuth>) => Promise<T>) {
   const app = initializeApp(firebaseApp().options, `credentials-${crypto.randomUUID()}`)
@@ -70,6 +78,9 @@ export function validateParticipantCredentials(login: string, password: string) 
 export function roomError(error: unknown): string {
   const code = (error as { code?: string } | null)?.code
   switch (code) {
+    case 'functions/not-found': return 'Комната не найдена или уже удалена'
+    case 'functions/failed-precondition': return 'Срок восстановления комнаты истёк или архив уже удалён'
+    case 'functions/permission-denied': return 'Это действие доступно только владельцу комнаты'
     case 'auth/invalid-email': return 'Проверьте адрес электронной почты'
     case 'auth/email-already-in-use': return 'Этот адрес уже зарегистрирован'
     case 'auth/weak-password': case 'auth/password-does-not-meet-requirements': return 'Пароль не соответствует требованиям Firebase'
@@ -85,6 +96,9 @@ export function roomError(error: unknown): string {
 export const useRoomStore = defineStore('room', () => {
   const enabled = Boolean(env.firebase)
   const session = shallowRef<Session | null>(null)
+  const archive = shallowRef<RoomArchive | null>(null)
+  const archiveLoading = ref(false)
+  const ownedRooms = shallowRef<OwnedRoom[]>([])
   const pending = shallowRef<{ room: string; device: string } | null>(null)
   const notice = ref('')
   const canEditAssigned = ref(false)
@@ -93,6 +107,8 @@ export const useRoomStore = defineStore('room', () => {
   let init: Promise<void> | undefined
   let stops: (() => void)[] = []
   let generation = 0
+  let stopArchive: (() => void) | undefined
+  let deletingRoom = false
 
   async function observeDelegated(user: User, room: string, round: number) {
     const reject = () => {
@@ -124,11 +140,64 @@ export const useRoomStore = defineStore('room', () => {
     } catch { reject() }
   }
 
+  function activateOwnedRoom(user: User, id: string, round: number) {
+    stopArchive?.()
+    archiveLoading.value = true
+    archive.value = null
+    session.value = { role: 'admin', room: id, owner: true, email: user.email ?? '', emailVerified: user.emailVerified }
+    stopArchive = onValue(databaseRef(`roomArchives/${id}`), (snapshot) => {
+      if (round !== generation || session.value?.room !== id) return
+      const archivedAt: unknown = snapshot.child('archivedAt').val()
+      archive.value = typeof archivedAt === 'number' ? { archivedAt, expiresAt: archivedAt + ROOM_ARCHIVE_TTL } : null
+      archiveLoading.value = false
+      if (!archive.value) void publishRestrictedThemeEligibility().catch(() => undefined)
+    }, () => { if (round === generation && session.value?.room === id) archiveLoading.value = false })
+  }
+
+  function observeOwnedRooms(user: User, round: number) {
+    const main = { id: user.uid, name: 'Основная комната' }
+    ownedRooms.value = [main]
+    const key = `${OWNED_ROOM}${user.uid}`
+    const preferred = localStorage.getItem(key)
+    if (!preferred || preferred === user.uid) activateOwnedRoom(user, user.uid, round)
+    return new Promise<void>((ready) => {
+      const timeout = setTimeout(() => {
+        if (round === generation && !session.value) activateOwnedRoom(user, user.uid, round)
+        ready()
+      }, 5000)
+      const finish = () => { clearTimeout(timeout); ready() }
+      stops.push(finish, onValue(dbRef(getDatabase(firebaseApp()), `ownedRooms/${user.uid}`), (snapshot) => {
+        if (round !== generation) return
+        const list: OwnedRoom[] = [main]
+        snapshot.forEach((entry) => {
+          const name: unknown = entry.child('name').val()
+          if (entry.key && typeof name === 'string') list.push({ id: entry.key, name })
+        })
+        ownedRooms.value = list
+        const requested = localStorage.getItem(key)
+        const id = list.some((item) => item.id === requested) && requested ? requested : user.uid
+        if (!deletingRoom && session.value?.room !== id) {
+          localStorage.setItem(key, id)
+          activateOwnedRoom(user, id, round)
+        }
+        finish()
+      }, () => {
+        if (round === generation && !session.value) activateOwnedRoom(user, user.uid, round)
+        finish()
+      }))
+    })
+  }
+
   function observe(user: User | null) {
     const round = ++generation
     stops.forEach((stop) => stop())
     stops = []
+    stopArchive?.()
+    stopArchive = undefined
+    ownedRooms.value = []
     session.value = null
+    archive.value = null
+    archiveLoading.value = false
     pending.value = null
     verificationEmail.value = ''
     canEditAssigned.value = false
@@ -137,8 +206,7 @@ export const useRoomStore = defineStore('room', () => {
     if (!user.isAnonymous) {
       const delegated = localStorage.getItem(DELEGATED_ROOM)
       if (delegated) return observeDelegated(user, delegated, round)
-      if (user.email && !user.email.endsWith(MEMBER_DOMAIN)) session.value = { role: 'admin', room: user.uid, owner: true, email: user.email, emailVerified: user.emailVerified }
-      void publishRestrictedThemeEligibility().catch(() => undefined)
+      if (user.email && !user.email.endsWith(MEMBER_DOMAIN)) return observeOwnedRooms(user, round)
       return Promise.resolve()
     }
     const room = localStorage.getItem(DEVICE_ROOM)
@@ -228,7 +296,7 @@ export const useRoomStore = defineStore('room', () => {
     if (!user.emailVerified) throw new Error('Email ещё не подтверждён. Откройте ссылку из письма.')
     await user.getIdToken(true)
     const active = session.value
-    if (active?.role === 'admin' && active.owner && active.room === user.uid && active.email === user.email) {
+    if (active?.role === 'admin' && active.owner && active.email === user.email) {
       session.value = { ...active, emailVerified: true }
       await publishRestrictedThemeEligibility()
       return
@@ -376,30 +444,6 @@ export const useRoomStore = defineStore('room', () => {
     return set(path(ownerRoom(), `data/eventManagement/${databaseKey(participantId)}`), value)
   }
 
-  function watchParticipantAccess(
-    updateEditors: (keys: ReadonlySet<string>) => void,
-    updateManagement: (entries: ReadonlyMap<string, NonNullable<typeof eventManagement.value>>) => void,
-  ) {
-    const active = session.value
-    if (!enabled || active?.role !== 'admin') return () => {}
-    const stopEditors = onValue(path(active.room, 'data/eventEditors'), (snapshot) => {
-      if (session.value !== active) return
-      const editors = new Set<string>()
-      snapshot.forEach((entry) => { if (entry.key && entry.val() === true) editors.add(entry.key) })
-      updateEditors(editors)
-    }, () => { if (session.value === active) updateEditors(new Set()) })
-    const stopManagement = onValue(path(active.room, 'data/eventManagement'), (snapshot) => {
-      if (session.value !== active) return
-      const management = new Map<string, NonNullable<typeof eventManagement.value>>()
-      snapshot.forEach((entry) => {
-        const value = managementValue(entry.val())
-        if (entry.key && value) management.set(entry.key, value)
-      })
-      updateManagement(management)
-    }, () => { if (session.value === active) updateManagement(new Map()) })
-    return () => { stopEditors(); stopManagement() }
-  }
-
   function watchRestrictedThemes(room: string, callback: (enabled: boolean) => void) {
     return onValue(path(room, 'themeOptions/restricted'), (snap) => callback(snap.val() === true), () => callback(false))
   }
@@ -408,8 +452,8 @@ export const useRoomStore = defineStore('room', () => {
     const active = session.value
     const user = auth().currentUser
     if (active?.role !== 'admin' || !user) throw new Error('Войдите как администратор')
-    // Keep personal preferences under the signed-in UID, including for delegated administrators.
-    return path(user.uid, `appearance/${active.room}`)
+    // Owner preferences belong to the selected room; delegated preferences are personal.
+    return path(active.owner ? active.room : user.uid, `appearance/${active.room}`)
   }
 
   function watchAppearance(callback: (value: unknown) => void, onError: (error: Error) => void) {
@@ -439,6 +483,77 @@ export const useRoomStore = defineStore('room', () => {
   function primaryRoom() {
     if (session.value?.role !== 'admin' || !session.value.owner) throw new Error('Доступно только владельцу комнаты')
     return session.value.room
+  }
+
+  async function deleteRoomAndLogout() {
+    const room = primaryRoom()
+    const user = auth().currentUser
+    if (!user) throw new Error('Войдите как владелец комнаты')
+    if (deletingRoom) return
+    deletingRoom = true
+    const round = generation
+    try {
+      await update(databaseRef(), {
+        [`rooms/${room}`]: null,
+        ...(room === user.uid ? {} : { [`ownedRooms/${user.uid}/${room}`]: null }),
+      })
+      if (round === generation && auth().currentUser === user) await logout()
+    } finally { deletingRoom = false }
+  }
+
+  async function restoreRoom() {
+    const room = primaryRoom()
+    await remove(databaseRef(`roomArchives/${room}`))
+  }
+
+  function switchOwnedRoom(id: string) {
+    if (id === primaryRoom()) return
+    const user = auth().currentUser
+    if (!user || !ownedRooms.value.some((room) => room.id === id)) throw new Error('Комната не найдена')
+    localStorage.setItem(`${OWNED_ROOM}${user.uid}`, id)
+    activateOwnedRoom(user, id, generation)
+  }
+
+  async function createRoom(name: string) {
+    primaryRoom()
+    const user = auth().currentUser
+    if (!user) throw new Error('Войдите как владелец комнаты')
+    const title = name.trim()
+    if (!title || title.length > 60) throw new Error('Введите название комнаты (до 60 символов)')
+    const round = generation
+    const data = { id: `${user.uid}_${crypto.randomUUID()}`, name: title }
+    await set(databaseRef(`ownedRooms/${user.uid}/${data.id}`), { name: title })
+    if (round !== generation) return
+    if (!ownedRooms.value.some((item) => item.id === data.id)) ownedRooms.value = [...ownedRooms.value, data]
+    switchOwnedRoom(data.id)
+  }
+
+  function canManageArchives() {
+    const active = session.value
+    return active?.role === 'admin' && active.emailVerified && active.email === THEME_OWNER_EMAIL
+  }
+
+  async function expiredArchives() {
+    if (!canManageArchives()) throw new Error('Доступно только разработчику')
+    const offset: unknown = (await get(databaseRef('.info/serverTimeOffset'))).val()
+    const cutoff = Date.now() + (typeof offset === 'number' ? offset : 0) - ROOM_ARCHIVE_TTL - 1000
+    const snapshot = await get(query(databaseRef('roomArchives'), orderByChild('archivedAt'), endAt(cutoff), limitToFirst(100)))
+    const entries: { id: string; ownerId: string; archivedAt: number }[] = []
+    snapshot.forEach((entry) => {
+      const ownerId: unknown = entry.child('ownerId').val()
+      const archivedAt: unknown = entry.child('archivedAt').val()
+      if (entry.key && typeof ownerId === 'string' && typeof archivedAt === 'number') entries.push({ id: entry.key, ownerId, archivedAt })
+    })
+    return entries
+  }
+
+  async function deleteExpiredArchive(id: string, ownerId: string) {
+    if (!canManageArchives() || !roomPattern.test(id) || !roomPattern.test(ownerId)) throw new Error('Нет доступа к удалению архива')
+    await update(databaseRef(), {
+      [`rooms/${id}`]: null,
+      [`roomArchives/${id}`]: null,
+      ...(id !== ownerId ? { [`ownedRooms/${ownerId}/${id}`]: null } : {}),
+    })
   }
 
   function watchAdministrator(participantId: string, callback: (email: string) => void, onError: (error: Error) => void) {
@@ -475,8 +590,8 @@ export const useRoomStore = defineStore('room', () => {
     if (!result.committed) throw new Error('Эта почта уже назначена другому профилю')
   }
 
-  return { enabled, session, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
+  return { enabled, session, archive, archiveLoading, deleteRoomAndLogout, restoreRoom, ownedRooms, switchOwnedRoom, createRoom, canManageArchives, expiredArchives, deleteExpiredArchive, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
     loginParticipant, logout, refreshVerification, sendVerification, watchAccounts, watchRequests, saveAccount,
     removeAccount, approveDevice, removeDevice, watchEditor, setEditor, watchEventManagement, setEventManagement, watchAdministrator, setAdministrator,
-    isThemeOwner, watchRestrictedThemes, watchAppearance, saveAppearance, watchAdministratorBadges, watchParticipantAccess }
+    isThemeOwner, watchRestrictedThemes, watchAppearance, saveAppearance, watchAdministratorBadges }
 })

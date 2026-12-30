@@ -219,10 +219,16 @@ export const useSyncStore = defineStore('sync', () => {
     return transport?.setRinging(key, info).catch(() => undefined)
   }
 
-  function ack(key: AlarmKey, by: DeviceRole) {
+  async function ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']) {
+    if (key in acks.value) return
+    const current = transport
     // applied locally first so the screen reacts without waiting for the network
-    acks.value = { ...acks.value, [key]: { by, at: Date.now() } }
-    return transport?.ack(key, by).catch(() => undefined)
+    acks.value = { ...acks.value, [key]: { by, at: Date.now(), ...(!current && credit ? { credit } : {}) } }
+    try { await current?.ack(key, by, credit) }
+    catch {
+      // A refused score must not prevent a normal dismissal (e.g. a protected profile).
+      if (credit && current === transport) await current?.ack(key, by).catch(() => undefined)
+    }
   }
 
   const silence = (key: AlarmKey) => ack(key, 'admin')

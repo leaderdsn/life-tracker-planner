@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, toValue, watch } from 'vue'
 
+import { useRoomStore } from '@/entities/room'
 import { alarmKey, eventStatus, guestWeekResults, initialLabels, occurrences, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import type { Occurrence, Participant } from '@/entities/schedule'
 import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
@@ -27,6 +28,14 @@ const alarmDateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month
 const store = useScheduleStore()
 const device = useDeviceStore()
 const sync = useSyncStore()
+const rooms = useRoomStore()
+const administratorKeys = ref<Set<string> | null>(null)
+watch(() => rooms.session, (session, _, cleanup) => {
+  administratorKeys.value = null
+  if (session?.role === 'admin' && session.owner) {
+    cleanup(rooms.watchAdministratorBadges((badges) => { administratorKeys.value = new Set(badges.keys()) }))
+  }
+}, { immediate: true })
 const alarms = useGuestAlarms(true)
 const now = useNow()
 
@@ -67,7 +76,8 @@ onUnmounted(() => resizeObserver?.disconnect())
 watch(pageCount, (count) => { page.value = Math.min(page.value, count - 1) })
 
 const todayIso = computed(() => toIsoDate(new Date(now.value)))
-const weekly = computed(() => guestWeekResults(parseIsoDate(todayIso.value), store.sortedParticipants, store.completions))
+const weekly = computed(() => guestWeekResults(parseIsoDate(todayIso.value),
+  store.sortedParticipants.filter((participant) => !administratorKeys.value?.has(databaseKey(participant.id))), sync.acks))
 const winnerNames = computed(() => {
   const names = weekly.value.winners.map(({ participant }) => participant.name)
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}` : names[0] ?? ''
@@ -87,20 +97,15 @@ const date = computed(() => {
   return text.charAt(0).toUpperCase() + text.slice(1)
 })
 
-function toItem(occ: Occurrence, among: Occurrence[], participantId?: string): BoardItem {
+function toItem(occ: Occurrence, among: Occurrence[]): BoardItem {
   const key = alarmKey(occ.event.id, occ.date)
   const ringing = ringingKeys.value.has(key)
-  const mark = store.completionFor(occ.event.id, occ.date)
-  const markedForParticipant = !!participantId && mark?.status === 'done' && mark.guestBy === databaseKey(participantId)
-  const canMarkInColumn = !!participantId && (store.isAdmin || (store.isParticipant && participantId === device.participantId))
   return {
     key,
     occ,
     status: eventStatus(occ, among, now.value),
     ringing,
     seen: !ringing && key in sync.acks,
-    markedForParticipant,
-    canMark: canMarkInColumn && occ.date === todayIso.value && occ.startAt <= now.value && (mark?.status !== 'done' || markedForParticipant),
     participants: people.value.filter((participant) => occ.event.participantIds.includes(participant.id)),
   }
 }
@@ -108,7 +113,7 @@ function toItem(occ: Occurrence, among: Occurrence[], participantId?: string): B
 const columns = computed(() => {
   return visiblePeople.value.map((participant: Participant) => {
     const own = dayOccurrences.value.filter((occ) => occ.event.participantIds.includes(participant.id))
-    return { participant, items: own.map((occ) => toItem(occ, own, participant.id)) }
+    return { participant, items: own.map((occ) => toItem(occ, own)) }
   })
 })
 
@@ -162,8 +167,19 @@ useAlarmSound({
   volume: () => store.settings.alarmVolume,
 })
 
-function dismiss(key: string) {
-  alarms.ack(key)
+function dismiss(key: string, columnId?: string) {
+  const occ = alarms.ringing.value.find((item) => alarmKey(item.event.id, item.date) === key)
+  if (!occ) return
+  const selectedId = viewedParticipantId.value
+  const participantId = columnId ?? (selectedId && selectedId !== 'all' ? selectedId :
+    occ.event.participantIds.length === 1 ? occ.event.participantIds[0] : undefined)
+  const participantKey = participantId && occ.event.participantIds.includes(participantId) ? databaseKey(participantId) : undefined
+  const session = rooms.session
+  const eligible = participantKey && (rooms.enabled
+    ? (session?.role === 'participant' && session.participantId === participantId) ||
+      (session?.role === 'admin' && session.owner && administratorKeys.value && !administratorKeys.value.has(participantKey))
+    : !store.isParticipant || device.participantId === participantId)
+  alarms.ack(key, eligible && participantKey ? { participantKey, eventKey: databaseKey(occ.event.id), date: occ.date } : undefined)
 }
 </script>
 
@@ -199,7 +215,7 @@ function dismiss(key: string) {
       <summary>
         <i class="pi pi-trophy" aria-hidden="true" />
         Итоги недели ({{ alarmDateFormat.format(weekly.start) }} — {{ alarmDateFormat.format(weekly.last) }}): {{ winnerNames }}. Поздравляем!
-        <strong>Отметок у лидеров: {{ weekly.winners[0]?.count }}</strong>
+        <strong>Отключённых напоминаний у лидеров: {{ weekly.winners[0]?.count }}</strong>
       </summary>
       <ul>
         <li v-for="{ participant, count } in weekly.scores" :key="participant.id">{{ participant.name }} — {{ count }}</li>
@@ -248,7 +264,6 @@ function dismiss(key: string) {
         :wide="viewedParticipantId !== 'all'"
         :labels="labels"
         @dismiss="dismiss"
-        @mark="store.toggleGuestCompletion"
       />
     </main>
   </div>

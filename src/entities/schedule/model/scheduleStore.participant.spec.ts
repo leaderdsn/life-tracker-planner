@@ -43,24 +43,6 @@ beforeEach(() => {
 })
 
 describe('participant store restrictions', () => {
-  it('credits only explicit guest marks for own started events today and removes credit on undo', () => {
-    vi.useFakeTimers()
-    try {
-      vi.setSystemTime(new Date(2026, 0, 5, 11, 30))
-      const store = participantStore('a')
-      expect(store.toggleGuestCompletion('eb', DATE)).toBe(false)
-      expect(store.toggleGuestCompletion('eab', DATE)).toBe(false)
-      expect(store.toggleGuestCompletion('ea', '2025-12-29')).toBe(false)
-      expect(store.toggleGuestCompletion('ea', DATE)).toBe(true)
-      expect(store.completionFor('ea', DATE)).toEqual({ eventId: 'ea', date: DATE, status: 'done', guestBy: 'a' })
-      expect(store.toggleGuestCompletion('ea', DATE)).toBe(true)
-      expect(store.completionFor('ea', DATE)).toBeUndefined()
-      store.completions = [{ eventId: 'ea', date: DATE, status: 'done' }]
-      expect(store.toggleGuestCompletion('ea', DATE)).toBe(false)
-      expect(store.completionFor('ea', DATE)?.guestBy).toBeUndefined()
-    } finally { vi.useRealTimers() }
-  })
-
   it('limits events, occurrences and progress to the signed-in participant', () => {
     const store = participantStore('a')
     expect(store.ownEvents.map((e) => e.id)).toEqual(['ea', 'eab'])

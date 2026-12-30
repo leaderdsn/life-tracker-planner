@@ -180,8 +180,8 @@ export class LocalTransport implements SyncTransport {
     return Promise.resolve()
   }
 
-  ack(key: AlarmKey, by: DeviceRole): Promise<void> {
-    const ack = { by, at: Date.now() }
+  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']): Promise<void> {
+    const ack = { by, at: Date.now(), ...(credit ? { credit } : {}) }
     this.applyAck(key, ack)
     this.post({ t: 'ack', key, ack })
     return Promise.resolve()

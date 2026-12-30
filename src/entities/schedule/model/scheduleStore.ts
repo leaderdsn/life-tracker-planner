@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
 import { env } from '@/shared/config'
-import { databaseKey, parseIsoDate, toIsoDate } from '@/shared/lib'
+import { parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { createEmptySnapshot, GUEST_CACHE_KEY, PUSH_DELAY_MS, SCHEMA_VERSION, STORAGE_KEY, UNDO_TIMEOUT_MS } from '../config'
 import {
@@ -625,25 +625,6 @@ export const useScheduleStore = defineStore('schedule', () => {
     return occurrences(ownEvents.value, from, to)
   }
 
-  function toggleGuestCompletion(eventId: string, date: IsoDate, participantId = device.participantId) {
-    const pid = participantId
-    const now = new Date()
-    if (!pid || date !== toIsoDate(now)) return false
-    if (!isAdmin.value && (!isParticipant.value || pid !== device.participantId)) return false
-    const day = parseIsoDate(date)
-    const event = events.value.find((item) => item.id === eventId && item.participantIds.includes(pid))
-    if (!event) return false
-    const [occurrence] = occurrences([event], day, day)
-    if (!occurrence || occurrence.startAt > now.getTime()) return false
-    const existing = completionFor(eventId, date)
-    const key = databaseKey(pid)
-    if (existing?.status === 'done' && existing.guestBy !== key) return false
-    const next = completions.value.filter((c) => c.eventId !== eventId || c.date !== date)
-    if (existing?.status !== 'done') next.push({ eventId, date, status: 'done', guestBy: key })
-    commitCompletions(next)
-    return true
-  }
-
   function ownProgress(from: Date, to: Date, now = Date.now()): ProgressCounter {
     const id = device.participantId
     if (!id) return NO_PROGRESS
@@ -727,7 +708,6 @@ export const useScheduleStore = defineStore('schedule', () => {
     previewReschedule,
     applyReschedule,
     toggleCompletion,
-    toggleGuestCompletion,
     completionFor,
     updateSettings,
     undo,

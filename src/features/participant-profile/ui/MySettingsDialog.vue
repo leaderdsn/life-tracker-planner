@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { roomError, useRoomStore } from '@/entities/room'
+import { ACCESS_BADGES, AccessBadgeIcon, participantAccessBadges, roomError, useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
@@ -19,6 +19,8 @@ const rooms = useRoomStore()
 const error = ref('')
 
 const me = computed(() => (device.participantId ? store.participantById(device.participantId) : undefined))
+const permissions = computed(() => rooms.session?.role === 'participant'
+  ? participantAccessBadges(rooms.canEditAssigned, rooms.eventManagement) : [])
 
 async function leave() {
   if (rooms.enabled) {
@@ -55,6 +57,15 @@ async function leave() {
           @remove="store.updateOwnProfile(me.id, { avatar: undefined })"
         />
       </section>
+      <section v-if="permissions.length" aria-labelledby="my-permissions">
+        <h3 id="my-permissions" class="my-settings__title">Права участника</h3>
+        <ul class="my-settings__permissions">
+          <li v-for="permission in permissions" :key="permission">
+            <AccessBadgeIcon :badge="permission" aria-hidden="true" />
+            <span>{{ ACCESS_BADGES[permission].label }}</span>
+          </li>
+        </ul>
+      </section>
     </div>
     <Button class="my-settings__leave" label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="leave" />
     <p v-if="error" role="alert">{{ error }}</p>
@@ -63,4 +74,16 @@ async function leave() {
 
 <style lang="sass" scoped>
 @use './MySettingsDialog'
+
+.my-settings__permissions
+  display: grid
+  gap: .5rem
+  margin: 0
+  padding: 0
+  list-style: none
+
+  li
+    display: flex
+    align-items: center
+    gap: .5rem
 </style>

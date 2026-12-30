@@ -12,3 +12,7 @@ export function saveBlob(blob: Blob, name: string) {
   link.click()
   URL.revokeObjectURL(url)
 }
+
+export function downloadScheduleBackup(json: string) {
+  saveBlob(new Blob([json], { type: 'application/json' }), fileName('json'))
+}

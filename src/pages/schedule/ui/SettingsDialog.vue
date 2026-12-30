@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { useConfirm } from 'primevue/useconfirm'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { roomError, useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { WeatherSettings } from '@/features/guest-weather'
-import { ImportExportPanel } from '@/features/import-export'
+import { downloadScheduleBackup, ImportExportPanel } from '@/features/import-export'
 import { NotificationSettings } from '@/features/notifications'
-import { RoomDevices } from '@/features/room-access'
+import { ExpiredArchives, OwnedRoomPicker, RoomDevices } from '@/features/room-access'
 import { SectionVisibilitySettings } from '@/features/schedule-sections'
 import { SyncSettings } from '@/features/sync-settings'
 import { CalendarThemeSettings } from '@/features/toggle-theme'
@@ -21,10 +22,33 @@ const device = useDeviceStore()
 const router = useRouter()
 const confirm = useConfirm()
 const rooms = useRoomStore()
+const deleteOpen = ref(false)
+const deleteBusy = ref(false)
+const deleteError = ref('')
 
 async function logout() {
   try { await rooms.logout(); visible.value = false }
   catch (error) { window.alert(roomError(error)) }
+}
+
+async function deleteRoom() {
+  if (deleteBusy.value) return
+  deleteBusy.value = true
+  deleteError.value = ''
+  try { await rooms.deleteRoomAndLogout(); deleteOpen.value = false; visible.value = false }
+  catch (error) { deleteError.value = roomError(error) }
+  finally { deleteBusy.value = false }
+}
+
+function confirmDelete() {
+  deleteError.value = ''
+  deleteOpen.value = true
+}
+
+function saveRoomBackup() {
+  deleteError.value = ''
+  try { downloadScheduleBackup(store.exportJson()) }
+  catch { deleteError.value = 'Не удалось скачать копию расписания. Попробуйте ещё раз.' }
 }
 
 function switchUser() {
@@ -45,6 +69,10 @@ function switchUser() {
 <template>
   <AppDialog v-model:visible="visible" header="Настройки" wide>
     <div class="settings-dialog">
+      <section v-if="rooms.session?.role === 'admin' && rooms.session.owner" aria-labelledby="settings-owned-rooms">
+        <h3 id="settings-owned-rooms" class="settings-dialog__title">Мои комнаты</h3>
+        <OwnedRoomPicker />
+      </section>
       <section aria-labelledby="settings-theme">
         <h3 id="settings-theme" class="settings-dialog__title">Оформление</h3>
         <CalendarThemeSettings />
@@ -86,7 +114,23 @@ function switchUser() {
         <h3 id="settings-data" class="settings-dialog__title">Данные</h3>
         <ImportExportPanel />
       </section>
+      <section v-if="rooms.session?.role === 'admin' && rooms.session.owner" aria-labelledby="settings-delete-room">
+        <h3 id="settings-delete-room" class="settings-dialog__title">Удаление комнаты</h3>
+        <Button label="Удалить текущую комнату" icon="pi pi-trash" severity="danger" outlined @click="confirmDelete" />
+      </section>
+      <ExpiredArchives v-if="visible" />
     </div>
+  </AppDialog>
+
+  <AppDialog v-model:visible="deleteOpen" header="Удалить текущую комнату навсегда?" :busy="deleteBusy">
+    <p>Данные текущей комнаты будут удалены без возможности восстановления. После удаления вы выйдете из аккаунта.</p>
+    <p>Перед удалением можно скачать резервную копию расписания в JSON.</p>
+    <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+    <template #footer>
+      <Button label="Отмена" severity="secondary" :disabled="deleteBusy" @click="deleteOpen = false" />
+      <Button label="Скачать копию" icon="pi pi-download" severity="secondary" :disabled="deleteBusy" @click="saveRoomBackup" />
+      <Button label="Удалить и выйти" severity="danger" :loading="deleteBusy" @click="deleteRoom" />
+    </template>
   </AppDialog>
 </template>
 
