@@ -1,8 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="264" height="208" viewBox="0 0 264 208">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
-    <g stroke="#ffd999" opacity=".29"><circle cx="35" cy="43" r="11"/><path d="M30 33v-5h10v5m-5-5v-6m-10 21q10-8 20 0"/><circle cx="222" cy="139" r="10"/><path d="M218 130v-5h8v5m-4-5v-5m-8 20 8 5 8-5"/></g>
-    <path stroke="#e9f8ff" opacity=".3" d="M149 22v26m-11-20 22 13m0-13-22 13m11-14-4-3m4 3 4-3M64 140v24m-10-18 20 12m0-12-20 12m10-13-3-3m3 3 3-3"/>
-    <g transform="translate(202 38) rotate(24)" stroke="#ffbec4" opacity=".3"><path d="M-7 4a9 9 0 0 1 18 0v24h-5V4a4 4 0 0 0-8 0v2h-5Zm14 5 4-2m-5 10 5-2m-5 10 5-2"/></g>
-    <path stroke="#bce9cf" opacity=".34" d="m126 109 10-13h-6l12-16 12 16h-6l10 13h-12v7h-8v-7Zm-14 66 8-10h-5l10-13 10 13h-5l8 10h-10v6h-6v-6Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>new-year</title>
+  <defs>
+    <g id="bauble" stroke="#ffd999" stroke-width="1.6">
+      <circle r="11"/>
+      <path d="M-5-10v-5h10v5m-5-5v-6m-10 21q10-8 20 0"/>
+    </g>
+    <g id="snowflake" stroke="#e9f8ff" stroke-width="1.6">
+      <path d="M0-13v26m-11-20 22 13m0-13-22 13m11-14-4-3m4 3 4-3"/>
+    </g>
+    <g id="glass" transform="translate(-2 -10)" stroke="#ffbec4" stroke-width="1.6">
+      <path d="M-7 4a9 9 0 0 1 18 0v24h-5V4a4 4 0 0 0-8 0v2h-5Zm14 5 4-2m-5 10 5-2m-5 10 5-2"/>
+    </g>
+    <g id="tree" stroke="#bce9cf" stroke-width="1.6">
+      <path d="M0-24l9 12h-5l12 15h-6l11 14H-21l11-14h-6l12-15h-5Z"/>
+      <path d="M-4 17v8h8v-8"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#glass" transform="translate(869 205) rotate(-0.62) scale(0.75)" opacity="0.2"/>
+    <use href="#bauble" transform="translate(826 100) rotate(20.72) scale(0.82)" opacity="0.28"/>
+    <use href="#snowflake" transform="translate(798 173) rotate(0.18) scale(1.01)" opacity="0.28"/>
+    <use href="#tree" transform="translate(806 623) rotate(6.88) scale(1.17)" opacity="0.29"/>
+    <use href="#bauble" transform="translate(1402 614) rotate(11.72) scale(0.98)" opacity="0.24"/>
+    <use href="#tree" transform="translate(277 584) rotate(-2.25) scale(0.98)" opacity="0.28"/>
+    <use href="#snowflake" transform="translate(325 96) rotate(64.91) scale(1.13)" opacity="0.22"/>
+    <use href="#bauble" transform="translate(822 521) rotate(-24.47) scale(1.03)" opacity="0.2"/>
+    <use href="#bauble" transform="translate(1436 936) rotate(-10.81) scale(0.94)" opacity="0.24"/>
+    <use href="#snowflake" transform="translate(1333 716) rotate(252.45) scale(0.77)" opacity="0.29"/>
+    <use href="#glass" transform="translate(208 412) rotate(-7.44) scale(1.07)" opacity="0.22"/>
+    <use href="#glass" transform="translate(417 139) rotate(16.77) scale(1.18)" opacity="0.18"/>
+    <use href="#tree" transform="translate(1508 280) rotate(-6.22) scale(1.22)" opacity="0.2"/>
+    <use href="#snowflake" transform="translate(219 563) rotate(320.51) scale(0.91)" opacity="0.26"/>
+    <use href="#glass" transform="translate(949 821) rotate(0.58) scale(1.14)" opacity="0.22"/>
+    <use href="#bauble" transform="translate(872 491) rotate(-24.45) scale(0.79)" opacity="0.29"/>
+    <use href="#snowflake" transform="translate(1129 338) rotate(296.74) scale(0.79)" opacity="0.24"/>
+    <use href="#bauble" transform="translate(1325 284) rotate(9.32) scale(0.9)" opacity="0.19"/>
+    <use href="#glass" transform="translate(1327 496) rotate(21.37) scale(0.87)" opacity="0.29"/>
+    <use href="#glass" transform="translate(511 938) rotate(11.25) scale(0.92)" opacity="0.22"/>
+    <use href="#glass" transform="translate(1283 797) rotate(18.32) scale(1.16)" opacity="0.27"/>
+    <use href="#tree" transform="translate(969 499) rotate(4.15) scale(1.12)" opacity="0.2"/>
+    <use href="#snowflake" transform="translate(308 322) rotate(259.7) scale(0.8)" opacity="0.28"/>
+    <use href="#bauble" transform="translate(776 723) rotate(-13.21) scale(1.13)" opacity="0.3"/>
+    <use href="#tree" transform="translate(606 847) rotate(-0.49) scale(1.28)" opacity="0.21"/>
+    <use href="#tree" transform="translate(616 415) rotate(0.76) scale(1.26)" opacity="0.2"/>
+    <use href="#snowflake" transform="translate(865 54) rotate(312.99) scale(0.88)" opacity="0.27"/>
+    <use href="#snowflake" transform="translate(1041 655) rotate(56.37) scale(1.35)" opacity="0.22"/>
+    <use href="#glass" transform="translate(1487 104) rotate(-16.72) scale(0.82)" opacity="0.23"/>
+    <use href="#bauble" transform="translate(489 620) rotate(11.27) scale(1.03)" opacity="0.25"/>
+    <use href="#bauble" transform="translate(1051 717) rotate(12.62) scale(1.08)" opacity="0.27"/>
+    <use href="#tree" transform="translate(743 460) rotate(-4.92) scale(1.4)" opacity="0.22"/>
+    <use href="#snowflake" transform="translate(1324 147) rotate(224.38) scale(0.99)" opacity="0.23"/>
+    <use href="#snowflake" transform="translate(937 701) rotate(119.43) scale(1.12)" opacity="0.22"/>
+    <use href="#snowflake" transform="translate(106 552) rotate(130.6) scale(1.14)" opacity="0.21"/>
+    <use href="#glass" transform="translate(566 68) rotate(-0.52) scale(0.82)" opacity="0.31"/>
+    <use href="#bauble" transform="translate(1477 834) rotate(11.29) scale(1.16)" opacity="0.29"/>
+    <use href="#snowflake" transform="translate(484 790) rotate(26.39) scale(0.8)" opacity="0.21"/>
+    <use href="#tree" transform="translate(1464 636) rotate(8.02) scale(1.27)" opacity="0.28"/>
+    <use href="#bauble" transform="translate(1401 75) rotate(-12.26) scale(1.18)" opacity="0.26"/>
+    <use href="#bauble" transform="translate(1081 604) rotate(-14.79) scale(1.19)" opacity="0.24"/>
+    <use href="#snowflake" transform="translate(1048 319) rotate(296.07) scale(0.85)" opacity="0.24"/>
+    <use href="#tree" transform="translate(1345 370) rotate(0.64) scale(1.1)" opacity="0.2"/>
+    <use href="#bauble" transform="translate(1329 77) rotate(-19.3) scale(1.08)" opacity="0.21"/>
+    <use href="#bauble" transform="translate(926 304) rotate(-8.52) scale(1.22)" opacity="0.28"/>
+    <use href="#bauble" transform="translate(270 192) rotate(-6.88) scale(1.1)" opacity="0.22"/>
+    <use href="#snowflake" transform="translate(714 628) rotate(120.68) scale(1)" opacity="0.2"/>
+    <use href="#bauble" transform="translate(130 892) rotate(-23.82) scale(0.88)" opacity="0.22"/>
+    <use href="#glass" transform="translate(823 691) rotate(-14.11) scale(1.12)" opacity="0.27"/>
+    <use href="#glass" transform="translate(101 56) rotate(18.49) scale(0.95)" opacity="0.19"/>
+    <use href="#snowflake" transform="translate(695 75) rotate(297.52) scale(0.87)" opacity="0.27"/>
+    <use href="#snowflake" transform="translate(58 595) rotate(73.65) scale(0.83)" opacity="0.26"/>
+    <use href="#bauble" transform="translate(447 348) rotate(-22.9) scale(0.88)" opacity="0.23"/>
+    <use href="#bauble" transform="translate(1031 900) rotate(-14.2) scale(0.95)" opacity="0.19"/>
+    <use href="#glass" transform="translate(1054 510) rotate(10.47) scale(0.82)" opacity="0.19"/>
+    <use href="#bauble" transform="translate(1063 838) rotate(-10.44) scale(0.89)" opacity="0.32"/>
+    <use href="#bauble" transform="translate(141 498) rotate(-0.28) scale(1.33)" opacity="0.31"/>
+    <use href="#tree" transform="translate(1095 226) rotate(-6.39) scale(1.42)" opacity="0.24"/>
+    <use href="#tree" transform="translate(1127 753) rotate(-4.54) scale(1.2)" opacity="0.21"/>
+    <use href="#glass" transform="translate(688 920) rotate(8.78) scale(0.78)" opacity="0.27"/>
+    <use href="#tree" transform="translate(506 275) rotate(2.04) scale(1.34)" opacity="0.29"/>
+    <use href="#glass" transform="translate(1479 467) rotate(6.29) scale(1.09)" opacity="0.24"/>
+    <use href="#snowflake" transform="translate(698 222) rotate(327.61) scale(0.94)" opacity="0.24"/>
+    <use href="#tree" transform="translate(91 812) rotate(5.58) scale(1.24)" opacity="0.29"/>
+    <use href="#snowflake" transform="translate(1275 304) rotate(278.81) scale(0.91)" opacity="0.19"/>
+    <use href="#bauble" transform="translate(178 220) rotate(13.23) scale(1.04)" opacity="0.25"/>
+    <use href="#snowflake" transform="translate(1255 938) rotate(67.12) scale(0.82)" opacity="0.28"/>
+    <use href="#snowflake" transform="translate(203 360) rotate(117.22) scale(0.82)" opacity="0.17"/>
+    <use href="#glass" transform="translate(1423 845) rotate(10.48) scale(0.91)" opacity="0.3"/>
+    <use href="#bauble" transform="translate(362 640) rotate(-1.19) scale(0.84)" opacity="0.2"/>
+    <use href="#bauble" transform="translate(1439 312) rotate(16.83) scale(1.32)" opacity="0.25"/>
+    <use href="#tree" transform="translate(97 377) rotate(-8.1) scale(1.17)" opacity="0.17"/>
+    <use href="#tree" transform="translate(188 621) rotate(6.86) scale(1.12)" opacity="0.24"/>
+    <use href="#bauble" transform="translate(1187 427) rotate(22.97) scale(1.21)" opacity="0.23"/>
+    <use href="#bauble" transform="translate(397 410) rotate(-22.64) scale(1.14)" opacity="0.24"/>
+    <use href="#snowflake" transform="translate(1541 332) rotate(72.68) scale(0.79)" opacity="0.17"/>
+    <use href="#glass" transform="translate(470 690) rotate(1.15) scale(0.73)" opacity="0.19"/>
+    <use href="#glass" transform="translate(1248 539) rotate(-18.71) scale(1.09)" opacity="0.25"/>
+    <use href="#snowflake" transform="translate(1222 763) rotate(65.67) scale(0.74)" opacity="0.18"/>
+    <use href="#bauble" transform="translate(94 713) rotate(-16.07) scale(1.05)" opacity="0.23"/>
+    <use href="#tree" transform="translate(688 139) rotate(7.13) scale(1.03)" opacity="0.2"/>
+    <use href="#glass" transform="translate(917 77) rotate(-0.33) scale(1.12)" opacity="0.2"/>
+    <use href="#snowflake" transform="translate(537 111) rotate(314.28) scale(0.75)" opacity="0.24"/>
+    <use href="#tree" transform="translate(968 156) rotate(-4.44) scale(1.05)" opacity="0.23"/>
+    <use href="#snowflake" transform="translate(1445 750) rotate(16.1) scale(0.9)" opacity="0.28"/>
+    <use href="#bauble" transform="translate(256 472) rotate(9.21) scale(0.81)" opacity="0.2"/>
+    <use href="#snowflake" transform="translate(1030 238) rotate(325.68) scale(0.97)" opacity="0.25"/>
+    <use href="#tree" transform="translate(771 917) rotate(-8.44) scale(1.46)" opacity="0.3"/>
+    <use href="#tree" transform="translate(797 786) rotate(7.89) scale(0.91)" opacity="0.29"/>
+    <use href="#glass" transform="translate(546 159) rotate(-20.52) scale(1.13)" opacity="0.28"/>
+    <use href="#snowflake" transform="translate(994 373) rotate(113.61) scale(1.19)" opacity="0.27"/>
+    <use href="#glass" transform="translate(167 291) rotate(4.6) scale(1.18)" opacity="0.22"/>
+    <use href="#tree" transform="translate(771 381) rotate(-8.51) scale(1.29)" opacity="0.23"/>
+    <use href="#snowflake" transform="translate(612 499) rotate(11.22) scale(0.89)" opacity="0.23"/>
+    <use href="#snowflake" transform="translate(393 520) rotate(267.61) scale(0.88)" opacity="0.27"/>
+    <use href="#snowflake" transform="translate(684 678) rotate(165.61) scale(0.71)" opacity="0.22"/>
+    <use href="#snowflake" transform="translate(900 896) rotate(257.23) scale(1.25)" opacity="0.29"/>
+    <use href="#bauble" transform="translate(404 690) rotate(15.53) scale(1.02)" opacity="0.25"/>
   </g>
 </svg>

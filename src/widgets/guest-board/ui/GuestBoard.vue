@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, toValue, watch } from 'vue'
 
-import { alarmKey, eventStatus, initialLabels, occurrences, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
+import { alarmKey, eventStatus, guestWeekResults, initialLabels, occurrences, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import type { Occurrence, Participant } from '@/entities/schedule'
 import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { GuestWeather } from '@/features/guest-weather'
 import { SyncBadge } from '@/features/sync-settings'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
-import { parseIsoDate, toIsoDate } from '@/shared/lib'
+import { databaseKey, parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { useAlarmSound } from '../model/useAlarmSound'
 import { useIdleReturn } from '../model/useIdleReturn'
@@ -67,6 +67,11 @@ onUnmounted(() => resizeObserver?.disconnect())
 watch(pageCount, (count) => { page.value = Math.min(page.value, count - 1) })
 
 const todayIso = computed(() => toIsoDate(new Date(now.value)))
+const weekly = computed(() => guestWeekResults(parseIsoDate(todayIso.value), store.sortedParticipants, store.completions))
+const winnerNames = computed(() => {
+  const names = weekly.value.winners.map(({ participant }) => participant.name)
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}` : names[0] ?? ''
+})
 const dayOccurrences = computed(() => {
   const day = parseIsoDate(todayIso.value)
   return occurrences(store.isParticipant ? store.ownEvents : store.events, day, day)
@@ -82,15 +87,20 @@ const date = computed(() => {
   return text.charAt(0).toUpperCase() + text.slice(1)
 })
 
-function toItem(occ: Occurrence, among: Occurrence[]): BoardItem {
+function toItem(occ: Occurrence, among: Occurrence[], participantId?: string): BoardItem {
   const key = alarmKey(occ.event.id, occ.date)
   const ringing = ringingKeys.value.has(key)
+  const mark = store.completionFor(occ.event.id, occ.date)
+  const markedForParticipant = !!participantId && mark?.status === 'done' && mark.guestBy === databaseKey(participantId)
+  const canMarkInColumn = !!participantId && (store.isAdmin || (store.isParticipant && participantId === device.participantId))
   return {
     key,
     occ,
     status: eventStatus(occ, among, now.value),
     ringing,
     seen: !ringing && key in sync.acks,
+    markedForParticipant,
+    canMark: canMarkInColumn && occ.date === todayIso.value && occ.startAt <= now.value && (mark?.status !== 'done' || markedForParticipant),
     participants: people.value.filter((participant) => occ.event.participantIds.includes(participant.id)),
   }
 }
@@ -98,7 +108,7 @@ function toItem(occ: Occurrence, among: Occurrence[]): BoardItem {
 const columns = computed(() => {
   return visiblePeople.value.map((participant: Participant) => {
     const own = dayOccurrences.value.filter((occ) => occ.event.participantIds.includes(participant.id))
-    return { participant, items: own.map((occ) => toItem(occ, own)) }
+    return { participant, items: own.map((occ) => toItem(occ, own, participant.id)) }
   })
 })
 
@@ -185,6 +195,17 @@ function dismiss(key: string) {
       <GuestWeather />
     </div>
 
+    <details v-if="weekly.winners.length" class="guest-board__weekly">
+      <summary>
+        <i class="pi pi-trophy" aria-hidden="true" />
+        Итоги недели ({{ alarmDateFormat.format(weekly.start) }} — {{ alarmDateFormat.format(weekly.last) }}): {{ winnerNames }}. Поздравляем!
+        <strong>Отметок у лидеров: {{ weekly.winners[0]?.count }}</strong>
+      </summary>
+      <ul>
+        <li v-for="{ participant, count } in weekly.scores" :key="participant.id">{{ participant.name }} — {{ count }}</li>
+      </ul>
+    </details>
+
     <div v-if="!store.isParticipant" class="guest-board__navigation">
       <ParticipantBar
         :participants="people"
@@ -227,6 +248,7 @@ function dismiss(key: string) {
         :wide="viewedParticipantId !== 'all'"
         :labels="labels"
         @dismiss="dismiss"
+        @mark="store.toggleGuestCompletion"
       />
     </main>
   </div>
@@ -234,4 +256,20 @@ function dismiss(key: string) {
 
 <style lang="sass" scoped>
 @use './GuestBoard'
+
+.guest-board__weekly
+  padding: .6rem .85rem
+  border: 1px solid var(--app-border)
+  border-radius: .75rem
+  background: var(--app-surface)
+  color: var(--app-ink)
+
+  summary
+    cursor: pointer
+
+  strong
+    margin-inline-start: .5rem
+
+  ul
+    margin-block: .5rem 0
 </style>

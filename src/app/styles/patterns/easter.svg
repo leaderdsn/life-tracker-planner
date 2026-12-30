@@ -1,23 +1,152 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="230" height="181" viewBox="0 0 230 181">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
-    <g stroke="#ffe1be" opacity=".38">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>easter</title>
+  <defs>
+    <g id="egg-a" transform="translate(-44 -44)" stroke="#ffe1be" stroke-width="1.6">
       <path d="M59 49c0 9-6 15-15 15s-15-6-15-15c0-10 8-26 15-26s15 16 15 26Z"/>
       <path d="m35 37 4 3 5-3 5 3 4-3M30 46l7 5 7-5 7 5 7-5M33 55q11 7 22 0"/>
       <path d="M44 30h.1m-7 14h.1m14 0h.1"/>
     </g>
-    <g stroke="#f7ead0" opacity=".37">
+    <g id="egg-b" transform="translate(-171 -131)" stroke="#ffdaed" stroke-width="1.6">
+      <path d="M186 136c0 9-6 15-15 15s-15-6-15-15c0-10 8-25 15-25s15 15 15 25Z"/>
+      <path d="M159 127q12 4 24 0m-26 12q14 6 28 0m-20-5 6-4 6 4-6 4Zm6-16h.1m-6 27h.1m12 0h.1"/>
+    </g>
+    <g id="kulich" transform="translate(-166 -51)" stroke="#f7ead0" stroke-width="1.6">
       <path d="M148 42q-3-7 4-10c4-10 23-10 28 0q7 3 4 10l-2 24h-32Z"/>
       <path d="M148 42q3-3 6 0t6 0 6 0 6 0 6 0 6 0m-31 6v11m7-8v10m13-10v10m6-13v11m-34 7h42"/>
       <path d="m157 33 2-1m6 3 2-2m6 1 2 1"/>
     </g>
-    <g stroke="#ffdaed" opacity=".35">
-      <path d="M186 136c0 9-6 15-15 15s-15-6-15-15c0-10 8-25 15-25s15 15 15 25Z"/>
-      <path d="M159 127q12 4 24 0m-26 12q14 6 28 0m-20-5 6-4 6 4-6 4Zm6-16h.1m-6 27h.1m12 0h.1"/>
-    </g>
-    <g stroke="#ffe1be" opacity=".31">
+    <g id="basket" transform="translate(-62 -133)" stroke="#ffe1be" stroke-width="1.6">
       <path d="M48 143l7-25 16-6 14 31-19 5Zm7-25 15 1 1-7m-1 7-4 29m-22-5 22 8 23-7"/>
       <path d="M56 126v12m-4-8h8m14 4 4 1m-3 4 4 1"/>
     </g>
-    <path stroke="#ffdaed" opacity=".26" d="M101 67v8m-4-4h8m11 56v8m-4-4h8M209 91v8m-4-4h8"/>
+    <g id="spark" stroke="#ffdaed" stroke-width="1.6">
+      <path d="M0-5v10m-5-5h10"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#kulich" transform="translate(1127 791) rotate(-15.35) scale(1.05)" opacity="0.24"/>
+    <use href="#spark" transform="translate(661 740) rotate(21.28) scale(0.99)" opacity="0.2"/>
+    <use href="#spark" transform="translate(1060 145) rotate(19.35) scale(1.05)" opacity="0.24"/>
+    <use href="#basket" transform="translate(464 314) rotate(-7.06) scale(1.02)" opacity="0.25"/>
+    <use href="#egg-a" transform="translate(683 351) rotate(-17.39) scale(0.8)" opacity="0.28"/>
+    <use href="#egg-b" transform="translate(967 136) rotate(-0.32) scale(0.95)" opacity="0.27"/>
+    <use href="#egg-a" transform="translate(273 640) rotate(-21.33) scale(1.2)" opacity="0.32"/>
+    <use href="#egg-b" transform="translate(94 715) rotate(18.91) scale(1.08)" opacity="0.31"/>
+    <use href="#egg-b" transform="translate(710 239) rotate(-22.3) scale(0.77)" opacity="0.35"/>
+    <use href="#kulich" transform="translate(330 914) rotate(3.03) scale(0.98)" opacity="0.31"/>
+    <use href="#basket" transform="translate(1219 732) rotate(4.26) scale(1.14)" opacity="0.25"/>
+    <use href="#egg-a" transform="translate(433 519) rotate(-2.55) scale(1.15)" opacity="0.29"/>
+    <use href="#basket" transform="translate(1227 551) rotate(-5.22) scale(1.23)" opacity="0.23"/>
+    <use href="#egg-a" transform="translate(424 844) rotate(-14.94) scale(1.17)" opacity="0.33"/>
+    <use href="#egg-a" transform="translate(932 251) rotate(17.71) scale(1.01)" opacity="0.26"/>
+    <use href="#spark" transform="translate(1216 54) rotate(17.03) scale(1.21)" opacity="0.23"/>
+    <use href="#egg-a" transform="translate(546 751) rotate(-19.69) scale(0.85)" opacity="0.29"/>
+    <use href="#spark" transform="translate(522 594) rotate(-31.07) scale(0.75)" opacity="0.24"/>
+    <use href="#spark" transform="translate(52 582) rotate(-43.64) scale(0.96)" opacity="0.23"/>
+    <use href="#egg-b" transform="translate(1495 802) rotate(10.91) scale(0.95)" opacity="0.28"/>
+    <use href="#basket" transform="translate(1133 283) rotate(6.7) scale(1.1)" opacity="0.33"/>
+    <use href="#basket" transform="translate(307 423) rotate(-11.4) scale(1.18)" opacity="0.24"/>
+    <use href="#egg-a" transform="translate(245 403) rotate(23.31) scale(0.98)" opacity="0.36"/>
+    <use href="#spark" transform="translate(1439 251) rotate(-1.11) scale(1.27)" opacity="0.22"/>
+    <use href="#egg-b" transform="translate(364 478) rotate(10.3) scale(0.91)" opacity="0.31"/>
+    <use href="#kulich" transform="translate(882 173) rotate(16.21) scale(1.23)" opacity="0.27"/>
+    <use href="#spark" transform="translate(1549 147) rotate(33.07) scale(1.04)" opacity="0.28"/>
+    <use href="#egg-a" transform="translate(163 260) rotate(-28.8) scale(1.28)" opacity="0.27"/>
+    <use href="#egg-b" transform="translate(259 264) rotate(28.07) scale(1.25)" opacity="0.25"/>
+    <use href="#egg-a" transform="translate(315 314) rotate(-27.22) scale(1.08)" opacity="0.26"/>
+    <use href="#egg-b" transform="translate(1375 219) rotate(-24.25) scale(0.87)" opacity="0.31"/>
+    <use href="#egg-a" transform="translate(1015 725) rotate(-24.39) scale(1.01)" opacity="0.29"/>
+    <use href="#egg-a" transform="translate(657 533) rotate(-22.23) scale(1.28)" opacity="0.27"/>
+    <use href="#basket" transform="translate(581 567) rotate(-14.92) scale(1.06)" opacity="0.25"/>
+    <use href="#egg-a" transform="translate(1189 839) rotate(-15.41) scale(0.97)" opacity="0.3"/>
+    <use href="#kulich" transform="translate(1150 645) rotate(14.49) scale(0.98)" opacity="0.27"/>
+    <use href="#basket" transform="translate(972 794) rotate(-14.15) scale(1.09)" opacity="0.32"/>
+    <use href="#spark" transform="translate(766 604) rotate(-9.62) scale(0.94)" opacity="0.21"/>
+    <use href="#egg-b" transform="translate(1354 75) rotate(-27.49) scale(0.96)" opacity="0.26"/>
+    <use href="#basket" transform="translate(232 526) rotate(6.21) scale(0.96)" opacity="0.32"/>
+    <use href="#egg-b" transform="translate(413 753) rotate(6.68) scale(0.9)" opacity="0.25"/>
+    <use href="#spark" transform="translate(1481 834) rotate(31.78) scale(0.94)" opacity="0.23"/>
+    <use href="#spark" transform="translate(692 777) rotate(27.39) scale(1.23)" opacity="0.2"/>
+    <use href="#egg-b" transform="translate(86 871) rotate(-1.27) scale(1.24)" opacity="0.3"/>
+    <use href="#kulich" transform="translate(1477 705) rotate(5.35) scale(0.84)" opacity="0.29"/>
+    <use href="#egg-b" transform="translate(619 625) rotate(-12.02) scale(0.92)" opacity="0.25"/>
+    <use href="#egg-b" transform="translate(1304 143) rotate(27.95) scale(0.88)" opacity="0.35"/>
+    <use href="#spark" transform="translate(1378 564) rotate(25.09) scale(1.24)" opacity="0.26"/>
+    <use href="#kulich" transform="translate(408 699) rotate(1.67) scale(0.98)" opacity="0.32"/>
+    <use href="#kulich" transform="translate(1276 239) rotate(-8.14) scale(1.01)" opacity="0.35"/>
+    <use href="#kulich" transform="translate(1005 208) rotate(-9.65) scale(1.07)" opacity="0.34"/>
+    <use href="#spark" transform="translate(718 185) rotate(6.16) scale(1.06)" opacity="0.22"/>
+    <use href="#egg-b" transform="translate(762 75) rotate(-2.76) scale(1.29)" opacity="0.32"/>
+    <use href="#spark" transform="translate(550 693) rotate(38.06) scale(1.01)" opacity="0.26"/>
+    <use href="#kulich" transform="translate(814 684) rotate(-5.33) scale(1.25)" opacity="0.31"/>
+    <use href="#kulich" transform="translate(1054 838) rotate(-14.62) scale(1.17)" opacity="0.37"/>
+    <use href="#spark" transform="translate(1065 755) rotate(-35.44) scale(1.05)" opacity="0.17"/>
+    <use href="#spark" transform="translate(1290 801) rotate(-9.39) scale(1.05)" opacity="0.27"/>
+    <use href="#kulich" transform="translate(744 824) rotate(4.75) scale(1.03)" opacity="0.26"/>
+    <use href="#egg-b" transform="translate(756 884) rotate(24.27) scale(1.08)" opacity="0.24"/>
+    <use href="#egg-a" transform="translate(588 293) rotate(16.45) scale(0.88)" opacity="0.26"/>
+    <use href="#kulich" transform="translate(673 108) rotate(6.07) scale(1.15)" opacity="0.3"/>
+    <use href="#egg-a" transform="translate(931 641) rotate(-14.81) scale(0.78)" opacity="0.26"/>
+    <use href="#basket" transform="translate(402 62) rotate(-0.87) scale(0.78)" opacity="0.26"/>
+    <use href="#spark" transform="translate(963 304) rotate(-32.49) scale(1.1)" opacity="0.2"/>
+    <use href="#spark" transform="translate(365 54) rotate(37.78) scale(0.78)" opacity="0.2"/>
+    <use href="#spark" transform="translate(144 801) rotate(-7.89) scale(0.93)" opacity="0.21"/>
+    <use href="#spark" transform="translate(96 916) rotate(22.12) scale(1.27)" opacity="0.19"/>
+    <use href="#egg-a" transform="translate(1410 533) rotate(11.59) scale(1.09)" opacity="0.29"/>
+    <use href="#kulich" transform="translate(574 803) rotate(10.19) scale(0.8)" opacity="0.28"/>
+    <use href="#spark" transform="translate(182 427) rotate(36.05) scale(1.28)" opacity="0.26"/>
+    <use href="#egg-a" transform="translate(907 870) rotate(-5.69) scale(1.27)" opacity="0.37"/>
+    <use href="#spark" transform="translate(837 870) rotate(30.3) scale(1.06)" opacity="0.21"/>
+    <use href="#egg-b" transform="translate(962 697) rotate(-10.63) scale(1.18)" opacity="0.31"/>
+    <use href="#kulich" transform="translate(153 762) rotate(15.92) scale(0.83)" opacity="0.29"/>
+    <use href="#spark" transform="translate(1218 445) rotate(42.02) scale(0.78)" opacity="0.17"/>
+    <use href="#spark" transform="translate(515 194) rotate(-17.74) scale(1.23)" opacity="0.28"/>
+    <use href="#spark" transform="translate(1452 884) rotate(-18.86) scale(1.24)" opacity="0.17"/>
+    <use href="#spark" transform="translate(150 336) rotate(11.88) scale(1.04)" opacity="0.19"/>
+    <use href="#egg-a" transform="translate(525 110) rotate(21.83) scale(0.94)" opacity="0.33"/>
+    <use href="#egg-a" transform="translate(1477 319) rotate(15.46) scale(1.19)" opacity="0.38"/>
+    <use href="#egg-b" transform="translate(172 66) rotate(-5.53) scale(0.91)" opacity="0.29"/>
+    <use href="#egg-a" transform="translate(108 801) rotate(10.87) scale(1.06)" opacity="0.38"/>
+    <use href="#egg-a" transform="translate(363 232) rotate(-7.71) scale(1.35)" opacity="0.35"/>
+    <use href="#basket" transform="translate(72 389) rotate(3.89) scale(1.18)" opacity="0.27"/>
+    <use href="#egg-b" transform="translate(732 718) rotate(-13.79) scale(1.32)" opacity="0.28"/>
+    <use href="#basket" transform="translate(176 937) rotate(13.72) scale(1)" opacity="0.32"/>
+    <use href="#basket" transform="translate(414 137) rotate(-9.12) scale(0.81)" opacity="0.26"/>
+    <use href="#egg-a" transform="translate(100 313) rotate(-25.11) scale(1.07)" opacity="0.25"/>
+    <use href="#spark" transform="translate(332 754) rotate(3.39) scale(0.86)" opacity="0.17"/>
+    <use href="#egg-a" transform="translate(1314 620) rotate(-23.48) scale(1.02)" opacity="0.33"/>
+    <use href="#spark" transform="translate(1224 486) rotate(-7.59) scale(1.08)" opacity="0.27"/>
+    <use href="#kulich" transform="translate(706 641) rotate(-4.34) scale(1.09)" opacity="0.37"/>
+    <use href="#egg-a" transform="translate(620 729) rotate(13.87) scale(1.19)" opacity="0.35"/>
+    <use href="#egg-a" transform="translate(92 174) rotate(7.14) scale(0.87)" opacity="0.31"/>
+    <use href="#egg-b" transform="translate(1194 116) rotate(10.33) scale(0.91)" opacity="0.31"/>
+    <use href="#egg-b" transform="translate(203 332) rotate(23.86) scale(0.78)" opacity="0.32"/>
+    <use href="#spark" transform="translate(1403 182) rotate(-33.45) scale(0.76)" opacity="0.18"/>
+    <use href="#basket" transform="translate(650 288) rotate(-9.69) scale(1.17)" opacity="0.24"/>
+    <use href="#basket" transform="translate(1415 940) rotate(-8.43) scale(0.81)" opacity="0.22"/>
+    <use href="#egg-a" transform="translate(1423 370) rotate(-1.83) scale(0.99)" opacity="0.38"/>
+    <use href="#kulich" transform="translate(1329 893) rotate(-14.99) scale(1.06)" opacity="0.36"/>
+    <use href="#spark" transform="translate(822 632) rotate(-41.95) scale(0.94)" opacity="0.27"/>
+    <use href="#spark" transform="translate(772 783) rotate(44.44) scale(0.73)" opacity="0.28"/>
+    <use href="#kulich" transform="translate(1303 746) rotate(-11.56) scale(0.9)" opacity="0.25"/>
+    <use href="#spark" transform="translate(1181 196) rotate(-2.15) scale(1.07)" opacity="0.21"/>
+    <use href="#kulich" transform="translate(804 557) rotate(-5.19) scale(1.29)" opacity="0.26"/>
+    <use href="#spark" transform="translate(336 513) rotate(-42.47) scale(0.76)" opacity="0.23"/>
+    <use href="#kulich" transform="translate(224 746) rotate(-4.49) scale(0.97)" opacity="0.32"/>
+    <use href="#kulich" transform="translate(1022 99) rotate(-0.27) scale(1.23)" opacity="0.25"/>
+    <use href="#kulich" transform="translate(1214 249) rotate(-5.53) scale(0.94)" opacity="0.29"/>
+    <use href="#basket" transform="translate(657 926) rotate(-0.54) scale(1.12)" opacity="0.28"/>
+    <use href="#egg-b" transform="translate(68 461) rotate(-24.78) scale(1.03)" opacity="0.36"/>
+    <use href="#egg-b" transform="translate(575 501) rotate(11.87) scale(0.92)" opacity="0.25"/>
+    <use href="#basket" transform="translate(208 861) rotate(3.91) scale(1.28)" opacity="0.29"/>
+    <use href="#spark" transform="translate(1070 241) rotate(15.88) scale(0.83)" opacity="0.22"/>
+    <use href="#egg-a" transform="translate(1425 856) rotate(27.39) scale(1.05)" opacity="0.38"/>
+    <use href="#egg-b" transform="translate(1215 635) rotate(-28.01) scale(1.02)" opacity="0.34"/>
+    <use href="#egg-b" transform="translate(281 181) rotate(14.56) scale(1.01)" opacity="0.29"/>
+    <use href="#spark" transform="translate(395 597) rotate(13.31) scale(0.97)" opacity="0.22"/>
+    <use href="#basket" transform="translate(884 461) rotate(9.53) scale(1.18)" opacity="0.24"/>
+    <use href="#kulich" transform="translate(1386 461) rotate(3.51) scale(0.95)" opacity="0.3"/>
+    <use href="#basket" transform="translate(694 482) rotate(-2.6) scale(0.96)" opacity="0.33"/>
+    <use href="#egg-b" transform="translate(958 393) rotate(2.41) scale(0.97)" opacity="0.36"/>
   </g>
 </svg>

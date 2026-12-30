@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { roomError, useRoomStore } from '@/entities/room'
 import { useScheduleStore } from '@/entities/schedule'
@@ -16,6 +16,15 @@ const emailLoaded = ref(false)
 const managementLoaded = ref(false)
 const management = ref<typeof rooms.eventManagement>(null)
 const error = ref('')
+const isOwnerProfile = computed(() => {
+  const session = rooms.session
+  return emailLoaded.value && grantedEmail.value.trim() !== '' && session?.role === 'admin' && session.owner &&
+    grantedEmail.value.trim().toLowerCase() === session.email.trim().toLowerCase()
+})
+const permissionsLocked = computed(() => {
+  const session = rooms.session
+  return isOwnerProfile.value || (session?.role === 'admin' && session.owner && !emailLoaded.value)
+})
 
 function showError(reason: unknown) { error.value = roomError(reason) }
 
@@ -44,56 +53,70 @@ async function act(action: () => Promise<void>) {
 }
 
 function toggleOwn(on: boolean) {
+  if (permissionsLocked.value) return
   const id = props.participantId
   return act(async () => {
     if (on) await schedule.prepareRoomEvents()
     await rooms.setEventManagement(id, on ? 'own' : null)
   })
 }
+
+function toggleEdit(on: boolean) {
+  if (permissionsLocked.value) return
+  return act(() => rooms.setEditor(props.participantId, on))
+}
+
+function toggleLeave(on: boolean) {
+  if (permissionsLocked.value) return
+  return act(() => rooms.setEventManagement(props.participantId, on ? 'own-and-leave' : 'own'))
+}
 </script>
 
 <template>
   <section class="participant-permissions" aria-label="Права участника">
     <h3>Права участника</h3>
-    <div v-if="loaded" class="participant-permissions__row">
-      <label for="participant-event-edit">Редактировать назначенные занятия</label>
-      <ToggleSwitch
-        input-id="participant-event-edit"
-        :model-value="allowed"
-        :disabled="busy"
-        @update:model-value="act(() => rooms.setEditor(participantId, $event))"
-      />
-    </div>
-    <p class="participant-permissions__hint">Редактирование не даёт прав на создание, удаление и изменение состава участников.</p>
-    <div v-if="managementLoaded" class="participant-permissions__row">
-      <label for="participant-event-own">Создавать и удалять свои занятия</label>
-      <ToggleSwitch input-id="participant-event-own" :model-value="management !== null" :disabled="busy" @update:model-value="toggleOwn" />
-    </div>
-    <div v-if="managementLoaded && management !== null" class="participant-permissions__row">
-      <label for="participant-event-leave">Исключать себя из общих занятий</label>
-      <ToggleSwitch
-        input-id="participant-event-leave"
-        :model-value="management === 'own-and-leave'"
-        :disabled="busy"
-        @update:model-value="act(() => rooms.setEventManagement(participantId, $event ? 'own-and-leave' : 'own'))"
-      />
-    </div>
-    <form v-if="emailLoaded" @submit.prevent="act(() => rooms.setAdministrator(participantId, email))">
-      <label for="participant-admin-email">Email соадминистратора</label>
-      <InputText id="participant-admin-email" v-model="email" type="email" required maxlength="254" autocomplete="off" />
-      <p class="participant-permissions__hint">Соадминистратор входит с кодом комнаты и подтверждённым email. Он может управлять расписанием, участниками и устройствами.</p>
-      <div class="participant-permissions__row">
-        <Button type="submit" :label="grantedEmail ? 'Обновить email' : 'Назначить соадминистратором'" :loading="busy" />
-        <Button
-          v-if="grantedEmail"
-          type="button"
-          label="Отозвать права администратора"
-          severity="secondary"
+    <p v-if="isOwnerProfile">Полные права владельца комнаты</p>
+    <template v-else-if="!permissionsLocked">
+      <div v-if="loaded" class="participant-permissions__row">
+        <label for="participant-event-edit">Редактировать назначенные занятия</label>
+        <ToggleSwitch
+          input-id="participant-event-edit"
+          :model-value="allowed"
           :disabled="busy"
-          @click="act(() => rooms.setAdministrator(participantId, null))"
+          @update:model-value="toggleEdit"
         />
       </div>
-    </form>
+      <p class="participant-permissions__hint">Редактирование не даёт прав на создание, удаление и изменение состава участников.</p>
+      <div v-if="managementLoaded" class="participant-permissions__row">
+        <label for="participant-event-own">Создавать и удалять свои занятия</label>
+        <ToggleSwitch input-id="participant-event-own" :model-value="management !== null" :disabled="busy" @update:model-value="toggleOwn" />
+      </div>
+      <div v-if="managementLoaded && management !== null" class="participant-permissions__row">
+        <label for="participant-event-leave">Исключать себя из общих занятий</label>
+        <ToggleSwitch
+          input-id="participant-event-leave"
+          :model-value="management === 'own-and-leave'"
+          :disabled="busy"
+          @update:model-value="toggleLeave"
+        />
+      </div>
+      <form v-if="emailLoaded" @submit.prevent="act(() => rooms.setAdministrator(participantId, email))">
+        <label for="participant-admin-email">Email соадминистратора</label>
+        <InputText id="participant-admin-email" v-model="email" type="email" required maxlength="254" autocomplete="off" />
+        <p class="participant-permissions__hint">Соадминистратор входит с кодом комнаты и подтверждённым email. Он может управлять расписанием, участниками и устройствами. Если это ваш профиль участника, укажите email владельца комнаты, чтобы на аватаре появилась корона.</p>
+        <div class="participant-permissions__row">
+          <Button type="submit" :label="grantedEmail ? 'Обновить email' : 'Назначить соадминистратором'" :loading="busy" />
+          <Button
+            v-if="grantedEmail"
+            type="button"
+            label="Отозвать права администратора"
+            severity="secondary"
+            :disabled="busy"
+            @click="act(() => rooms.setAdministrator(participantId, null))"
+          />
+        </div>
+      </form>
+    </template>
     <p v-if="error" role="alert">{{ error }}</p>
   </section>
 </template>

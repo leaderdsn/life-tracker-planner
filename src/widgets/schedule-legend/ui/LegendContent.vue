@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { ACCESS_BADGES, AccessBadgeIcon } from '@/entities/room'
+import type { AccessBadge } from '@/entities/room'
 import { EventChip, initialLabels, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import type { Participant, ScheduleEvent } from '@/entities/schedule'
 import { GuestEventCard } from '@/features/guest-alarm'
 import { Avatar } from '@/shared/ui'
 
 import LegendRow from './LegendRow.vue'
+import LegendSection from './LegendSection.vue'
 
 const store = useScheduleStore()
 const device = useDeviceStore()
@@ -41,12 +44,12 @@ const shared = computed(() => (everyone.value.length > 1 ? everyone.value.slice(
 const showGuest = computed(() => device.role === 'admin')
 const noop = () => undefined
 const SHARED_NOTE = 'Два значка рядом: общее занятие нескольких участников'
+const accessBadges = Object.keys(ACCESS_BADGES) as AccessBadge[]
 </script>
 
 <template>
   <div class="legend">
-    <section class="legend__group" aria-labelledby="legend-people">
-      <h3 id="legend-people" class="legend__heading">Участники</h3>
+    <LegendSection section="people" title="Участники">
       <ul class="legend__list">
         <li v-for="p in people" :key="p.id" class="legend__person">
           <Avatar :name="p.name" :color="p.color" :src="p.avatar" :label="labels[p.id]" size="md" />
@@ -59,10 +62,17 @@ const SHARED_NOTE = 'Два значка рядом: общее занятие �
           <span class="legend__note" :title="SHARED_NOTE">{{ SHARED_NOTE }}</span>
         </li>
       </ul>
-    </section>
+    </LegendSection>
 
-    <section class="legend__group" aria-labelledby="legend-time">
-      <h3 id="legend-time" class="legend__heading">Время</h3>
+    <LegendSection section="access" title="Роли и права доступа">
+      <ul class="legend__list">
+        <LegendRow v-for="badge in accessBadges" :key="badge" decorative compact :text="ACCESS_BADGES[badge].label">
+          <AccessBadgeIcon :badge="badge" />
+        </LegendRow>
+      </ul>
+    </LegendSection>
+
+    <LegendSection section="time" title="Время">
       <ul class="legend__list">
         <LegendRow decorative text="Идёт сейчас">
           <EventChip :event="events.current" :participants="[sample]" :labels="labels" status="current" />
@@ -80,10 +90,9 @@ const SHARED_NOTE = 'Два значка рядом: общее занятие �
           <span class="legend__now" />
         </LegendRow>
       </ul>
-    </section>
+    </LegendSection>
 
-    <section class="legend__group" aria-labelledby="legend-done">
-      <h3 id="legend-done" class="legend__heading">Выполнение</h3>
+    <LegendSection section="done" title="Выполнение">
       <ul class="legend__list">
         <LegendRow decorative text="Выполнено">
           <EventChip :event="events.done" :participants="[sample]" :labels="labels" status="past" completion="done" can-toggle @toggle="noop" />
@@ -98,10 +107,9 @@ const SHARED_NOTE = 'Два значка рядом: общее занятие �
           <EventChip :event="events.open" :participants="[sample]" :labels="labels" status="upcoming" can-toggle @toggle="noop" />
         </LegendRow>
       </ul>
-    </section>
+    </LegendSection>
 
-    <section class="legend__group" aria-labelledby="legend-warn">
-      <h3 id="legend-warn" class="legend__heading">Внимание</h3>
+    <LegendSection section="warn" title="Внимание">
       <ul class="legend__list">
         <LegendRow decorative text="Пересечение по времени у одного участника">
           <EventChip :event="events.conflict" :participants="[sample]" :labels="labels" status="upcoming" conflict />
@@ -113,16 +121,15 @@ const SHARED_NOTE = 'Два значка рядом: общее занятие �
           <EventChip :event="events.hidden" :participants="[sample]" :labels="labels" status="upcoming" mark-hidden />
         </LegendRow>
       </ul>
-    </section>
+    </LegendSection>
 
-    <section v-if="showGuest" class="legend__group" aria-labelledby="legend-guest">
-      <h3 id="legend-guest" class="legend__heading">Гостевой экран</h3>
+    <LegendSection v-if="showGuest" section="guest" title="Гостевой экран">
       <ul class="legend__list">
         <LegendRow decorative stack text="Звенит у гостя: можно отключить на панели сверху">
           <GuestEventCard title="Бассейн" category="sport" time="10:00" :participants="[sample]" status="current" ringing />
         </LegendRow>
       </ul>
-    </section>
+    </LegendSection>
   </div>
 </template>
 

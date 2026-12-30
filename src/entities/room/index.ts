@@ -1,2 +1,5 @@
 export { ParticipantCredentialsError, roomError, useRoomStore, validateParticipantCredentials } from './model/roomStore'
 export type { DeviceRequest, RoomAccount } from './model/roomStore'
+export { ACCESS_BADGES, participantAccessBadges } from './model/accessBadges'
+export type { AccessBadge, ParticipantAccessBadge } from './model/accessBadges'
+export { default as AccessBadgeIcon } from './ui/AccessBadgeIcon.vue'

@@ -1,5 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="232" height="174" viewBox="0 0 232 174">
-  <g fill="none" stroke="#ffdfb4" stroke-width="1.5" opacity=".27" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M31 69V26q18-8 36 0v26q-18-8-36 0m113 79q15-24 47-27m-30 12q-13-21 7-22 8 9-7 22m8-5q17 13 25-4-11-8-25 4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>spring-labor</title>
+  <defs>
+    <g id="flag" transform="translate(-49 -47)" stroke="#ffdfb4" stroke-width="1.5">
+      <path d="M31 69V26q18-8 36 0v26q-18-8-36 0"/>
+    </g>
+    <g id="branch" transform="translate(-168 -130)" stroke="#ffdfb4" stroke-width="1.5">
+      <path d="M144 148q15-24 47-27m-30 12q-13-21 7-22 8 9-7 22m8-5q17 13 25-4-11-8-25 4"/>
+    </g>
+    <g id="spark" stroke="#ffdfb4" stroke-width="1.5">
+      <path d="M0-6v12m-6-6h12"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#spark" transform="translate(584 593) rotate(-12) scale(0.84)" opacity="0.22"/>
+    <use href="#branch" transform="translate(549 817) rotate(72.09) scale(1.1)" opacity="0.18"/>
+    <use href="#spark" transform="translate(1558 76) rotate(-37.61) scale(0.91)" opacity="0.16"/>
+    <use href="#branch" transform="translate(208 185) rotate(23.03) scale(0.84)" opacity="0.3"/>
+    <use href="#spark" transform="translate(1412 308) rotate(16.25) scale(0.93)" opacity="0.27"/>
+    <use href="#branch" transform="translate(128 310) rotate(29.77) scale(1.2)" opacity="0.27"/>
+    <use href="#branch" transform="translate(698 311) rotate(334.41) scale(0.93)" opacity="0.22"/>
+    <use href="#spark" transform="translate(358 536) rotate(-18.65) scale(1)" opacity="0.24"/>
+    <use href="#flag" transform="translate(641 744) rotate(15.39) scale(1.19)" opacity="0.22"/>
+    <use href="#spark" transform="translate(492 41) rotate(17.88) scale(0.7)" opacity="0.17"/>
+    <use href="#flag" transform="translate(1268 852) rotate(-22.69) scale(1.15)" opacity="0.21"/>
+    <use href="#branch" transform="translate(501 468) rotate(5.8) scale(1.36)" opacity="0.24"/>
+    <use href="#spark" transform="translate(416 862) rotate(-6.98) scale(1.02)" opacity="0.22"/>
+    <use href="#flag" transform="translate(1092 697) rotate(1.99) scale(0.86)" opacity="0.23"/>
+    <use href="#branch" transform="translate(551 133) rotate(341.75) scale(0.81)" opacity="0.17"/>
+    <use href="#branch" transform="translate(1149 425) rotate(94.04) scale(1.41)" opacity="0.28"/>
+    <use href="#branch" transform="translate(190 536) rotate(330.36) scale(1.19)" opacity="0.24"/>
+    <use href="#flag" transform="translate(684 151) rotate(15.64) scale(1.02)" opacity="0.27"/>
+    <use href="#spark" transform="translate(192 405) rotate(-40.68) scale(0.72)" opacity="0.26"/>
+    <use href="#branch" transform="translate(1155 718) rotate(293.88) scale(1.33)" opacity="0.28"/>
+    <use href="#spark" transform="translate(744 564) rotate(-15.14) scale(0.92)" opacity="0.17"/>
+    <use href="#spark" transform="translate(211 465) rotate(25.54) scale(1.27)" opacity="0.25"/>
+    <use href="#branch" transform="translate(1077 827) rotate(250.95) scale(1.1)" opacity="0.24"/>
+    <use href="#branch" transform="translate(1258 311) rotate(290.37) scale(1.06)" opacity="0.22"/>
+    <use href="#branch" transform="translate(1364 92) rotate(157.55) scale(1.26)" opacity="0.25"/>
+    <use href="#flag" transform="translate(309 326) rotate(13.3) scale(1.04)" opacity="0.28"/>
+    <use href="#branch" transform="translate(832 226) rotate(17.72) scale(1.26)" opacity="0.25"/>
+    <use href="#flag" transform="translate(625 882) rotate(-20.82) scale(1.07)" opacity="0.27"/>
+    <use href="#flag" transform="translate(262 129) rotate(7.35) scale(1.13)" opacity="0.26"/>
+    <use href="#flag" transform="translate(944 454) rotate(3.58) scale(1.11)" opacity="0.29"/>
+    <use href="#flag" transform="translate(1059 347) rotate(-12.09) scale(0.77)" opacity="0.21"/>
+    <use href="#spark" transform="translate(1067 289) rotate(-37.59) scale(1.17)" opacity="0.19"/>
+    <use href="#spark" transform="translate(510 612) rotate(43.87) scale(0.72)" opacity="0.27"/>
+    <use href="#branch" transform="translate(1008 533) rotate(153.07) scale(0.97)" opacity="0.26"/>
+    <use href="#branch" transform="translate(732 510) rotate(160.1) scale(1.34)" opacity="0.19"/>
+    <use href="#flag" transform="translate(847 515) rotate(-15.45) scale(1.12)" opacity="0.2"/>
+    <use href="#branch" transform="translate(352 67) rotate(225.43) scale(1.05)" opacity="0.24"/>
+    <use href="#flag" transform="translate(1055 232) rotate(-21.46) scale(1.05)" opacity="0.21"/>
+    <use href="#branch" transform="translate(170 467) rotate(205.26) scale(0.94)" opacity="0.29"/>
+    <use href="#flag" transform="translate(1539 497) rotate(-4.28) scale(0.99)" opacity="0.24"/>
+    <use href="#flag" transform="translate(618 212) rotate(13.28) scale(1.16)" opacity="0.2"/>
+    <use href="#branch" transform="translate(1298 766) rotate(107.36) scale(1.25)" opacity="0.29"/>
+    <use href="#branch" transform="translate(1139 603) rotate(146.65) scale(1.13)" opacity="0.24"/>
+    <use href="#spark" transform="translate(1028 892) rotate(-42.52) scale(0.91)" opacity="0.18"/>
+    <use href="#flag" transform="translate(545 428) rotate(3.1) scale(1.04)" opacity="0.23"/>
+    <use href="#branch" transform="translate(576 364) rotate(147.96) scale(1.02)" opacity="0.19"/>
+    <use href="#branch" transform="translate(611 637) rotate(184.1) scale(0.8)" opacity="0.23"/>
+    <use href="#branch" transform="translate(699 449) rotate(281.93) scale(0.83)" opacity="0.29"/>
+    <use href="#branch" transform="translate(626 545) rotate(328.48) scale(1.31)" opacity="0.26"/>
+    <use href="#branch" transform="translate(417 231) rotate(109.81) scale(0.94)" opacity="0.29"/>
+    <use href="#spark" transform="translate(929 352) rotate(22.65) scale(1.24)" opacity="0.23"/>
+    <use href="#branch" transform="translate(76 393) rotate(207.36) scale(0.83)" opacity="0.24"/>
+    <use href="#spark" transform="translate(724 265) rotate(1.32) scale(1.24)" opacity="0.2"/>
+    <use href="#branch" transform="translate(378 711) rotate(212.57) scale(1.11)" opacity="0.22"/>
+    <use href="#flag" transform="translate(173 140) rotate(11.03) scale(1.31)" opacity="0.3"/>
+    <use href="#branch" transform="translate(285 659) rotate(23.27) scale(1.28)" opacity="0.18"/>
+    <use href="#branch" transform="translate(1277 922) rotate(27.22) scale(0.82)" opacity="0.24"/>
+    <use href="#flag" transform="translate(83 240) rotate(17.52) scale(1.15)" opacity="0.21"/>
+    <use href="#spark" transform="translate(774 148) rotate(15.28) scale(0.74)" opacity="0.22"/>
+    <use href="#flag" transform="translate(1412 755) rotate(-14.72) scale(0.96)" opacity="0.2"/>
+    <use href="#branch" transform="translate(956 827) rotate(60.9) scale(1.05)" opacity="0.19"/>
+    <use href="#spark" transform="translate(1080 421) rotate(10.04) scale(1.02)" opacity="0.22"/>
+    <use href="#flag" transform="translate(181 831) rotate(-15.77) scale(0.81)" opacity="0.2"/>
+    <use href="#spark" transform="translate(878 468) rotate(-36.48) scale(1.09)" opacity="0.18"/>
+    <use href="#branch" transform="translate(454 578) rotate(244.81) scale(1.34)" opacity="0.2"/>
+    <use href="#spark" transform="translate(176 305) rotate(3.61) scale(1.28)" opacity="0.22"/>
+    <use href="#branch" transform="translate(1246 525) rotate(263.56) scale(1.19)" opacity="0.24"/>
+    <use href="#spark" transform="translate(1376 138) rotate(39.76) scale(0.91)" opacity="0.19"/>
+    <use href="#flag" transform="translate(341 795) rotate(-3.87) scale(0.8)" opacity="0.19"/>
+    <use href="#branch" transform="translate(284 554) rotate(18.86) scale(0.97)" opacity="0.23"/>
+    <use href="#branch" transform="translate(85 939) rotate(166.18) scale(1.08)" opacity="0.21"/>
+    <use href="#flag" transform="translate(1447 635) rotate(14.71) scale(1.3)" opacity="0.23"/>
+    <use href="#flag" transform="translate(478 841) rotate(9.31) scale(0.89)" opacity="0.17"/>
+    <use href="#spark" transform="translate(1358 201) rotate(-15.52) scale(0.94)" opacity="0.16"/>
+    <use href="#spark" transform="translate(510 216) rotate(-40.23) scale(1.13)" opacity="0.18"/>
+    <use href="#flag" transform="translate(889 624) rotate(20.99) scale(1.08)" opacity="0.24"/>
+    <use href="#branch" transform="translate(940 93) rotate(67.33) scale(1.11)" opacity="0.23"/>
+    <use href="#spark" transform="translate(1426 931) rotate(-10.99) scale(0.8)" opacity="0.27"/>
+    <use href="#spark" transform="translate(1272 245) rotate(27.84) scale(1.11)" opacity="0.2"/>
+    <use href="#spark" transform="translate(1411 260) rotate(30.91) scale(0.87)" opacity="0.21"/>
+    <use href="#flag" transform="translate(344 873) rotate(-18.92) scale(1.28)" opacity="0.29"/>
+    <use href="#branch" transform="translate(1288 381) rotate(260.29) scale(0.94)" opacity="0.3"/>
+    <use href="#spark" transform="translate(1040 501) rotate(27.49) scale(1)" opacity="0.25"/>
+    <use href="#spark" transform="translate(757 900) rotate(15.44) scale(0.81)" opacity="0.23"/>
+    <use href="#branch" transform="translate(784 574) rotate(133.76) scale(1.01)" opacity="0.19"/>
+    <use href="#spark" transform="translate(783 438) rotate(0.42) scale(1.25)" opacity="0.21"/>
+    <use href="#spark" transform="translate(646 334) rotate(-34.01) scale(0.76)" opacity="0.24"/>
+    <use href="#flag" transform="translate(601 781) rotate(21.01) scale(0.78)" opacity="0.28"/>
   </g>
 </svg>

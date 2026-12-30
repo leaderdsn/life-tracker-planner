@@ -1,7 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="239" height="174" viewBox="0 0 239 174">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
-    <path stroke="#ffe0ac" opacity=".29" d="M58 25q-23 2-27 21 18 10 27-21Zm-34 34q12-19 26-25m-15 12 9 1m-2-7-1-5"/>
-    <path stroke="#ffc2ab" opacity=".29" d="M147 98c18 0 27 9 32 22-18 5-30-4-32-22Zm43 29q-17-13-33-19m15 8-7 4m0-8-1-6"/>
-    <path stroke="#ffe0ac" opacity=".25" d="M108 59q5-7 8-12 4 9 2 13-3 5-10-1Zm79-20q4-6 7-10 4 7 2 11-3 5-9-1ZM64 134q7-11 16-8-1 13-16 8Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>autumn</title>
+  <defs>
+    <g id="leaf-branch" transform="translate(-41 -52)" stroke="#ffe0ac" stroke-width="1.6">
+      <path d="M58 25q-23 2-27 21 18 10 27-21Zm-34 34q12-19 26-25m-15 12 9 1m-2-7-1-5"/>
+    </g>
+    <g id="leaf-b" transform="translate(-168 -124)" stroke="#ffc2ab" stroke-width="1.6">
+      <path d="M147 98c18 0 27 9 32 22-18 5-30-4-32-22Zm43 29q-17-13-33-19m15 8-7 4m0-8-1-6"/>
+    </g>
+    <g id="leaf-small-a" transform="translate(-112 -52)" stroke="#ffe0ac" stroke-width="1.6">
+      <path d="M108 59q5-7 8-12 4 9 2 13-3 5-10-1Z"/>
+    </g>
+    <g id="leaf-small-b" transform="translate(-68 -133)" stroke="#ffe0ac" stroke-width="1.6">
+      <path d="M64 134q7-11 16-8-1 13-16 8Z"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#leaf-small-b" transform="translate(234 193) rotate(43.56) scale(0.88)" opacity="0.28"/>
+    <use href="#leaf-branch" transform="translate(1054 426) rotate(71.43) scale(1.25)" opacity="0.32"/>
+    <use href="#leaf-small-b" transform="translate(253 526) rotate(32.64) scale(0.86)" opacity="0.26"/>
+    <use href="#leaf-small-a" transform="translate(734 162) rotate(210.8) scale(1.5)" opacity="0.27"/>
+    <use href="#leaf-small-b" transform="translate(766 850) rotate(246.72) scale(1.28)" opacity="0.26"/>
+    <use href="#leaf-b" transform="translate(688 849) rotate(74.72) scale(1.31)" opacity="0.27"/>
+    <use href="#leaf-b" transform="translate(803 95) rotate(29.4) scale(0.91)" opacity="0.23"/>
+    <use href="#leaf-b" transform="translate(118 574) rotate(332.38) scale(1.29)" opacity="0.28"/>
+    <use href="#leaf-small-a" transform="translate(1467 570) rotate(176.53) scale(0.84)" opacity="0.19"/>
+    <use href="#leaf-small-a" transform="translate(922 840) rotate(2.92) scale(1.56)" opacity="0.29"/>
+    <use href="#leaf-b" transform="translate(1088 739) rotate(177.85) scale(1.01)" opacity="0.18"/>
+    <use href="#leaf-small-a" transform="translate(1411 466) rotate(165.09) scale(1.42)" opacity="0.2"/>
+    <use href="#leaf-b" transform="translate(890 693) rotate(302.38) scale(1.11)" opacity="0.21"/>
+    <use href="#leaf-small-a" transform="translate(180 446) rotate(252.71) scale(1.41)" opacity="0.27"/>
+    <use href="#leaf-small-b" transform="translate(770 656) rotate(265.03) scale(1.59)" opacity="0.22"/>
+    <use href="#leaf-small-b" transform="translate(255 736) rotate(128.45) scale(1.17)" opacity="0.17"/>
+    <use href="#leaf-branch" transform="translate(526 676) rotate(128.27) scale(0.84)" opacity="0.24"/>
+    <use href="#leaf-small-a" transform="translate(784 176) rotate(245.12) scale(1.15)" opacity="0.19"/>
+    <use href="#leaf-b" transform="translate(776 318) rotate(96.31) scale(1.38)" opacity="0.18"/>
+    <use href="#leaf-b" transform="translate(976 179) rotate(261.21) scale(1.34)" opacity="0.18"/>
+    <use href="#leaf-branch" transform="translate(862 414) rotate(55.18) scale(0.93)" opacity="0.27"/>
+    <use href="#leaf-branch" transform="translate(1445 903) rotate(293.65) scale(1.15)" opacity="0.3"/>
+    <use href="#leaf-b" transform="translate(1264 242) rotate(75.23) scale(1)" opacity="0.25"/>
+    <use href="#leaf-b" transform="translate(691 199) rotate(123.47) scale(0.8)" opacity="0.27"/>
+    <use href="#leaf-small-b" transform="translate(875 121) rotate(105.5) scale(1.07)" opacity="0.22"/>
+    <use href="#leaf-branch" transform="translate(539 264) rotate(224.93) scale(1.25)" opacity="0.27"/>
+    <use href="#leaf-small-b" transform="translate(606 831) rotate(264.52) scale(1.4)" opacity="0.26"/>
+    <use href="#leaf-small-b" transform="translate(1069 269) rotate(326.3) scale(1.42)" opacity="0.2"/>
+    <use href="#leaf-branch" transform="translate(304 496) rotate(350.65) scale(1.38)" opacity="0.18"/>
+    <use href="#leaf-small-a" transform="translate(142 339) rotate(243.25) scale(0.97)" opacity="0.18"/>
+    <use href="#leaf-small-b" transform="translate(852 594) rotate(34.6) scale(1.1)" opacity="0.23"/>
+    <use href="#leaf-b" transform="translate(1395 628) rotate(356.42) scale(0.81)" opacity="0.28"/>
+    <use href="#leaf-branch" transform="translate(737 803) rotate(44.43) scale(0.92)" opacity="0.22"/>
+    <use href="#leaf-small-a" transform="translate(606 61) rotate(152.06) scale(1.26)" opacity="0.18"/>
+    <use href="#leaf-small-a" transform="translate(625 729) rotate(137.68) scale(1.45)" opacity="0.18"/>
+    <use href="#leaf-small-b" transform="translate(618 305) rotate(313.5) scale(1.14)" opacity="0.21"/>
+    <use href="#leaf-small-b" transform="translate(1043 333) rotate(159.69) scale(1.54)" opacity="0.24"/>
+    <use href="#leaf-branch" transform="translate(335 810) rotate(226.59) scale(1.4)" opacity="0.26"/>
+    <use href="#leaf-b" transform="translate(1529 603) rotate(143.16) scale(0.77)" opacity="0.18"/>
+    <use href="#leaf-small-b" transform="translate(1143 463) rotate(33.87) scale(1.21)" opacity="0.23"/>
+    <use href="#leaf-small-a" transform="translate(804 428) rotate(167.26) scale(0.81)" opacity="0.26"/>
+    <use href="#leaf-small-a" transform="translate(1309 213) rotate(163.77) scale(1.2)" opacity="0.22"/>
+    <use href="#leaf-small-b" transform="translate(1106 682) rotate(71.45) scale(1.58)" opacity="0.26"/>
+    <use href="#leaf-small-b" transform="translate(167 657) rotate(318.71) scale(1.32)" opacity="0.23"/>
+    <use href="#leaf-small-b" transform="translate(513 465) rotate(63.72) scale(1.38)" opacity="0.23"/>
+    <use href="#leaf-branch" transform="translate(207 703) rotate(67.17) scale(1.15)" opacity="0.31"/>
+    <use href="#leaf-b" transform="translate(570 594) rotate(138.16) scale(0.83)" opacity="0.29"/>
+    <use href="#leaf-b" transform="translate(204 558) rotate(255.8) scale(1.3)" opacity="0.27"/>
+    <use href="#leaf-branch" transform="translate(1022 509) rotate(119.25) scale(1.27)" opacity="0.2"/>
+    <use href="#leaf-small-b" transform="translate(1232 445) rotate(225.46) scale(1.43)" opacity="0.21"/>
+    <use href="#leaf-b" transform="translate(1105 794) rotate(162.16) scale(0.78)" opacity="0.29"/>
+    <use href="#leaf-branch" transform="translate(422 65) rotate(73.64) scale(0.82)" opacity="0.23"/>
+    <use href="#leaf-b" transform="translate(310 564) rotate(182.84) scale(0.75)" opacity="0.22"/>
+    <use href="#leaf-b" transform="translate(128 399) rotate(78.62) scale(0.83)" opacity="0.2"/>
+    <use href="#leaf-branch" transform="translate(689 447) rotate(249.79) scale(0.77)" opacity="0.2"/>
+    <use href="#leaf-small-b" transform="translate(1325 93) rotate(49.22) scale(0.88)" opacity="0.24"/>
+    <use href="#leaf-small-b" transform="translate(1310 899) rotate(249.28) scale(0.95)" opacity="0.23"/>
+    <use href="#leaf-small-a" transform="translate(434 131) rotate(206.95) scale(1.17)" opacity="0.2"/>
+    <use href="#leaf-small-a" transform="translate(151 53) rotate(252.03) scale(1.01)" opacity="0.27"/>
+    <use href="#leaf-branch" transform="translate(936 439) rotate(134.88) scale(1.16)" opacity="0.27"/>
+    <use href="#leaf-small-a" transform="translate(1408 330) rotate(124.83) scale(1.56)" opacity="0.23"/>
+    <use href="#leaf-b" transform="translate(780 525) rotate(1.02) scale(1.01)" opacity="0.27"/>
+    <use href="#leaf-b" transform="translate(700 301) rotate(343.07) scale(0.8)" opacity="0.31"/>
+    <use href="#leaf-small-a" transform="translate(1264 613) rotate(45.95) scale(1.23)" opacity="0.24"/>
+    <use href="#leaf-small-a" transform="translate(423 383) rotate(56.84) scale(1.18)" opacity="0.17"/>
+    <use href="#leaf-small-b" transform="translate(219 651) rotate(87.39) scale(1.22)" opacity="0.29"/>
+    <use href="#leaf-small-a" transform="translate(1382 67) rotate(192.88) scale(1.39)" opacity="0.19"/>
+    <use href="#leaf-branch" transform="translate(1176 742) rotate(66.24) scale(0.99)" opacity="0.19"/>
+    <use href="#leaf-branch" transform="translate(120 463) rotate(39.58) scale(0.95)" opacity="0.24"/>
+    <use href="#leaf-b" transform="translate(480 82) rotate(227.74) scale(1.14)" opacity="0.28"/>
+    <use href="#leaf-small-a" transform="translate(403 635) rotate(48.63) scale(1.62)" opacity="0.23"/>
+    <use href="#leaf-b" transform="translate(939 313) rotate(207.67) scale(0.99)" opacity="0.27"/>
+    <use href="#leaf-b" transform="translate(132 257) rotate(281.38) scale(1.23)" opacity="0.23"/>
+    <use href="#leaf-branch" transform="translate(339 261) rotate(185.96) scale(0.76)" opacity="0.18"/>
+    <use href="#leaf-small-a" transform="translate(1194 533) rotate(150.92) scale(1.64)" opacity="0.19"/>
+    <use href="#leaf-b" transform="translate(785 594) rotate(146.81) scale(1.28)" opacity="0.29"/>
+    <use href="#leaf-small-a" transform="translate(1512 915) rotate(308.43) scale(0.9)" opacity="0.27"/>
+    <use href="#leaf-b" transform="translate(1515 473) rotate(105.26) scale(0.76)" opacity="0.19"/>
+    <use href="#leaf-branch" transform="translate(664 537) rotate(165.16) scale(1.35)" opacity="0.29"/>
+    <use href="#leaf-small-a" transform="translate(575 314) rotate(51.14) scale(1.05)" opacity="0.27"/>
+    <use href="#leaf-branch" transform="translate(1258 393) rotate(259.33) scale(1.07)" opacity="0.27"/>
+    <use href="#leaf-branch" transform="translate(132 884) rotate(220.24) scale(1.32)" opacity="0.3"/>
+    <use href="#leaf-branch" transform="translate(244 329) rotate(2.59) scale(1.31)" opacity="0.3"/>
+    <use href="#leaf-small-a" transform="translate(255 883) rotate(354.85) scale(1.5)" opacity="0.22"/>
+    <use href="#leaf-branch" transform="translate(284 388) rotate(258.91) scale(1.18)" opacity="0.24"/>
+    <use href="#leaf-small-b" transform="translate(396 566) rotate(177.49) scale(0.9)" opacity="0.22"/>
+    <use href="#leaf-small-a" transform="translate(844 75) rotate(76.27) scale(1.03)" opacity="0.28"/>
+    <use href="#leaf-small-b" transform="translate(1086 902) rotate(350.85) scale(0.83)" opacity="0.21"/>
+    <use href="#leaf-small-a" transform="translate(453 769) rotate(19) scale(1.63)" opacity="0.24"/>
+    <use href="#leaf-small-b" transform="translate(422 315) rotate(300.04) scale(1.39)" opacity="0.21"/>
+    <use href="#leaf-small-b" transform="translate(1105 211) rotate(142.97) scale(1.35)" opacity="0.24"/>
+    <use href="#leaf-branch" transform="translate(736 68) rotate(256.39) scale(1.16)" opacity="0.31"/>
+    <use href="#leaf-small-b" transform="translate(1531 515) rotate(39.25) scale(1.24)" opacity="0.19"/>
+    <use href="#leaf-b" transform="translate(1301 516) rotate(159.1) scale(0.81)" opacity="0.29"/>
+    <use href="#leaf-branch" transform="translate(866 177) rotate(10.55) scale(1)" opacity="0.22"/>
+    <use href="#leaf-b" transform="translate(882 324) rotate(197.24) scale(1.07)" opacity="0.31"/>
+    <use href="#leaf-branch" transform="translate(965 665) rotate(285.79) scale(1.3)" opacity="0.19"/>
+    <use href="#leaf-small-a" transform="translate(164 774) rotate(75.32) scale(1.4)" opacity="0.21"/>
+    <use href="#leaf-small-b" transform="translate(1366 259) rotate(136.21) scale(0.89)" opacity="0.24"/>
+    <use href="#leaf-small-b" transform="translate(880 955) rotate(139.93) scale(0.82)" opacity="0.22"/>
+    <use href="#leaf-small-a" transform="translate(483 384) rotate(55.18) scale(1.47)" opacity="0.27"/>
+    <use href="#leaf-branch" transform="translate(607 489) rotate(77.99) scale(1.21)" opacity="0.26"/>
+    <use href="#leaf-b" transform="translate(947 521) rotate(95.81) scale(0.93)" opacity="0.21"/>
+    <use href="#leaf-branch" transform="translate(1406 735) rotate(29.21) scale(1.24)" opacity="0.28"/>
   </g>
 </svg>

@@ -78,12 +78,28 @@
   &__identity
     display: flex
     flex-wrap: wrap
-    align-items: baseline
+    align-items: center
     gap: 0 ds.$space-2
     min-width: 0
     margin: 0
     font-size: ds.$font-size-sm
     line-height: 1.2
+
+  &__tab-avatar
+    position: relative
+    display: inline-flex
+    flex: none
+
+  &__avatar-badge
+    position: absolute
+    right: -3px
+    bottom: -3px
+
+  &__permissions
+    display: inline-flex
+    flex-shrink: 0
+    align-items: center
+    gap: 3px
 
   &__identity-role
     font-weight: 650

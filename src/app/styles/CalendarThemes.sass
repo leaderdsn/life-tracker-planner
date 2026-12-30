@@ -60,12 +60,7 @@ $palettes: (
         --calendar-end: #{list.nth($colors, 2)}
         --calendar-accent: #{list.nth($colors, 5)}
         +surface-palette(list.nth($colors, 1), list.nth($colors, 2), list.nth($colors, 5))
-        @if $theme == 'unity-day'
-          --calendar-pattern: url('../../shared/styles/unity-day.svg')
-        @else if $theme == 'victory-day'
-          --calendar-pattern: url('../../shared/styles/victory-day.svg')
-        @else
-          --calendar-pattern: url('./patterns/#{$theme}.svg')
+        --calendar-pattern: url('./patterns/#{$theme}.svg')
 
         &.app-dark
           --calendar-start: #{list.nth($colors, 3)}
@@ -481,9 +476,6 @@ $palettes: (
       .p-toast-close-button:focus-visible
         outline-color: var(--app-accent)
 
-    :root[data-calendar-theme="special-forces-day"]
-      --calendar-pattern: url('./patterns/special-forces-symbol.png') left top repeat fixed, url('./patterns/special-forces-day.svg')
-
     :root[data-calendar-theme="new-year"] .app-header
       padding-bottom: 15px
 
@@ -496,23 +488,19 @@ $palettes: (
         pointer-events: none
 
     :root[data-calendar-theme="birthday"] .app-header
-      padding-bottom: 56px
+      --birthday-garland-height: 28px
+      --birthday-center-width: min(100%, max(10rem, 20%))
+      --birthday-side-width: calc((100% - var(--birthday-center-width)) / 2)
+      padding-bottom: var(--birthday-garland-height)
 
-      &::before,
       &::after
         content: ''
         position: absolute
         inset: auto 0 0
-        height: 56px
+        height: var(--birthday-garland-height)
         pointer-events: none
-
-      &::before
-        // The gap replaces one full arc, so the cords join at their high points.
-        background: url('./patterns/birthday-pennants.svg') center top / 308px 56px repeat-x
-        mask-image: linear-gradient(to right, #000 calc(50% - 154px), transparent 0 calc(50% + 154px), #000 0)
-
-      &::after
-        background: url('./patterns/birthday-flags.svg') center top / min(100%, 308px) 39px no-repeat
+        // Two arcs on each side of the central greeting.
+        background: url('./patterns/birthday-pennants.svg') left top / var(--birthday-side-width) 100% no-repeat, url('./patterns/birthday-flags.svg') center top / var(--birthday-center-width) 100% no-repeat, url('./patterns/birthday-pennants.svg') right top / var(--birthday-side-width) 100% no-repeat
 
     :root[data-calendar-theme="russia-day"] .app-header,
     :root[data-calendar-theme="unity-day"] .app-header

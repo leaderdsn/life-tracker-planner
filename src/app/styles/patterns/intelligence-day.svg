@@ -1,6 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="245" height="178" viewBox="0 0 245 178">
-  <path id="bat" fill="#d5dcff" opacity=".25" d="M18 45c1-10 6-16 16-21-1 7 4 9 8 10l2-5 3 4 3-4 2 5c4-1 9-3 8-10 10 5 15 11 16 21-7-6-13-6-18 0-4-2-8 0-11 8-3-8-7-10-11-8-5-6-11-6-18 0Z"/>
-  <use href="#bat" transform="translate(112 84) rotate(-8 47 39)"/>
-  <use href="#bat" transform="translate(144 8) scale(.65)"/>
-  <path fill="none" stroke="#d5dcff" stroke-width="1.4" opacity=".23" d="M111 67a13 13 0 1 0 26 0 13 13 0 0 0-26 0Zm0 0h26m-13-13q-13 13 0 26m0-26q13 13 0 26"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>intelligence-day</title>
+  <defs>
+    <g id="bat" transform="translate(-48 -45)">
+      <path fill="#d5dcff" d="M18 45c1-10 6-16 16-21-1 7 4 9 8 10l2-5 3 4 3-4 2 5c4-1 9-3 8-10 10 5 15 11 16 21-7-6-13-6-18 0-4-2-8 0-11 8-3-8-7-10-11-8-5-6-11-6-18 0Z"/>
+    </g>
+    <g id="eye" transform="translate(-124 -67)" stroke="#d5dcff" stroke-width="1.4">
+      <path d="M111 67a13 13 0 1 0 26 0 13 13 0 0 0-26 0Zm0 0h26m-13-13q-13 13 0 26m0-26q13 13 0 26"/>
+    </g>
+    <g id="spark" stroke="#d5dcff" stroke-width="1.4">
+      <path d="M0-6v12m-6-6h12"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#bat" transform="translate(221 156) rotate(30.41) scale(1.03)" opacity="0.18"/>
+    <use href="#spark" transform="translate(40 119) rotate(6.4) scale(0.93)" opacity="0.22"/>
+    <use href="#bat" transform="translate(301 770) rotate(4.74) scale(1.36)" opacity="0.26"/>
+    <use href="#bat" transform="translate(90 329) rotate(34.65) scale(1.24)" opacity="0.26"/>
+    <use href="#bat" transform="translate(1220 513) rotate(27.26) scale(1.29)" opacity="0.28"/>
+    <use href="#spark" transform="translate(1518 752) rotate(32.81) scale(0.87)" opacity="0.19"/>
+    <use href="#spark" transform="translate(1393 429) rotate(-40.73) scale(0.85)" opacity="0.22"/>
+    <use href="#spark" transform="translate(800 875) rotate(24.45) scale(0.73)" opacity="0.16"/>
+    <use href="#bat" transform="translate(1521 684) rotate(-0.37) scale(1.17)" opacity="0.2"/>
+    <use href="#spark" transform="translate(1313 572) rotate(-16.71) scale(1.17)" opacity="0.18"/>
+    <use href="#eye" transform="translate(1212 413) rotate(-21.43) scale(1.31)" opacity="0.16"/>
+    <use href="#bat" transform="translate(830 546) rotate(-3.73) scale(1.17)" opacity="0.21"/>
+    <use href="#eye" transform="translate(409 318) rotate(10.48) scale(0.98)" opacity="0.16"/>
+    <use href="#bat" transform="translate(244 603) rotate(-34.87) scale(0.73)" opacity="0.18"/>
+    <use href="#bat" transform="translate(428 88) rotate(19.63) scale(0.88)" opacity="0.28"/>
+    <use href="#bat" transform="translate(921 772) rotate(-3.79) scale(1.44)" opacity="0.2"/>
+    <use href="#spark" transform="translate(185 516) rotate(-42.81) scale(0.82)" opacity="0.15"/>
+    <use href="#eye" transform="translate(1185 616) rotate(6.99) scale(1.31)" opacity="0.22"/>
+    <use href="#bat" transform="translate(564 698) rotate(14.62) scale(1.21)" opacity="0.17"/>
+    <use href="#bat" transform="translate(476 659) rotate(-9.12) scale(1.08)" opacity="0.25"/>
+    <use href="#spark" transform="translate(1229 931) rotate(27.74) scale(0.73)" opacity="0.21"/>
+    <use href="#eye" transform="translate(1451 846) rotate(-2.38) scale(0.93)" opacity="0.22"/>
+    <use href="#bat" transform="translate(1510 784) rotate(-0.76) scale(0.72)" opacity="0.21"/>
+    <use href="#eye" transform="translate(533 583) rotate(8.34) scale(0.86)" opacity="0.15"/>
+    <use href="#eye" transform="translate(608 567) rotate(20.72) scale(1.2)" opacity="0.2"/>
+    <use href="#spark" transform="translate(354 217) rotate(-41.75) scale(0.82)" opacity="0.18"/>
+    <use href="#spark" transform="translate(949 837) rotate(31.43) scale(1.12)" opacity="0.2"/>
+    <use href="#spark" transform="translate(642 383) rotate(30.64) scale(1.22)" opacity="0.18"/>
+    <use href="#bat" transform="translate(733 415) rotate(-34.21) scale(1.48)" opacity="0.21"/>
+    <use href="#bat" transform="translate(1206 131) rotate(-15.18) scale(1.16)" opacity="0.28"/>
+    <use href="#bat" transform="translate(1137 79) rotate(-5.39) scale(1.23)" opacity="0.25"/>
+    <use href="#bat" transform="translate(1328 314) rotate(23.89) scale(1.27)" opacity="0.22"/>
+    <use href="#eye" transform="translate(1156 179) rotate(13.97) scale(1.04)" opacity="0.23"/>
+    <use href="#bat" transform="translate(190 930) rotate(11.43) scale(0.82)" opacity="0.17"/>
+    <use href="#eye" transform="translate(53 468) rotate(-15.76) scale(0.79)" opacity="0.17"/>
+    <use href="#eye" transform="translate(887 471) rotate(10.45) scale(1)" opacity="0.24"/>
+    <use href="#bat" transform="translate(831 393) rotate(31.3) scale(0.78)" opacity="0.3"/>
+    <use href="#spark" transform="translate(627 714) rotate(-16.2) scale(1.26)" opacity="0.23"/>
+    <use href="#eye" transform="translate(533 420) rotate(-20.7) scale(1.23)" opacity="0.25"/>
+    <use href="#bat" transform="translate(179 301) rotate(18.65) scale(1.31)" opacity="0.22"/>
+    <use href="#spark" transform="translate(1212 353) rotate(42.44) scale(0.96)" opacity="0.22"/>
+    <use href="#eye" transform="translate(347 158) rotate(-11.44) scale(0.99)" opacity="0.19"/>
+    <use href="#eye" transform="translate(690 707) rotate(7.94) scale(1.14)" opacity="0.23"/>
+    <use href="#spark" transform="translate(453 789) rotate(-0.89) scale(0.7)" opacity="0.23"/>
+    <use href="#spark" transform="translate(797 93) rotate(-42.85) scale(1.08)" opacity="0.23"/>
+    <use href="#bat" transform="translate(1446 95) rotate(-21.01) scale(0.72)" opacity="0.22"/>
+    <use href="#spark" transform="translate(1103 656) rotate(39.43) scale(0.92)" opacity="0.2"/>
+    <use href="#bat" transform="translate(784 916) rotate(23.77) scale(1.12)" opacity="0.2"/>
+    <use href="#spark" transform="translate(1381 267) rotate(23.6) scale(1.04)" opacity="0.15"/>
+    <use href="#bat" transform="translate(111 444) rotate(22.5) scale(1.26)" opacity="0.27"/>
+    <use href="#spark" transform="translate(979 252) rotate(-20.98) scale(1.13)" opacity="0.22"/>
+    <use href="#spark" transform="translate(1097 775) rotate(43.15) scale(0.88)" opacity="0.2"/>
+    <use href="#spark" transform="translate(1113 913) rotate(41.49) scale(0.82)" opacity="0.19"/>
+    <use href="#bat" transform="translate(1090 830) rotate(6.26) scale(1.45)" opacity="0.26"/>
+    <use href="#spark" transform="translate(377 392) rotate(10.86) scale(1.22)" opacity="0.23"/>
+    <use href="#bat" transform="translate(1234 215) rotate(21.78) scale(1.41)" opacity="0.28"/>
+    <use href="#spark" transform="translate(254 674) rotate(27.42) scale(1.24)" opacity="0.19"/>
+    <use href="#bat" transform="translate(914 607) rotate(-22.27) scale(0.84)" opacity="0.28"/>
+    <use href="#bat" transform="translate(497 554) rotate(-17.29) scale(0.92)" opacity="0.25"/>
+    <use href="#bat" transform="translate(1021 175) rotate(15.7) scale(0.87)" opacity="0.3"/>
+    <use href="#bat" transform="translate(561 80) rotate(-27.58) scale(1.12)" opacity="0.23"/>
+    <use href="#bat" transform="translate(76 904) rotate(11.45) scale(1.35)" opacity="0.3"/>
+    <use href="#spark" transform="translate(350 845) rotate(23.04) scale(0.7)" opacity="0.21"/>
+    <use href="#eye" transform="translate(774 139) rotate(2.88) scale(0.94)" opacity="0.16"/>
+    <use href="#bat" transform="translate(553 164) rotate(23.8) scale(1.05)" opacity="0.2"/>
+    <use href="#bat" transform="translate(573 928) rotate(9.78) scale(0.87)" opacity="0.2"/>
+    <use href="#spark" transform="translate(1297 609) rotate(30.82) scale(0.76)" opacity="0.17"/>
+    <use href="#bat" transform="translate(842 167) rotate(-29.66) scale(0.82)" opacity="0.29"/>
+    <use href="#bat" transform="translate(609 828) rotate(-31.65) scale(1.41)" opacity="0.23"/>
+    <use href="#spark" transform="translate(349 321) rotate(11.66) scale(1.07)" opacity="0.2"/>
+    <use href="#bat" transform="translate(1280 892) rotate(-13.49) scale(1.12)" opacity="0.24"/>
+    <use href="#eye" transform="translate(85 675) rotate(18.54) scale(0.9)" opacity="0.18"/>
+    <use href="#bat" transform="translate(1187 877) rotate(19.43) scale(0.85)" opacity="0.21"/>
+    <use href="#eye" transform="translate(845 923) rotate(-15.48) scale(1.16)" opacity="0.16"/>
+    <use href="#eye" transform="translate(469 825) rotate(14.89) scale(1.3)" opacity="0.21"/>
+    <use href="#bat" transform="translate(464 414) rotate(22.7) scale(1.32)" opacity="0.23"/>
+    <use href="#eye" transform="translate(1494 877) rotate(-4.56) scale(0.91)" opacity="0.16"/>
+    <use href="#bat" transform="translate(393 775) rotate(7.69) scale(1.2)" opacity="0.18"/>
+    <use href="#eye" transform="translate(236 894) rotate(3.62) scale(1.31)" opacity="0.2"/>
+    <use href="#bat" transform="translate(153 394) rotate(-1.42) scale(0.71)" opacity="0.29"/>
+    <use href="#eye" transform="translate(417 919) rotate(-12.59) scale(0.8)" opacity="0.19"/>
+    <use href="#eye" transform="translate(394 558) rotate(-22.28) scale(1.19)" opacity="0.18"/>
+    <use href="#spark" transform="translate(485 952) rotate(-25.85) scale(1.11)" opacity="0.18"/>
+    <use href="#bat" transform="translate(170 785) rotate(-28.03) scale(1.2)" opacity="0.29"/>
+    <use href="#spark" transform="translate(51 377) rotate(36.85) scale(0.93)" opacity="0.21"/>
+    <use href="#eye" transform="translate(1218 653) rotate(-21.28) scale(0.86)" opacity="0.22"/>
+    <use href="#eye" transform="translate(1432 324) rotate(-24.41) scale(0.79)" opacity="0.16"/>
+    <use href="#spark" transform="translate(1370 702) rotate(14.45) scale(1.28)" opacity="0.19"/>
+    <use href="#eye" transform="translate(1330 436) rotate(0.37) scale(1.29)" opacity="0.19"/>
+    <use href="#spark" transform="translate(1254 57) rotate(-35.71) scale(0.86)" opacity="0.19"/>
+    <use href="#spark" transform="translate(1002 135) rotate(34.03) scale(1)" opacity="0.23"/>
+    <use href="#bat" transform="translate(180 198) rotate(4.99) scale(0.69)" opacity="0.22"/>
+    <use href="#eye" transform="translate(1342 618) rotate(17.76) scale(0.77)" opacity="0.17"/>
+    <use href="#spark" transform="translate(670 614) rotate(-27.07) scale(0.85)" opacity="0.18"/>
+  </g>
 </svg>

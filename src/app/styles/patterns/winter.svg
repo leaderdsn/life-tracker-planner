@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="225" height="176" viewBox="0 0 225 176">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>winter</title>
   <defs>
     <path id="fern-arm" d="M0 0v-24m0 4-4-4m4 4 4-4m-4 10-7-6m7 6 7-6m-7 12-5-4m5 4 5-4"/>
-    <g id="fern">
+    <g id="fern" stroke="#e3f7ff" stroke-width="1.45">
       <use href="#fern-arm"/>
       <use href="#fern-arm" transform="rotate(60)"/>
       <use href="#fern-arm" transform="rotate(120)"/>
@@ -11,7 +12,7 @@
       <path d="m0-6 5.2 3v6L0 6l-5.2-3v-6Z"/>
     </g>
     <path id="crystal-arm" d="M0-6v-8m0 0-5-5 5-6 5 6Zm0 3-7-4m7 4 7-4"/>
-    <g id="crystal">
+    <g id="crystal" stroke="#e3f7ff" stroke-width="1.45">
       <use href="#crystal-arm"/>
       <use href="#crystal-arm" transform="rotate(60)"/>
       <use href="#crystal-arm" transform="rotate(120)"/>
@@ -21,11 +22,118 @@
       <path d="m0-7 6 3.5v7L0 7l-6-3.5v-7Z"/>
     </g>
   </defs>
-  <g fill="none" stroke="#e3f7ff" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-    <use href="#fern" transform="translate(36 41) rotate(15)" opacity=".3"/>
-    <use href="#crystal" transform="translate(151 36) rotate(28) scale(.8)" opacity=".24"/>
-    <use href="#crystal" transform="translate(185 120) rotate(8)" opacity=".28"/>
-    <use href="#fern" transform="translate(88 134) rotate(43) scale(.62)" opacity=".25"/>
-    <use href="#fern" transform="translate(110 79) scale(.36)" opacity=".21"/>
+  <g>
+    <use href="#fern" transform="translate(468 185) rotate(244.46) scale(0.68)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(1250 913) rotate(152.99) scale(0.88)" opacity="0.22"/>
+    <use href="#crystal" transform="translate(312 60) rotate(101.01) scale(0.75)" opacity="0.28"/>
+    <use href="#crystal" transform="translate(116 353) rotate(220.68) scale(0.84)" opacity="0.24"/>
+    <use href="#fern" transform="translate(938 336) rotate(169.65) scale(1.1)" opacity="0.2"/>
+    <use href="#fern" transform="translate(594 411) rotate(48.15) scale(0.56)" opacity="0.21"/>
+    <use href="#fern" transform="translate(376 647) rotate(268.21) scale(1)" opacity="0.24"/>
+    <use href="#fern" transform="translate(1344 229) rotate(43.71) scale(0.65)" opacity="0.17"/>
+    <use href="#crystal" transform="translate(989 240) rotate(296.37) scale(1)" opacity="0.22"/>
+    <use href="#crystal" transform="translate(502 280) rotate(200.2) scale(0.88)" opacity="0.2"/>
+    <use href="#fern" transform="translate(1173 276) rotate(73.28) scale(1.17)" opacity="0.3"/>
+    <use href="#crystal" transform="translate(708 99) rotate(123.34) scale(0.95)" opacity="0.27"/>
+    <use href="#fern" transform="translate(1398 925) rotate(73.61) scale(0.94)" opacity="0.17"/>
+    <use href="#crystal" transform="translate(1438 649) rotate(302.38) scale(0.97)" opacity="0.16"/>
+    <use href="#fern" transform="translate(1254 620) rotate(343.59) scale(1.09)" opacity="0.23"/>
+    <use href="#crystal" transform="translate(227 122) rotate(313.22) scale(0.62)" opacity="0.23"/>
+    <use href="#fern" transform="translate(162 473) rotate(161.9) scale(0.99)" opacity="0.24"/>
+    <use href="#crystal" transform="translate(588 627) rotate(39.12) scale(1.19)" opacity="0.16"/>
+    <use href="#fern" transform="translate(1026 206) rotate(353.3) scale(0.92)" opacity="0.27"/>
+    <use href="#crystal" transform="translate(343 179) rotate(281.61) scale(1.15)" opacity="0.25"/>
+    <use href="#fern" transform="translate(77 855) rotate(37.8) scale(1.17)" opacity="0.24"/>
+    <use href="#fern" transform="translate(1410 150) rotate(46.12) scale(0.91)" opacity="0.26"/>
+    <use href="#crystal" transform="translate(1353 600) rotate(161.41) scale(1.19)" opacity="0.23"/>
+    <use href="#crystal" transform="translate(1102 150) rotate(99.13) scale(0.65)" opacity="0.25"/>
+    <use href="#fern" transform="translate(1241 834) rotate(236.08) scale(1.13)" opacity="0.22"/>
+    <use href="#crystal" transform="translate(1094 269) rotate(255.03) scale(1.03)" opacity="0.24"/>
+    <use href="#fern" transform="translate(662 589) rotate(86.95) scale(0.82)" opacity="0.2"/>
+    <use href="#crystal" transform="translate(461 76) rotate(175.29) scale(0.9)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(1280 698) rotate(135.05) scale(1.05)" opacity="0.19"/>
+    <use href="#crystal" transform="translate(1395 463) rotate(222.02) scale(1.17)" opacity="0.25"/>
+    <use href="#fern" transform="translate(731 325) rotate(94.98) scale(1.2)" opacity="0.3"/>
+    <use href="#crystal" transform="translate(1510 820) rotate(7.58) scale(0.71)" opacity="0.22"/>
+    <use href="#fern" transform="translate(620 490) rotate(127.43) scale(0.82)" opacity="0.2"/>
+    <use href="#fern" transform="translate(681 645) rotate(37.53) scale(0.82)" opacity="0.27"/>
+    <use href="#crystal" transform="translate(1279 246) rotate(157.85) scale(1.05)" opacity="0.2"/>
+    <use href="#fern" transform="translate(298 646) rotate(307.32) scale(0.97)" opacity="0.19"/>
+    <use href="#fern" transform="translate(838 96) rotate(83.23) scale(0.76)" opacity="0.28"/>
+    <use href="#crystal" transform="translate(785 461) rotate(254.88) scale(0.66)" opacity="0.25"/>
+    <use href="#crystal" transform="translate(770 746) rotate(103.99) scale(0.82)" opacity="0.2"/>
+    <use href="#crystal" transform="translate(981 484) rotate(267.39) scale(1.06)" opacity="0.21"/>
+    <use href="#fern" transform="translate(463 365) rotate(22.05) scale(1.25)" opacity="0.26"/>
+    <use href="#fern" transform="translate(400 731) rotate(274.36) scale(0.82)" opacity="0.24"/>
+    <use href="#fern" transform="translate(678 428) rotate(193.96) scale(1.25)" opacity="0.27"/>
+    <use href="#fern" transform="translate(1306 139) rotate(250.08) scale(0.67)" opacity="0.22"/>
+    <use href="#crystal" transform="translate(236 702) rotate(295.28) scale(0.7)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(421 557) rotate(209.48) scale(0.92)" opacity="0.24"/>
+    <use href="#fern" transform="translate(335 479) rotate(69.47) scale(1.03)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(588 847) rotate(173.15) scale(0.9)" opacity="0.17"/>
+    <use href="#crystal" transform="translate(1525 86) rotate(64.5) scale(0.94)" opacity="0.16"/>
+    <use href="#fern" transform="translate(1545 830) rotate(336.59) scale(0.74)" opacity="0.25"/>
+    <use href="#crystal" transform="translate(270 884) rotate(229.73) scale(0.85)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(626 253) rotate(338.33) scale(0.8)" opacity="0.26"/>
+    <use href="#crystal" transform="translate(683 763) rotate(344.54) scale(0.78)" opacity="0.22"/>
+    <use href="#fern" transform="translate(1399 771) rotate(45.12) scale(0.95)" opacity="0.18"/>
+    <use href="#fern" transform="translate(583 129) rotate(21.96) scale(1.07)" opacity="0.26"/>
+    <use href="#crystal" transform="translate(1060 325) rotate(283.97) scale(0.71)" opacity="0.23"/>
+    <use href="#fern" transform="translate(1557 504) rotate(327.84) scale(0.55)" opacity="0.22"/>
+    <use href="#crystal" transform="translate(842 677) rotate(230.83) scale(1.08)" opacity="0.26"/>
+    <use href="#crystal" transform="translate(747 854) rotate(130.56) scale(0.74)" opacity="0.16"/>
+    <use href="#fern" transform="translate(158 650) rotate(111.38) scale(1.02)" opacity="0.23"/>
+    <use href="#crystal" transform="translate(149 119) rotate(125.14) scale(0.64)" opacity="0.2"/>
+    <use href="#crystal" transform="translate(822 292) rotate(325.76) scale(0.92)" opacity="0.18"/>
+    <use href="#fern" transform="translate(827 855) rotate(52.4) scale(0.79)" opacity="0.26"/>
+    <use href="#fern" transform="translate(1543 226) rotate(22.11) scale(0.85)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(647 464) rotate(2.17) scale(0.62)" opacity="0.24"/>
+    <use href="#crystal" transform="translate(632 899) rotate(144.31) scale(1.06)" opacity="0.27"/>
+    <use href="#crystal" transform="translate(512 473) rotate(25.1) scale(1.04)" opacity="0.17"/>
+    <use href="#fern" transform="translate(940 216) rotate(285.04) scale(0.61)" opacity="0.29"/>
+    <use href="#fern" transform="translate(163 194) rotate(328.13) scale(0.82)" opacity="0.28"/>
+    <use href="#fern" transform="translate(1337 83) rotate(230.91) scale(0.69)" opacity="0.27"/>
+    <use href="#fern" transform="translate(959 633) rotate(253.34) scale(1.21)" opacity="0.22"/>
+    <use href="#crystal" transform="translate(846 803) rotate(241.14) scale(0.84)" opacity="0.21"/>
+    <use href="#fern" transform="translate(775 710) rotate(196.64) scale(0.58)" opacity="0.19"/>
+    <use href="#crystal" transform="translate(840 346) rotate(63.44) scale(0.69)" opacity="0.26"/>
+    <use href="#fern" transform="translate(94 185) rotate(28.13) scale(0.9)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(289 720) rotate(239.31) scale(0.99)" opacity="0.24"/>
+    <use href="#fern" transform="translate(358 266) rotate(257.38) scale(1)" opacity="0.19"/>
+    <use href="#fern" transform="translate(1535 676) rotate(161.07) scale(1.14)" opacity="0.29"/>
+    <use href="#fern" transform="translate(316 596) rotate(23.51) scale(0.8)" opacity="0.21"/>
+    <use href="#fern" transform="translate(162 60) rotate(65.03) scale(0.86)" opacity="0.21"/>
+    <use href="#fern" transform="translate(255 616) rotate(255.94) scale(0.58)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(246 550) rotate(277.25) scale(0.98)" opacity="0.27"/>
+    <use href="#fern" transform="translate(219 490) rotate(231.24) scale(0.9)" opacity="0.27"/>
+    <use href="#fern" transform="translate(916 699) rotate(258.46) scale(1.08)" opacity="0.28"/>
+    <use href="#crystal" transform="translate(717 904) rotate(204.47) scale(0.74)" opacity="0.18"/>
+    <use href="#crystal" transform="translate(391 773) rotate(13.23) scale(0.75)" opacity="0.24"/>
+    <use href="#fern" transform="translate(1393 307) rotate(160.51) scale(0.58)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(433 274) rotate(349.35) scale(1.09)" opacity="0.2"/>
+    <use href="#crystal" transform="translate(76 522) rotate(214.69) scale(0.81)" opacity="0.2"/>
+    <use href="#fern" transform="translate(839 754) rotate(37.17) scale(0.77)" opacity="0.27"/>
+    <use href="#fern" transform="translate(1530 352) rotate(64.01) scale(0.9)" opacity="0.25"/>
+    <use href="#crystal" transform="translate(1311 379) rotate(189.05) scale(0.74)" opacity="0.16"/>
+    <use href="#fern" transform="translate(1241 405) rotate(263.4) scale(0.87)" opacity="0.19"/>
+    <use href="#fern" transform="translate(853 544) rotate(355.72) scale(0.94)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(596 739) rotate(28.55) scale(1.13)" opacity="0.28"/>
+    <use href="#fern" transform="translate(1373 540) rotate(148.26) scale(1.2)" opacity="0.2"/>
+    <use href="#crystal" transform="translate(1090 618) rotate(230.04) scale(1.19)" opacity="0.24"/>
+    <use href="#crystal" transform="translate(782 156) rotate(354.62) scale(1.01)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(1358 681) rotate(155.67) scale(0.62)" opacity="0.2"/>
+    <use href="#fern" transform="translate(532 687) rotate(175.97) scale(0.97)" opacity="0.19"/>
+    <use href="#fern" transform="translate(970 900) rotate(274.88) scale(1.02)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(868 721) rotate(234.83) scale(0.94)" opacity="0.28"/>
+    <use href="#fern" transform="translate(1317 539) rotate(90.93) scale(0.88)" opacity="0.29"/>
+    <use href="#crystal" transform="translate(455 458) rotate(163.91) scale(1.11)" opacity="0.27"/>
+    <use href="#crystal" transform="translate(776 946) rotate(231.89) scale(0.95)" opacity="0.22"/>
+    <use href="#fern" transform="translate(870 232) rotate(194.24) scale(1.04)" opacity="0.21"/>
+    <use href="#crystal" transform="translate(317 421) rotate(106.76) scale(1.09)" opacity="0.24"/>
+    <use href="#fern" transform="translate(1519 888) rotate(354.86) scale(0.56)" opacity="0.2"/>
+    <use href="#crystal" transform="translate(1495 254) rotate(214.39) scale(1.08)" opacity="0.25"/>
+    <use href="#fern" transform="translate(818 217) rotate(209.98) scale(0.8)" opacity="0.19"/>
+    <use href="#crystal" transform="translate(1461 913) rotate(247.3) scale(0.86)" opacity="0.24"/>
+    <use href="#crystal" transform="translate(1245 527) rotate(346.02) scale(1.11)" opacity="0.25"/>
   </g>
 </svg>

@@ -1,6 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="172" viewBox="0 0 240 172">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
-    <g stroke="#ffdfa4" opacity=".31"><circle cx="48" cy="43" r="11"/><path d="M48 23v5m0 30v5M28 43h5m30 0h5M34 29l4 4m20 20 4 4m0-28-4 4M38 53l-4 4"/></g>
-    <path stroke="#c8f4ec" opacity=".27" d="M145 110q8-7 16 0t16 0 16 0m-48 9q8-7 16 0t16 0 16 0M155 51q9-9 18 0 9-9 18 0M34 129q9-9 18 0 9-9 18 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>summer</title>
+  <defs>
+    <g id="sun" stroke="#ffdfa4" stroke-width="1.6">
+      <circle r="11"/>
+      <path d="M0-20v5m0 30v5M-20 0h5m30 0h5M-14-14l4 4M10 10l4 4M14-14l-4 4M-10 10l-4 4"/>
+    </g>
+    <g id="wave" stroke="#c8f4ec" stroke-width="1.6">
+      <path d="M-24 0q8-7 16 0t16 0 16 0m-48 9q8-7 16 0t16 0 16 0"/>
+    </g>
+    <g id="wave-single" stroke="#c8f4ec" stroke-width="1.6">
+      <path d="M-24 0q8-7 16 0t16 0 16 0"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#wave" transform="translate(1102 67) rotate(11.11) scale(1.31)" opacity="0.24"/>
+    <use href="#wave-single" transform="translate(1075 610) rotate(-7.95) scale(0.89)" opacity="0.18"/>
+    <use href="#wave-single" transform="translate(94 932) rotate(-11.9) scale(1.01)" opacity="0.22"/>
+    <use href="#wave" transform="translate(616 495) rotate(4.53) scale(0.87)" opacity="0.18"/>
+    <use href="#wave" transform="translate(152 487) rotate(1.86) scale(1.05)" opacity="0.24"/>
+    <use href="#sun" transform="translate(802 835) rotate(0.83) scale(0.81)" opacity="0.29"/>
+    <use href="#wave-single" transform="translate(83 764) rotate(9.85) scale(0.72)" opacity="0.21"/>
+    <use href="#wave-single" transform="translate(1406 719) rotate(-1.61) scale(1.23)" opacity="0.18"/>
+    <use href="#wave" transform="translate(855 139) rotate(0.95) scale(1.29)" opacity="0.26"/>
+    <use href="#sun" transform="translate(1271 805) rotate(-17.22) scale(1.15)" opacity="0.31"/>
+    <use href="#wave" transform="translate(1373 267) rotate(3.64) scale(1.14)" opacity="0.27"/>
+    <use href="#sun" transform="translate(929 778) rotate(14.93) scale(0.95)" opacity="0.24"/>
+    <use href="#wave" transform="translate(285 655) rotate(11.79) scale(0.88)" opacity="0.19"/>
+    <use href="#wave-single" transform="translate(950 428) rotate(7.84) scale(1.16)" opacity="0.23"/>
+    <use href="#sun" transform="translate(505 202) rotate(-15.24) scale(1.22)" opacity="0.32"/>
+    <use href="#wave-single" transform="translate(232 651) rotate(0.47) scale(0.86)" opacity="0.2"/>
+    <use href="#wave-single" transform="translate(594 209) rotate(3.65) scale(0.98)" opacity="0.22"/>
+    <use href="#wave" transform="translate(338 563) rotate(8.03) scale(1.35)" opacity="0.2"/>
+    <use href="#wave-single" transform="translate(779 755) rotate(-11.52) scale(0.96)" opacity="0.27"/>
+    <use href="#wave-single" transform="translate(382 743) rotate(6.28) scale(1.12)" opacity="0.24"/>
+    <use href="#wave-single" transform="translate(646 735) rotate(-4.54) scale(0.75)" opacity="0.19"/>
+    <use href="#wave-single" transform="translate(1045 669) rotate(9.2) scale(0.97)" opacity="0.26"/>
+    <use href="#wave-single" transform="translate(1354 930) rotate(-6.29) scale(1.17)" opacity="0.24"/>
+    <use href="#wave-single" transform="translate(608 650) rotate(-9.26) scale(1)" opacity="0.17"/>
+    <use href="#wave" transform="translate(737 124) rotate(10.51) scale(0.95)" opacity="0.17"/>
+    <use href="#wave-single" transform="translate(822 290) rotate(3.04) scale(1.16)" opacity="0.19"/>
+    <use href="#wave-single" transform="translate(985 71) rotate(-0.24) scale(0.97)" opacity="0.23"/>
+    <use href="#wave-single" transform="translate(1234 187) rotate(-9.06) scale(1.23)" opacity="0.18"/>
+    <use href="#wave" transform="translate(178 304) rotate(3.01) scale(1.12)" opacity="0.18"/>
+    <use href="#wave" transform="translate(686 432) rotate(2.65) scale(1.31)" opacity="0.2"/>
+    <use href="#wave" transform="translate(627 848) rotate(-7.03) scale(1.24)" opacity="0.2"/>
+    <use href="#sun" transform="translate(590 723) rotate(-2.85) scale(1.26)" opacity="0.25"/>
+    <use href="#sun" transform="translate(377 512) rotate(-7.42) scale(1.17)" opacity="0.22"/>
+    <use href="#wave" transform="translate(625 312) rotate(-3.56) scale(0.97)" opacity="0.26"/>
+    <use href="#wave-single" transform="translate(850 617) rotate(10.48) scale(1.29)" opacity="0.26"/>
+    <use href="#sun" transform="translate(1370 766) rotate(24.3) scale(1.09)" opacity="0.2"/>
+    <use href="#sun" transform="translate(1448 175) rotate(-19.69) scale(1.02)" opacity="0.31"/>
+    <use href="#wave" transform="translate(361 311) rotate(-10.77) scale(1.06)" opacity="0.27"/>
+    <use href="#sun" transform="translate(158 859) rotate(5.31) scale(0.78)" opacity="0.27"/>
+    <use href="#sun" transform="translate(1041 244) rotate(21.8) scale(0.83)" opacity="0.32"/>
+    <use href="#wave-single" transform="translate(1016 320) rotate(8.59) scale(1.29)" opacity="0.17"/>
+    <use href="#sun" transform="translate(1266 48) rotate(-15.91) scale(0.81)" opacity="0.21"/>
+    <use href="#wave" transform="translate(714 797) rotate(3.24) scale(1.06)" opacity="0.2"/>
+    <use href="#wave" transform="translate(1047 494) rotate(8) scale(1.1)" opacity="0.16"/>
+    <use href="#sun" transform="translate(1229 274) rotate(0.07) scale(0.84)" opacity="0.28"/>
+    <use href="#sun" transform="translate(991 532) rotate(16.87) scale(0.93)" opacity="0.3"/>
+    <use href="#wave" transform="translate(571 920) rotate(9.46) scale(1.15)" opacity="0.25"/>
+    <use href="#sun" transform="translate(1033 736) rotate(20.17) scale(1.27)" opacity="0.3"/>
+    <use href="#wave" transform="translate(475 770) rotate(-3.07) scale(0.78)" opacity="0.22"/>
+    <use href="#wave" transform="translate(1242 707) rotate(9.34) scale(0.95)" opacity="0.23"/>
+    <use href="#sun" transform="translate(1392 514) rotate(9.05) scale(0.98)" opacity="0.29"/>
+    <use href="#wave" transform="translate(758 696) rotate(0.18) scale(0.88)" opacity="0.26"/>
+    <use href="#sun" transform="translate(450 557) rotate(15.47) scale(0.93)" opacity="0.31"/>
+    <use href="#wave" transform="translate(1502 80) rotate(7.43) scale(1.26)" opacity="0.2"/>
+    <use href="#wave-single" transform="translate(1505 702) rotate(4.81) scale(0.71)" opacity="0.21"/>
+    <use href="#wave" transform="translate(1144 192) rotate(10.8) scale(0.83)" opacity="0.22"/>
+    <use href="#wave-single" transform="translate(1141 131) rotate(-7.89) scale(0.92)" opacity="0.22"/>
+    <use href="#sun" transform="translate(148 59) rotate(15.1) scale(1.3)" opacity="0.27"/>
+    <use href="#sun" transform="translate(1485 740) rotate(-8.76) scale(1.17)" opacity="0.26"/>
+    <use href="#wave-single" transform="translate(1296 890) rotate(11.76) scale(0.97)" opacity="0.24"/>
+    <use href="#wave" transform="translate(972 884) rotate(-0.81) scale(1.16)" opacity="0.26"/>
+    <use href="#wave-single" transform="translate(311 804) rotate(4.83) scale(0.85)" opacity="0.26"/>
+    <use href="#wave-single" transform="translate(1158 665) rotate(-3.14) scale(1.29)" opacity="0.24"/>
+    <use href="#wave-single" transform="translate(1278 369) rotate(8.82) scale(1.14)" opacity="0.18"/>
+    <use href="#wave" transform="translate(1206 509) rotate(-6.11) scale(1.27)" opacity="0.26"/>
+    <use href="#wave-single" transform="translate(520 465) rotate(11.57) scale(0.99)" opacity="0.24"/>
+    <use href="#wave-single" transform="translate(370 202) rotate(11.61) scale(1.06)" opacity="0.18"/>
+    <use href="#wave" transform="translate(1041 849) rotate(-7.97) scale(1.17)" opacity="0.2"/>
+    <use href="#sun" transform="translate(1342 344) rotate(16.43) scale(0.93)" opacity="0.23"/>
+    <use href="#wave" transform="translate(1250 613) rotate(-6.26) scale(1.22)" opacity="0.23"/>
+    <use href="#wave" transform="translate(573 154) rotate(7.63) scale(0.94)" opacity="0.24"/>
+    <use href="#sun" transform="translate(1525 630) rotate(14.81) scale(0.73)" opacity="0.24"/>
   </g>
 </svg>

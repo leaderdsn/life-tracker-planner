@@ -108,6 +108,38 @@ describe('participants', () => {
 })
 
 describe('events and the derived grid', () => {
+  it('rechecks conflicts caused by a second move without saving a partial resolution', () => {
+    const store = makeStore(false)
+    store.updateSettings({ autoComplete: false })
+    const source = store.addEvent(newEvent({ start: '09:00', end: '09:45' }))
+    const blocker = store.addEvent(newEvent({ day: 'tue', start: '10:00' }))
+    const hidden = store.addEvent(newEvent({ day: 'wed', start: '11:00', showInAll: false }))
+    const move = { eventId: source.id, date: '2026-03-02', target: { date: '2026-03-03', start: '10:00' } }
+    const resolve = { eventId: blocker.id, date: '2026-03-03', target: { date: '2026-03-04', start: '11:00' } }
+    expect(store.previewReschedule([move]).conflicts).toEqual([{ eventId: blocker.id, date: resolve.date }])
+    expect(store.previewReschedule([move, resolve]).conflicts).toEqual([{ eventId: hidden.id, date: '2026-03-04' }])
+    expect(() => store.applyReschedule([move, resolve])).toThrow('Сначала устраните пересечения')
+    expect(store.events).toEqual([source, blocker, hidden])
+    expect(store.canUndo).toBe(false)
+
+    expect(store.applyReschedule([move, { ...resolve, target: { ...resolve.target, start: '11:30' } }])).toBe(true)
+    expect(store.events).toContainEqual(expect.objectContaining({ date: '2026-03-03', start: '10:00', end: '10:45' }))
+    expect(store.events.find((event) => event.id === source.id)?.excludedDates).toEqual([move.date])
+    expect(store.undo()).toBe(true)
+    expect(store.events).toEqual([source, blocker, hidden])
+  })
+
+  it('does not move a completed occurrence or alter its completion', () => {
+    const store = makeStore(false)
+    store.updateSettings({ autoComplete: false })
+    const event = store.addEvent(newEvent({ day: undefined, date: '2026-03-02' }))
+    store.toggleCompletion(event.id, '2026-03-02')
+    expect(() => store.applyReschedule([{ eventId: event.id, date: '2026-03-02', target: { date: '2026-03-03', start: '14:00' } }]))
+      .toThrow('Завершённое занятие')
+    expect(store.events).toEqual([event])
+    expect(store.completionFor(event.id, '2026-03-02')?.status).toBe('done')
+  })
+
   it('excludes selected weeks together, rejects an invalid selection, and restores them in one undo', () => {
     const store = makeStore()
     const event = store.addEvent(newEvent())

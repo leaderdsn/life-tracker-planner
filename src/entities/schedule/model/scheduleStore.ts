@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
 import { env } from '@/shared/config'
-import { parseIsoDate, toIsoDate } from '@/shared/lib'
+import { databaseKey, parseIsoDate, toIsoDate } from '@/shared/lib'
 
 import { createEmptySnapshot, GUEST_CACHE_KEY, PUSH_DELAY_MS, SCHEMA_VERSION, STORAGE_KEY, UNDO_TIMEOUT_MS } from '../config'
 import {
@@ -28,6 +28,8 @@ import {
   uniqueId,
 } from '../lib'
 import type { CompletionSyncState, ImportPlan } from '../lib'
+import { occurrenceRefKey, planReschedule } from '../lib/reschedule'
+import type { OccurrenceEdit } from '../lib/reschedule'
 import { editableEventDetails } from '../lib/sync/sharedSchedule'
 
 import { useDeviceStore } from './deviceStore'
@@ -260,7 +262,10 @@ export const useScheduleStore = defineStore('schedule', () => {
       seedCompletions = false
       for (const c of completions.value) {
         const key = completionKey(c.eventId, c.date)
-        if (!(key in remote)) void sync.setCompletion(key, { status: c.status, by: 'admin', at: Date.now() })
+        if (!(key in remote)) void sync.setCompletion(key, {
+          status: c.status, by: c.guestBy ? 'guest' : 'admin', at: Date.now(),
+          ...(c.guestBy ? { guestBy: c.guestBy } : {}),
+        })
       }
     },
   )
@@ -280,9 +285,11 @@ export const useScheduleStore = defineStore('schedule', () => {
     const after = new Map(next.map((c) => [completionKey(c.eventId, c.date), c]))
     const at = Date.now()
     for (const [key, c] of after) {
-      if (before.get(key)?.status === c.status) continue
+      if (before.get(key)?.status === c.status && before.get(key)?.guestBy === c.guestBy) continue
       syncState.stamps[key] = at
-      void sync.setCompletion(key, { status: c.status, by: device.role, at })
+      const guestBy = c.guestBy ? { guestBy: c.guestBy } : {}
+      const by = isAdmin.value && c.guestBy ? 'guest' : device.role
+      void sync.setCompletion(key, { status: c.status, by, at, ...guestBy })
     }
     for (const key of before.keys()) {
       if (after.has(key)) continue
@@ -536,6 +543,44 @@ export const useScheduleStore = defineStore('schedule', () => {
     return removeEventOccurrences(id, [date])
   }
 
+  function canRescheduleOccurrence(event: ScheduleEvent, date: IsoDate, now = Date.now()) {
+    if (!isAdmin.value) return false
+    const day = parseIsoDate(date)
+    const dayOccs = occurrences(events.value, day, day)
+    const occurrence = dayOccs.find((item) => item.event.id === event.id)
+    return !!occurrence && event.participantIds.every((pid) => {
+      const state = effectiveCompletionFor(occurrence, pid, dayOccs, completions.value, settings.value.autoComplete, now)
+      return state !== 'done' && state !== 'auto'
+    })
+  }
+
+  function previewReschedule(edits: OccurrenceEdit[], allocate = false) {
+    assertEditable()
+    let sequence = 0
+    const plan = planReschedule(events.value, edits, (taken) => {
+      if (allocate) return randomId(taken)
+      let id: string
+      do { id = `reschedule-draft-${++sequence}` } while (taken.has(id))
+      return id
+    })
+    for (const { eventId, date } of plan.changed) {
+      const event = events.value.find((item) => item.id === eventId)
+      if (!event || !canRescheduleOccurrence(event, date)) throw new Error('Завершённое занятие нельзя изменить переносом')
+    }
+    return plan
+  }
+
+  function applyReschedule(edits: OccurrenceEdit[]) {
+    const plan = previewReschedule(edits, true)
+    if (plan.conflicts.length) throw new Error('Сначала устраните пересечения занятий')
+    if (!plan.changed.length) return false
+    const affected = new Set(plan.changed.map(occurrenceRefKey))
+    rememberForUndo()
+    events.value = plan.events
+    commitCompletions(completions.value.filter((c) => !affected.has(occurrenceRefKey(c))))
+    return true
+  }
+
   function removeEventOccurrences(id: string, dates: IsoDate[]): boolean {
     assertEditable()
     const event = events.value.find((item) => item.id === id)
@@ -578,6 +623,25 @@ export const useScheduleStore = defineStore('schedule', () => {
 
   function ownOccurrences(from: Date, to: Date) {
     return occurrences(ownEvents.value, from, to)
+  }
+
+  function toggleGuestCompletion(eventId: string, date: IsoDate, participantId = device.participantId) {
+    const pid = participantId
+    const now = new Date()
+    if (!pid || date !== toIsoDate(now)) return false
+    if (!isAdmin.value && (!isParticipant.value || pid !== device.participantId)) return false
+    const day = parseIsoDate(date)
+    const event = events.value.find((item) => item.id === eventId && item.participantIds.includes(pid))
+    if (!event) return false
+    const [occurrence] = occurrences([event], day, day)
+    if (!occurrence || occurrence.startAt > now.getTime()) return false
+    const existing = completionFor(eventId, date)
+    const key = databaseKey(pid)
+    if (existing?.status === 'done' && existing.guestBy !== key) return false
+    const next = completions.value.filter((c) => c.eventId !== eventId || c.date !== date)
+    if (existing?.status !== 'done') next.push({ eventId, date, status: 'done', guestBy: key })
+    commitCompletions(next)
+    return true
   }
 
   function ownProgress(from: Date, to: Date, now = Date.now()): ProgressCounter {
@@ -659,7 +723,11 @@ export const useScheduleStore = defineStore('schedule', () => {
     removeEvent,
     removeEventOccurrence,
     removeEventOccurrences,
+    canRescheduleOccurrence,
+    previewReschedule,
+    applyReschedule,
     toggleCompletion,
+    toggleGuestCompletion,
     completionFor,
     updateSettings,
     undo,

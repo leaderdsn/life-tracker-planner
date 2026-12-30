@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>unity-day</title>
+  <defs>
+    <g id="monument" transform="translate(-110 -145)" stroke="#e9d8b7" stroke-width="2.3">
+      <path fill="#4d5446" d="M5 242h207l3 9H3Z"/>
+      <path fill="#6d7561" d="M8 172h39l9 23 3 35 8 9-21 1-3-7-11-40-7 12-1 27 9 10H13l2-31Z"/>
+      <path fill="#94957a" d="M29 66c-5-7-5-17-2-26l7-21-3-5-7 5-6 2 3-5-6 2-7 11C1 43-2 63 3 85l6 23 2 26-4 30 1 11c13 10 35 8 54-3l-9-24-2-25 16 11 11-2 2-9-11 1-10-12-11-24-9-6-5 2Z"/>
+      <path fill="#a7a48a" d="M27 67c1-8 9-12 16-9l6 5-1 8 4 5-5 3-1 7-10 2-8-7Z"/>
+      <path fill="#b2ab8c" d="m68 125 3-15 5-6 9-2 5 5-4 5-5-2-4 17 10 25-2 14-7-5Z"/>
+      <path fill="#6b7567" d="M58 226c2-9 12-17 23-25l21-19 22-13-5-20-4-16-11 8-4 20-7 13-7-4 4-14 3-23 13-16 13-3 15 3 23 7 8 17 8 28 7 5 12 4 1 9-10 5-13-4-11-11-11-29-6 31c6 8 4 19-1 29l-9 16c-7 7-21 11-34 7l-21-7-12 13-13 3-8-4 3-8Z"/>
+      <path fill="#8d9580" d="m115 118-2-10 6-8 8-3 10 4 4 8-1 8 6 5-7 9-10 4-7-8-4-2Z"/>
+      <path fill="#526452" d="M186 181c14-1 22 9 21 24-1 17-11 31-26 35-12 3-23-4-24-16-1-18 12-40 29-43Z"/>
+      <path fill="none" stroke="#d7c9a8" d="M185 188c12-2 17 6 16 17-1 14-10 26-22 29-10 2-17-4-16-15 1-13 11-28 22-31Zm-7 28 5-14 4 9 7-2-8 10-1 6-4-5Z"/>
+      <path fill="none" stroke="#d7c9a8" d="M11 45c-5 20-2 37 6 54l5 22m-8-40 7 8 9 2m4-24 8 2m-5 10 8 1M13 109c12 6 23 10 35 10m-26 11-6 34m21-34 8 36m-20 1 16-11m-3 27 9 21m74-99 10 2m-7 13 10 1m-15 18c6 13 14 20 24 24m-22 15 23 10m-33-2 25 14m-44 10 31 16m-34-4 18 12"/>
+    </g>
+    <g id="heart-ribbon" stroke="#cfd9ef" stroke-width="1.6">
+      <path d="M0 15c-9-7-27-17-27-28 0-13 18-17 27-4 9-13 27-9 27 4 0 11-18 21-27 28Z"/>
+      <path d="M-25-9q13-9 25 3t25-3m-45 8q10-6 20 3t20-3"/>
+    </g>
+    <g id="spark" stroke="#f8d3a9" stroke-width="1.6">
+      <path d="M0-6v12m-6-6h12"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#monument" transform="translate(196 655) rotate(-3.86) scale(0.22)" opacity="0.33"/>
+    <use href="#heart-ribbon" transform="translate(747 461) rotate(-7.06) scale(0.72)" opacity="0.26"/>
+    <use href="#spark" transform="translate(1048 938) rotate(-18.45) scale(0.9)" opacity="0.18"/>
+    <use href="#heart-ribbon" transform="translate(1470 343) rotate(-11.36) scale(0.75)" opacity="0.28"/>
+    <use href="#heart-ribbon" transform="translate(300 165) rotate(16.81) scale(0.76)" opacity="0.3"/>
+    <use href="#monument" transform="translate(1217 544) rotate(-4.61) scale(0.17)" opacity="0.3"/>
+    <use href="#heart-ribbon" transform="translate(239 194) rotate(16.56) scale(1.23)" opacity="0.32"/>
+    <use href="#monument" transform="translate(560 572) rotate(-4.69) scale(0.23)" opacity="0.38"/>
+    <use href="#heart-ribbon" transform="translate(557 94) rotate(-13.61) scale(0.84)" opacity="0.23"/>
+    <use href="#spark" transform="translate(607 454) rotate(-21.8) scale(1.17)" opacity="0.21"/>
+    <use href="#spark" transform="translate(693 126) rotate(-15.03) scale(1.05)" opacity="0.21"/>
+    <use href="#spark" transform="translate(830 432) rotate(-20.8) scale(0.77)" opacity="0.22"/>
+    <use href="#spark" transform="translate(931 79) rotate(0.97) scale(1.13)" opacity="0.16"/>
+    <use href="#heart-ribbon" transform="translate(1068 68) rotate(-1.96) scale(0.86)" opacity="0.23"/>
+    <use href="#spark" transform="translate(1527 226) rotate(-9.99) scale(0.86)" opacity="0.21"/>
+    <use href="#spark" transform="translate(493 883) rotate(-7.89) scale(0.81)" opacity="0.22"/>
+    <use href="#spark" transform="translate(891 213) rotate(-22.75) scale(0.74)" opacity="0.22"/>
+    <use href="#spark" transform="translate(1137 251) rotate(6.37) scale(0.78)" opacity="0.18"/>
+    <use href="#spark" transform="translate(1499 411) rotate(8.96) scale(0.75)" opacity="0.24"/>
+    <use href="#spark" transform="translate(627 516) rotate(-16.64) scale(1.14)" opacity="0.25"/>
+    <use href="#heart-ribbon" transform="translate(1262 119) rotate(-12.13) scale(0.95)" opacity="0.3"/>
+    <use href="#heart-ribbon" transform="translate(1156 645) rotate(-20.64) scale(0.93)" opacity="0.24"/>
+    <use href="#heart-ribbon" transform="translate(840 693) rotate(2.32) scale(0.92)" opacity="0.23"/>
+    <use href="#spark" transform="translate(1180 127) rotate(-10.22) scale(0.84)" opacity="0.18"/>
+    <use href="#heart-ribbon" transform="translate(958 519) rotate(21.65) scale(0.79)" opacity="0.24"/>
+    <use href="#heart-ribbon" transform="translate(1275 469) rotate(4.67) scale(0.79)" opacity="0.31"/>
+    <use href="#spark" transform="translate(651 751) rotate(10.65) scale(0.82)" opacity="0.23"/>
+    <use href="#spark" transform="translate(845 288) rotate(-11.51) scale(1.14)" opacity="0.17"/>
+    <use href="#spark" transform="translate(919 291) rotate(-14.66) scale(0.92)" opacity="0.17"/>
+    <use href="#heart-ribbon" transform="translate(557 696) rotate(-21.76) scale(1.14)" opacity="0.29"/>
+    <use href="#heart-ribbon" transform="translate(305 455) rotate(-24.45) scale(0.79)" opacity="0.33"/>
+    <use href="#heart-ribbon" transform="translate(912 715) rotate(-22.13) scale(1.29)" opacity="0.24"/>
+    <use href="#spark" transform="translate(1013 323) rotate(3.87) scale(1.19)" opacity="0.21"/>
+    <use href="#spark" transform="translate(648 860) rotate(-18.61) scale(0.75)" opacity="0.22"/>
+    <use href="#heart-ribbon" transform="translate(464 806) rotate(-0.84) scale(0.73)" opacity="0.33"/>
+    <use href="#heart-ribbon" transform="translate(286 804) rotate(-24.32) scale(0.9)" opacity="0.24"/>
+    <use href="#heart-ribbon" transform="translate(1383 436) rotate(23.46) scale(0.84)" opacity="0.33"/>
+    <use href="#spark" transform="translate(436 548) rotate(4.29) scale(0.89)" opacity="0.21"/>
+    <use href="#heart-ribbon" transform="translate(700 409) rotate(-4.62) scale(0.77)" opacity="0.26"/>
+    <use href="#heart-ribbon" transform="translate(61 79) rotate(1.23) scale(0.96)" opacity="0.24"/>
+    <use href="#monument" transform="translate(159 70) rotate(-1.54) scale(0.2)" opacity="0.4"/>
+    <use href="#heart-ribbon" transform="translate(487 214) rotate(-10.94) scale(1.07)" opacity="0.22"/>
+    <use href="#heart-ribbon" transform="translate(426 374) rotate(20.21) scale(1.3)" opacity="0.3"/>
+    <use href="#spark" transform="translate(954 887) rotate(29.96) scale(1.03)" opacity="0.16"/>
+    <use href="#monument" transform="translate(1423 924) rotate(0.53) scale(0.2)" opacity="0.42"/>
+    <use href="#spark" transform="translate(1431 99) rotate(14.37) scale(1.16)" opacity="0.21"/>
+    <use href="#spark" transform="translate(261 383) rotate(-11.28) scale(0.81)" opacity="0.17"/>
+    <use href="#spark" transform="translate(189 590) rotate(18.82) scale(1.12)" opacity="0.16"/>
+    <use href="#spark" transform="translate(625 595) rotate(-11.38) scale(0.72)" opacity="0.2"/>
+    <use href="#heart-ribbon" transform="translate(342 613) rotate(-8.5) scale(0.91)" opacity="0.31"/>
+    <use href="#monument" transform="translate(434 728) rotate(-4.03) scale(0.23)" opacity="0.36"/>
+    <use href="#monument" transform="translate(1094 281) rotate(-0.28) scale(0.26)" opacity="0.42"/>
+    <use href="#heart-ribbon" transform="translate(70 461) rotate(8.13) scale(1.29)" opacity="0.27"/>
+    <use href="#spark" transform="translate(1327 458) rotate(25.35) scale(0.87)" opacity="0.18"/>
+    <use href="#heart-ribbon" transform="translate(1162 76) rotate(-20.38) scale(0.73)" opacity="0.23"/>
+    <use href="#heart-ribbon" transform="translate(1259 179) rotate(21.1) scale(0.93)" opacity="0.3"/>
+    <use href="#heart-ribbon" transform="translate(486 164) rotate(15.89) scale(0.72)" opacity="0.29"/>
+    <use href="#spark" transform="translate(317 216) rotate(-21.68) scale(1.03)" opacity="0.25"/>
+    <use href="#spark" transform="translate(966 282) rotate(-21.98) scale(0.7)" opacity="0.23"/>
+    <use href="#heart-ribbon" transform="translate(1382 120) rotate(10.75) scale(0.82)" opacity="0.3"/>
+    <use href="#heart-ribbon" transform="translate(1435 595) rotate(3.03) scale(1.11)" opacity="0.25"/>
+    <use href="#heart-ribbon" transform="translate(162 234) rotate(-0.44) scale(0.87)" opacity="0.22"/>
+    <use href="#spark" transform="translate(694 507) rotate(-11.97) scale(0.88)" opacity="0.2"/>
+    <use href="#spark" transform="translate(131 673) rotate(23.53) scale(1.3)" opacity="0.19"/>
+    <use href="#spark" transform="translate(187 163) rotate(28.96) scale(1.3)" opacity="0.15"/>
+    <use href="#heart-ribbon" transform="translate(1041 848) rotate(5.15) scale(0.86)" opacity="0.33"/>
+    <use href="#heart-ribbon" transform="translate(987 141) rotate(2.38) scale(1.12)" opacity="0.25"/>
+    <use href="#heart-ribbon" transform="translate(850 481) rotate(4.89) scale(1.29)" opacity="0.29"/>
+    <use href="#spark" transform="translate(1407 816) rotate(-29.57) scale(1.19)" opacity="0.19"/>
+    <use href="#spark" transform="translate(411 839) rotate(6.95) scale(1.25)" opacity="0.15"/>
+    <use href="#spark" transform="translate(413 250) rotate(2.57) scale(0.9)" opacity="0.21"/>
+    <use href="#spark" transform="translate(983 216) rotate(-17.78) scale(0.85)" opacity="0.22"/>
+    <use href="#spark" transform="translate(53 154) rotate(15.12) scale(1.08)" opacity="0.18"/>
+    <use href="#spark" transform="translate(1485 582) rotate(13.38) scale(1.22)" opacity="0.17"/>
+    <use href="#spark" transform="translate(1461 952) rotate(-14.36) scale(1.14)" opacity="0.19"/>
+    <use href="#heart-ribbon" transform="translate(478 332) rotate(-3.11) scale(0.71)" opacity="0.33"/>
+    <use href="#heart-ribbon" transform="translate(1345 286) rotate(20.12) scale(1.34)" opacity="0.24"/>
+    <use href="#spark" transform="translate(427 489) rotate(-3.79) scale(0.97)" opacity="0.24"/>
+    <use href="#spark" transform="translate(53 758) rotate(-16.26) scale(0.99)" opacity="0.15"/>
+    <use href="#heart-ribbon" transform="translate(698 191) rotate(8.24) scale(1.01)" opacity="0.34"/>
+    <use href="#heart-ribbon" transform="translate(879 283) rotate(-15.75) scale(0.73)" opacity="0.26"/>
+    <use href="#heart-ribbon" transform="translate(526 641) rotate(-10.18) scale(0.85)" opacity="0.32"/>
+    <use href="#heart-ribbon" transform="translate(582 822) rotate(22.93) scale(0.89)" opacity="0.24"/>
+    <use href="#heart-ribbon" transform="translate(1514 275) rotate(-11.13) scale(1.34)" opacity="0.23"/>
+    <use href="#spark" transform="translate(383 249) rotate(-1.01) scale(1.3)" opacity="0.17"/>
+    <use href="#heart-ribbon" transform="translate(509 480) rotate(-8.97) scale(0.86)" opacity="0.28"/>
+    <use href="#heart-ribbon" transform="translate(1376 225) rotate(-2.14) scale(0.9)" opacity="0.26"/>
+    <use href="#heart-ribbon" transform="translate(1182 390) rotate(-12.26) scale(1.17)" opacity="0.25"/>
+    <use href="#spark" transform="translate(641 668) rotate(22.39) scale(1.2)" opacity="0.21"/>
+  </g>
+</svg>

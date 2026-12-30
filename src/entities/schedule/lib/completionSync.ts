@@ -24,7 +24,8 @@ export function mergeCompletions(
   for (const [key, value] of Object.entries(remote)) {
     const parts = splitKey(key)
     if (parts && value.at >= (stamps[key] ?? 0)) {
-      byKey.set(key, { eventId: parts[0], date: parts[1], status: value.status })
+      byKey.set(key, { eventId: parts[0], date: parts[1], status: value.status,
+        ...((value.by === 'guest' || value.by === 'participant') && value.status === 'done' && value.guestBy ? { guestBy: value.guestBy } : {}) })
     }
   }
   for (const key of [...byKey.keys()]) {

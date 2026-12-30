@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { useRoomStore } from '@/entities/room'
+import { AccessBadgeIcon, participantAccessBadges, useRoomStore } from '@/entities/room'
 import { initialLabels, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { SyncBadge } from '@/features/sync-settings'
 import { ThemeToggle, useCalendarThemeStore } from '@/features/toggle-theme'
 import { env, ROUTE_NAMES } from '@/shared/config'
+import { databaseKey } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 
 const emit = defineEmits<{
@@ -22,17 +23,53 @@ const rooms = useRoomStore()
 const themes = useCalendarThemeStore()
 const labels = computed(() => initialLabels(store.sortedParticipants))
 const isAdmin = computed(() => device.role === 'admin')
+const ownerBadges = shallowRef(new Map<string, 'admin' | 'coadmin'>())
+const editors = shallowRef<ReadonlySet<string>>(new Set())
+const management = shallowRef<ReadonlyMap<string, 'own' | 'own-and-leave'>>(new Map())
+watch(() => rooms.session, (session, _, onCleanup) => {
+  ownerBadges.value = new Map()
+  editors.value = new Set()
+  management.value = new Map()
+  if (session?.role !== 'admin') return
+  if (session.owner) onCleanup(rooms.watchAdministratorBadges((badges) => { ownerBadges.value = badges }))
+  onCleanup(rooms.watchParticipantAccess(
+    (keys) => { editors.value = keys },
+    (entries) => { management.value = entries },
+  ))
+}, { immediate: true })
+
+function adminBadgeFor(participantId: string) {
+  const session = rooms.session
+  if (!isAdmin.value || session?.role !== 'admin') return undefined
+  const key = databaseKey(participantId)
+  return session.owner ? ownerBadges.value.get(key) : session.participantKey === key ? 'coadmin' : undefined
+}
+function permissionsFor(participantId: string) {
+  const session = rooms.session
+  if (isAdmin.value && session?.role === 'admin') {
+    const key = databaseKey(participantId)
+    return participantAccessBadges(editors.value.has(key), management.value.get(key) ?? null)
+  }
+  if (device.role === 'participant' && session?.role === 'participant' && session.participantId === participantId) {
+    return participantAccessBadges(rooms.canEditAssigned, rooms.eventManagement)
+  }
+  return []
+}
 const identity = computed(() => {
   const session = rooms.session
   if (session?.role === 'admin') {
-    return { role: session.owner ? 'Администратор' : 'Соадминистратор', name: session.email }
+    return {
+      role: session.owner ? 'Администратор' : 'Соадминистратор',
+      name: session.email,
+    }
   }
   if (device.role === 'participant') return { role: 'Участник', name: store.ownParticipant?.name }
   if (isAdmin.value) return { role: 'Администратор', name: 'Локальный режим' }
   return null
 })
 const tabs = computed(() =>
-  isAdmin.value ? store.sortedParticipants : store.sortedParticipants.filter((p) => p.id === device.participantId),
+  (isAdmin.value ? store.sortedParticipants : store.sortedParticipants.filter((p) => p.id === device.participantId))
+    .map((participant) => ({ participant, badge: adminBadgeFor(participant.id), permissions: permissionsFor(participant.id) })),
 )
 const muteLabel = computed(() =>
   device.muted ? 'Включить звук на этом устройстве' : 'Выключить звук на этом устройстве',
@@ -91,14 +128,25 @@ const route = useRoute()
           Все
         </RouterLink>
         <RouterLink
-          v-for="p in tabs"
+          v-for="{ participant: p, badge, permissions } in tabs"
           :key="p.id"
           :to="{ name: ROUTE_NAMES.participant, params: { id: p.id }, query: route.query }"
           class="app-header__tab"
           :class="{ 'is-birthday': themes.birthdayIds.has(p.id) }"
           active-class="is-active"
         >
-          <Avatar :name="p.name" :color="p.color" :src="p.avatar" :label="labels[p.id]" size="sm" />
+          <span class="app-header__tab-avatar">
+            <Avatar :name="p.name" :color="p.color" :src="p.avatar" :label="labels[p.id]" size="sm" />
+            <AccessBadgeIcon
+              v-if="badge"
+              :badge="badge"
+              class="app-header__avatar-badge"
+              :class="`app-header__avatar-badge--${badge}`"
+            />
+          </span>
+          <span v-if="permissions.length" class="app-header__permissions">
+            <AccessBadgeIcon v-for="permission in permissions" :key="permission" :badge="permission" />
+          </span>
           <span class="app-header__tab-text">
             <span class="app-header__tab-name">{{ p.name }}</span>
             <span v-if="themes.birthdayIds.has(p.id)" class="app-header__tab-greeting">С днём рождения!</span>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
 import { GuestExit, PinKeypad } from '@/features/guest-exit'
-import { registerGuestScreen } from '@/shared/config'
+import { registerGuestScreen, ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 import { GuestBoard } from '@/widgets/guest-board'
 
@@ -12,6 +13,7 @@ import { useGuestSession } from '../model/useGuestSession'
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
 onScopeDispose(registerGuestScreen())
 const device = useDeviceStore()
+const router = useRouter()
 const store = useScheduleStore()
 const isAdmin = computed(() => device.role === 'admin')
 const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
@@ -60,6 +62,12 @@ function closeMuteDialog() {
   if (!muteBusy.value) muteDialogOpen.value = false
 }
 
+async function leaveParticipantBoard() {
+  if (!device.participantId) return
+  if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => undefined)
+  await router.replace({ name: ROUTE_NAMES.participant, params: { id: device.participantId } })
+}
+
 watch(muteDialogOpen, (open) => {
   if (open) return
   muteError.value = ''
@@ -71,7 +79,8 @@ watch(muteDialogOpen, (open) => {
   <div class="guest-page">
     <GuestBoard :audio-enabled="audioReady" :class="{ 'guest-board--alarm-motion': alarmMotion }">
       <template #actions>
-        <GuestExit />
+        <Button v-if="store.isParticipant" label="К расписанию" icon="pi pi-arrow-left" size="small" @click="leaveParticipantBoard" />
+        <GuestExit v-else />
         <Button
           v-if="started && !audioReady"
           class="guest-page__tool"

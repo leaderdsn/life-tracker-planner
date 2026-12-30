@@ -113,3 +113,6 @@ export {
   WORKDAYS,
 } from './ui'
 export type { ChipState, EventDraft, NewEvent } from './ui'
+export { occurrenceRefKey } from './lib/reschedule'
+export type { OccurrenceEdit, OccurrenceRef } from './lib/reschedule'
+export { guestWeekResults } from './lib/guestWeek'

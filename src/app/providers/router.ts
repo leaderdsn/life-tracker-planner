@@ -62,6 +62,7 @@ router.beforeEach(async (to) => {
     if (session?.role !== 'admin') setGuestScreenLocked(false)
     if (!session) return authPage ? true : { name: ROUTE_NAMES.login }
     if (session.role === 'participant') {
+      if (guestRoute) return Object.keys(to.query).length ? { name: ROUTE_NAMES.guest } : true
       if (to.name === ROUTE_NAMES.participant && to.params.id === session.participantId) return true
       return { name: ROUTE_NAMES.participant, params: { id: session.participantId } }
     }
@@ -103,5 +104,5 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to, _from, failure) => {
-  if (!failure && to.name === ROUTE_NAMES.guest) setGuestScreenLocked(true)
+  if (!failure && to.name === ROUTE_NAMES.guest && useDeviceStore().role === 'admin') setGuestScreenLocked(true)
 })

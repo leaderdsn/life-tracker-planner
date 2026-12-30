@@ -1,13 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="246" height="185" viewBox="0 0 246 185">
-  <g fill="none" stroke="#d6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".31">
-    <path id="chute" d="M23 41c3-20 36-20 39 0q-10-5-20 0-10-5-19 0Zm4-1 15 16 16-16M33 39q1-9 9-13 7 4 9 13M42 54v4"/>
-    <use href="#chute" transform="translate(150 85)"/>
-    <path d="M183 24q7-4 14 0m-9 8q7-4 14 0M53 132q7-4 14 0m-9 8q7-4 14 0"/>
-  </g>
-  <g stroke="#c8e7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".5">
-    <path fill="#4d9dde" d="M106 87c-3-7 1-15 8-19 8-5 22-6 35-3 11 2 20 7 23 12 4 6 0 11-7 12-12 2-19-4-29-4-10 0-17 7-25 6Z"/>
-    <path fill="#1f4771" d="M106 87c8 1 18-6 30-6 11 0 19 6 31 5l-3 5c-12 1-18-5-28-5-11 0-21 7-28 5Z"/>
-    <path fill="none" d="M125 68c11-3 29-1 39 5"/>
-    <ellipse cx="116" cy="78" rx="3.5" ry="4.7" transform="rotate(12 116 78)" fill="#f7cb83"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>airborne-day</title>
+  <defs>
+    <g id="chute" transform="translate(-42 -41)" stroke="#d6f1ff" stroke-width="1.6">
+      <path d="M23 41c3-20 36-20 39 0q-10-5-20 0-10-5-19 0Zm4-1 15 16 16-16M33 39q1-9 9-13 7 4 9 13M42 54v4"/>
+    </g>
+    <g id="plane" transform="translate(-139 -80)" stroke="#c8e7ff" stroke-width="1.7">
+      <path fill="#4d9dde" d="M106 87c-3-7 1-15 8-19 8-5 22-6 35-3 11 2 20 7 23 12 4 6 0 11-7 12-12 2-19-4-29-4-10 0-17 7-25 6Z"/>
+      <path fill="#1f4771" d="M106 87c8 1 18-6 30-6 11 0 19 6 31 5l-3 5c-12 1-18-5-28-5-11 0-21 7-28 5Z"/>
+      <path fill="none" d="M125 68c11-3 29-1 39 5"/>
+      <ellipse cx="116" cy="78" rx="3.5" ry="4.7" transform="rotate(12 116 78)" fill="#f7cb83"/>
+    </g>
+    <g id="wind" stroke="#d6f1ff" stroke-width="1.6">
+      <path d="M-7-7q7-4 14 0m-9 8q7-4 14 0"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#chute" transform="translate(454 338) rotate(-17.13) scale(1.15)" opacity="0.21"/>
+    <use href="#wind" transform="translate(297 668) rotate(-6.03) scale(1.02)" opacity="0.29"/>
+    <use href="#wind" transform="translate(1336 191) rotate(-11.46) scale(0.89)" opacity="0.28"/>
+    <use href="#chute" transform="translate(953 179) rotate(-13.37) scale(1)" opacity="0.21"/>
+    <use href="#plane" transform="translate(1373 500) rotate(-15.95) scale(1.08)" opacity="0.32"/>
+    <use href="#chute" transform="translate(1236 718) rotate(18.38) scale(1.2)" opacity="0.31"/>
+    <use href="#chute" transform="translate(1533 881) rotate(13.69) scale(0.76)" opacity="0.26"/>
+    <use href="#wind" transform="translate(1411 722) rotate(5.81) scale(0.96)" opacity="0.26"/>
+    <use href="#chute" transform="translate(1457 763) rotate(8.83) scale(1.29)" opacity="0.28"/>
+    <use href="#chute" transform="translate(435 799) rotate(-12.01) scale(0.83)" opacity="0.27"/>
+    <use href="#chute" transform="translate(899 78) rotate(-6.71) scale(0.88)" opacity="0.27"/>
+    <use href="#wind" transform="translate(1384 823) rotate(12.16) scale(1.22)" opacity="0.3"/>
+    <use href="#chute" transform="translate(1241 911) rotate(-11.79) scale(1.09)" opacity="0.29"/>
+    <use href="#wind" transform="translate(78 595) rotate(-5.48) scale(0.86)" opacity="0.2"/>
+    <use href="#wind" transform="translate(66 455) rotate(8.18) scale(1)" opacity="0.25"/>
+    <use href="#chute" transform="translate(334 124) rotate(13.77) scale(1.27)" opacity="0.23"/>
+    <use href="#wind" transform="translate(181 112) rotate(1.28) scale(0.81)" opacity="0.19"/>
+    <use href="#plane" transform="translate(1433 845) rotate(-4.7) scale(0.79)" opacity="0.31"/>
+    <use href="#wind" transform="translate(1418 172) rotate(2.16) scale(1.21)" opacity="0.26"/>
+    <use href="#wind" transform="translate(1139 452) rotate(-13.81) scale(0.96)" opacity="0.2"/>
+    <use href="#wind" transform="translate(325 575) rotate(-3.04) scale(0.98)" opacity="0.23"/>
+    <use href="#chute" transform="translate(1266 435) rotate(8.5) scale(0.76)" opacity="0.3"/>
+    <use href="#chute" transform="translate(225 457) rotate(-17.94) scale(0.8)" opacity="0.23"/>
+    <use href="#chute" transform="translate(432 895) rotate(-18.82) scale(0.98)" opacity="0.22"/>
+    <use href="#wind" transform="translate(50 839) rotate(-4.52) scale(0.8)" opacity="0.2"/>
+    <use href="#wind" transform="translate(1229 44) rotate(8.05) scale(1.15)" opacity="0.28"/>
+    <use href="#chute" transform="translate(65 285) rotate(-5) scale(1.1)" opacity="0.27"/>
+    <use href="#wind" transform="translate(654 838) rotate(8.18) scale(1.01)" opacity="0.29"/>
+    <use href="#wind" transform="translate(1547 266) rotate(-13.44) scale(1.08)" opacity="0.21"/>
+    <use href="#chute" transform="translate(473 460) rotate(-1.26) scale(0.84)" opacity="0.26"/>
+    <use href="#wind" transform="translate(1519 602) rotate(10.97) scale(0.86)" opacity="0.29"/>
+    <use href="#wind" transform="translate(666 720) rotate(13.66) scale(0.83)" opacity="0.24"/>
+    <use href="#plane" transform="translate(1076 900) rotate(16.03) scale(1.08)" opacity="0.26"/>
+    <use href="#wind" transform="translate(1226 369) rotate(-9.58) scale(1.23)" opacity="0.3"/>
+    <use href="#wind" transform="translate(401 517) rotate(10.51) scale(0.98)" opacity="0.26"/>
+    <use href="#chute" transform="translate(505 890) rotate(-1.53) scale(1.18)" opacity="0.34"/>
+    <use href="#wind" transform="translate(389 785) rotate(-10.82) scale(1.39)" opacity="0.27"/>
+    <use href="#wind" transform="translate(145 205) rotate(2.32) scale(0.93)" opacity="0.26"/>
+    <use href="#plane" transform="translate(161 800) rotate(17.48) scale(0.77)" opacity="0.33"/>
+    <use href="#chute" transform="translate(166 155) rotate(-1.24) scale(0.74)" opacity="0.28"/>
+    <use href="#chute" transform="translate(430 604) rotate(-2.48) scale(0.76)" opacity="0.22"/>
+    <use href="#wind" transform="translate(261 162) rotate(7.7) scale(1.12)" opacity="0.28"/>
+    <use href="#plane" transform="translate(1455 667) rotate(4.26) scale(1.23)" opacity="0.37"/>
+    <use href="#plane" transform="translate(568 251) rotate(-13.05) scale(1.19)" opacity="0.25"/>
+    <use href="#plane" transform="translate(807 251) rotate(-8.74) scale(0.83)" opacity="0.34"/>
+    <use href="#wind" transform="translate(1055 179) rotate(9.31) scale(1.12)" opacity="0.24"/>
+    <use href="#wind" transform="translate(1536 504) rotate(-0.33) scale(1.17)" opacity="0.19"/>
+    <use href="#wind" transform="translate(1490 868) rotate(-12.57) scale(1.22)" opacity="0.24"/>
+    <use href="#chute" transform="translate(121 339) rotate(-1.32) scale(1.04)" opacity="0.25"/>
+    <use href="#wind" transform="translate(574 336) rotate(9.12) scale(1.24)" opacity="0.28"/>
+    <use href="#plane" transform="translate(1456 405) rotate(14.22) scale(0.85)" opacity="0.38"/>
+    <use href="#chute" transform="translate(1301 124) rotate(-16.97) scale(0.97)" opacity="0.21"/>
+    <use href="#wind" transform="translate(1088 249) rotate(11.27) scale(1.36)" opacity="0.23"/>
+    <use href="#wind" transform="translate(569 866) rotate(9.62) scale(0.83)" opacity="0.22"/>
+    <use href="#wind" transform="translate(530 67) rotate(7.62) scale(0.83)" opacity="0.26"/>
+    <use href="#wind" transform="translate(703 330) rotate(0.59) scale(1.15)" opacity="0.19"/>
+    <use href="#chute" transform="translate(1144 115) rotate(-16.5) scale(1.04)" opacity="0.32"/>
+    <use href="#wind" transform="translate(1141 684) rotate(10.88) scale(1.36)" opacity="0.23"/>
+    <use href="#wind" transform="translate(1370 176) rotate(6.54) scale(1.39)" opacity="0.2"/>
+    <use href="#chute" transform="translate(983 220) rotate(4.28) scale(0.85)" opacity="0.32"/>
+    <use href="#chute" transform="translate(318 328) rotate(8.96) scale(1)" opacity="0.24"/>
+    <use href="#chute" transform="translate(895 816) rotate(-4.56) scale(1.19)" opacity="0.28"/>
+    <use href="#wind" transform="translate(585 837) rotate(0.3) scale(1.26)" opacity="0.24"/>
+    <use href="#wind" transform="translate(158 668) rotate(-4.46) scale(1.4)" opacity="0.29"/>
+    <use href="#plane" transform="translate(1019 935) rotate(-4.62) scale(0.81)" opacity="0.38"/>
+    <use href="#chute" transform="translate(1267 206) rotate(15.05) scale(1.21)" opacity="0.3"/>
+    <use href="#chute" transform="translate(1317 636) rotate(10.21) scale(0.83)" opacity="0.26"/>
+    <use href="#wind" transform="translate(709 89) rotate(8.17) scale(0.88)" opacity="0.19"/>
+    <use href="#wind" transform="translate(698 780) rotate(-4.31) scale(1.05)" opacity="0.25"/>
+    <use href="#wind" transform="translate(83 95) rotate(1.8) scale(1.27)" opacity="0.2"/>
+    <use href="#wind" transform="translate(1532 575) rotate(-9.33) scale(1.03)" opacity="0.25"/>
+    <use href="#chute" transform="translate(949 745) rotate(6.46) scale(1.18)" opacity="0.25"/>
+    <use href="#plane" transform="translate(536 549) rotate(-6.76) scale(0.9)" opacity="0.35"/>
+    <use href="#chute" transform="translate(462 257) rotate(8.54) scale(0.72)" opacity="0.3"/>
+    <use href="#chute" transform="translate(308 65) rotate(5.4) scale(1.28)" opacity="0.22"/>
+    <use href="#wind" transform="translate(362 377) rotate(0.95) scale(1.07)" opacity="0.27"/>
+    <use href="#wind" transform="translate(1239 505) rotate(5.19) scale(0.82)" opacity="0.27"/>
+    <use href="#wind" transform="translate(833 860) rotate(-1.76) scale(1.15)" opacity="0.27"/>
+    <use href="#chute" transform="translate(1074 122) rotate(0.7) scale(1.16)" opacity="0.21"/>
+    <use href="#plane" transform="translate(777 625) rotate(4.57) scale(1.23)" opacity="0.36"/>
+    <use href="#wind" transform="translate(1220 426) rotate(3.44) scale(0.9)" opacity="0.2"/>
+    <use href="#chute" transform="translate(821 797) rotate(-7.98) scale(1.05)" opacity="0.27"/>
+    <use href="#wind" transform="translate(611 549) rotate(-3.83) scale(1.33)" opacity="0.29"/>
+    <use href="#chute" transform="translate(1158 627) rotate(18.07) scale(0.78)" opacity="0.29"/>
+    <use href="#wind" transform="translate(316 648) rotate(10.81) scale(0.86)" opacity="0.27"/>
+    <use href="#chute" transform="translate(865 289) rotate(-13.36) scale(0.73)" opacity="0.31"/>
+    <use href="#wind" transform="translate(445 667) rotate(6.74) scale(1.14)" opacity="0.3"/>
+    <use href="#chute" transform="translate(1141 507) rotate(-0.88) scale(0.83)" opacity="0.3"/>
+    <use href="#wind" transform="translate(1128 716) rotate(-7.13) scale(1.14)" opacity="0.28"/>
+    <use href="#wind" transform="translate(510 778) rotate(-5.67) scale(1.12)" opacity="0.2"/>
+    <use href="#plane" transform="translate(312 864) rotate(1.11) scale(0.81)" opacity="0.37"/>
+    <use href="#plane" transform="translate(786 435) rotate(-6.11) scale(1.2)" opacity="0.32"/>
+    <use href="#wind" transform="translate(507 494) rotate(4.4) scale(0.94)" opacity="0.21"/>
+    <use href="#chute" transform="translate(479 725) rotate(-15.78) scale(0.77)" opacity="0.25"/>
+    <use href="#wind" transform="translate(1544 679) rotate(0.5) scale(1.04)" opacity="0.28"/>
+    <use href="#chute" transform="translate(1471 468) rotate(18.61) scale(1.26)" opacity="0.28"/>
+    <use href="#chute" transform="translate(1131 347) rotate(-16.72) scale(1.09)" opacity="0.33"/>
+    <use href="#wind" transform="translate(701 141) rotate(10.21) scale(1.08)" opacity="0.25"/>
+    <use href="#wind" transform="translate(1358 697) rotate(4.78) scale(0.91)" opacity="0.29"/>
+    <use href="#chute" transform="translate(656 193) rotate(-4.05) scale(1.14)" opacity="0.34"/>
+    <use href="#plane" transform="translate(616 707) rotate(15.1) scale(0.82)" opacity="0.35"/>
+    <use href="#wind" transform="translate(549 53) rotate(-5.74) scale(0.95)" opacity="0.2"/>
+    <use href="#wind" transform="translate(957 456) rotate(12.09) scale(0.85)" opacity="0.22"/>
+    <use href="#wind" transform="translate(668 331) rotate(-3.92) scale(0.96)" opacity="0.25"/>
+    <use href="#chute" transform="translate(884 474) rotate(-19.66) scale(1.14)" opacity="0.28"/>
+    <use href="#chute" transform="translate(1063 428) rotate(-16.82) scale(0.86)" opacity="0.32"/>
+    <use href="#plane" transform="translate(327 448) rotate(-6.71) scale(1.11)" opacity="0.27"/>
+    <use href="#wind" transform="translate(1166 385) rotate(-1.7) scale(0.82)" opacity="0.26"/>
+    <use href="#wind" transform="translate(620 593) rotate(-12.16) scale(1.19)" opacity="0.22"/>
+    <use href="#chute" transform="translate(772 124) rotate(2) scale(0.86)" opacity="0.24"/>
+    <use href="#plane" transform="translate(764 547) rotate(-11.05) scale(0.97)" opacity="0.37"/>
+    <use href="#wind" transform="translate(216 128) rotate(6.38) scale(1.13)" opacity="0.28"/>
   </g>
 </svg>

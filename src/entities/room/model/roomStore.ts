@@ -33,7 +33,7 @@ export type DeviceRequest = {
   participantKey?: string
 }
 
-type Session = { role: 'admin'; room: string; owner: boolean; email: string; emailVerified: boolean } | { role: 'participant'; room: string; participantId: string }
+type Session = { role: 'admin'; room: string; owner: boolean; email: string; emailVerified: boolean; participantKey?: string } | { role: 'participant'; room: string; participantId: string }
 const THEME_OWNER_EMAIL = 'leaderdsn@yandex.ru'
 
 const auth = () => getAuth(firebaseApp())
@@ -118,7 +118,7 @@ export const useRoomStore = defineStore('room', () => {
       stops.push(onValue(path(room, `administrators/${participantKey}`), (snap) => {
         if (round !== generation) return
         if (snap.child('email').val() !== email) return reject()
-        if (!session.value) session.value = { role: 'admin', room, owner: false, email, emailVerified: true }
+        if (!session.value) session.value = { role: 'admin', room, owner: false, email, emailVerified: true, participantKey }
         notice.value = ''
       }, reject))
     } catch { reject() }
@@ -376,6 +376,30 @@ export const useRoomStore = defineStore('room', () => {
     return set(path(ownerRoom(), `data/eventManagement/${databaseKey(participantId)}`), value)
   }
 
+  function watchParticipantAccess(
+    updateEditors: (keys: ReadonlySet<string>) => void,
+    updateManagement: (entries: ReadonlyMap<string, NonNullable<typeof eventManagement.value>>) => void,
+  ) {
+    const active = session.value
+    if (!enabled || active?.role !== 'admin') return () => {}
+    const stopEditors = onValue(path(active.room, 'data/eventEditors'), (snapshot) => {
+      if (session.value !== active) return
+      const editors = new Set<string>()
+      snapshot.forEach((entry) => { if (entry.key && entry.val() === true) editors.add(entry.key) })
+      updateEditors(editors)
+    }, () => { if (session.value === active) updateEditors(new Set()) })
+    const stopManagement = onValue(path(active.room, 'data/eventManagement'), (snapshot) => {
+      if (session.value !== active) return
+      const management = new Map<string, NonNullable<typeof eventManagement.value>>()
+      snapshot.forEach((entry) => {
+        const value = managementValue(entry.val())
+        if (entry.key && value) management.set(entry.key, value)
+      })
+      updateManagement(management)
+    }, () => { if (session.value === active) updateManagement(new Map()) })
+    return () => { stopEditors(); stopManagement() }
+  }
+
   function watchRestrictedThemes(room: string, callback: (enabled: boolean) => void) {
     return onValue(path(room, 'themeOptions/restricted'), (snap) => callback(snap.val() === true), () => callback(false))
   }
@@ -421,6 +445,23 @@ export const useRoomStore = defineStore('room', () => {
     return onValue(path(primaryRoom(), `administrators/${databaseKey(participantId)}`), (snap) => callback(snap.child('email').val() ?? ''), onError)
   }
 
+  function watchAdministratorBadges(callback: (badges: Map<string, 'admin' | 'coadmin'>) => void) {
+    const active = session.value
+    if (active?.role !== 'admin' || !active.owner) return () => {}
+    const ownerEmail = active.email.trim().toLowerCase()
+    return onValue(path(active.room, 'administrators'), (snap) => {
+      if (session.value !== active) return
+      const badges = new Map<string, 'admin' | 'coadmin'>()
+      snap.forEach((invite) => {
+        const email = invite.child('email').val()
+        if (invite.key && typeof email === 'string' && email.trim()) {
+          badges.set(invite.key, email.trim().toLowerCase() === ownerEmail ? 'admin' : 'coadmin')
+        }
+      })
+      callback(badges)
+    }, () => { if (session.value === active) callback(new Map()) })
+  }
+
   async function setAdministrator(participantId: string, email: string | null) {
     const room = primaryRoom()
     const key = databaseKey(participantId)
@@ -437,5 +478,5 @@ export const useRoomStore = defineStore('room', () => {
   return { enabled, session, pending, notice, canEditAssigned, eventManagement, verificationEmail, initialize, loginAdmin, confirmAdminPassword, resetAdminPassword,
     loginParticipant, logout, refreshVerification, sendVerification, watchAccounts, watchRequests, saveAccount,
     removeAccount, approveDevice, removeDevice, watchEditor, setEditor, watchEventManagement, setEventManagement, watchAdministrator, setAdministrator,
-    isThemeOwner, watchRestrictedThemes, watchAppearance, saveAppearance }
+    isThemeOwner, watchRestrictedThemes, watchAppearance, saveAppearance, watchAdministratorBadges, watchParticipantAccess }
 })

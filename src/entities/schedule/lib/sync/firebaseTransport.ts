@@ -41,6 +41,7 @@ function decodeCompletions(raw: unknown): Record<string, SyncedCompletion> {
       status: r.status === 'skipped' ? 'skipped' : 'done',
       by: r.by === 'admin' || r.by === 'participant' ? r.by : 'guest',
       at: Number(r.at) || 0,
+      ...(typeof r.guestBy === 'string' ? { guestBy: r.guestBy } : {}),
     }))).map(([date, mark]) => [`${event}|${date}`, mark] as const),
   )
   return Object.fromEntries(entries)

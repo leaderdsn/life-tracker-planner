@@ -94,6 +94,7 @@ const ariaLabel = computed(() => {
     }"
     :style="{ '--chip-bg': background, '--chip-ink': ink }"
   >
+    <slot name="handle" />
     <component
       :is="readonly ? 'div' : 'button'"
       class="event-chip__main"

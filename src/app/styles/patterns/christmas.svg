@@ -1,5 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="230" height="176" viewBox="0 0 230 176">
-  <g fill="none" stroke="#ffe2a6" stroke-width="1.5" opacity=".27">
-    <path d="m54 20 5 17 17 5-17 5-5 17-5-17-17-5 17-5Zm118 67 5 17 17 5-17 5-5 17-5-17-17-5 17-5ZM28 119v12m-6-6h12m115-91v12m-6-6h12"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>christmas</title>
+  <defs>
+    <g id="cross" stroke="#ffe2a6" stroke-width="1.6">
+      <path d="M-3.2-31H3.2V-22H9V-18H3.2V-10H19V-6.5H3.2V5.36L12.5 3.5V7.3L3.2 9.14V31H-3.2V10.86L-12.5 12.3V8.5L-3.2 6.64V-6.5H-19V-10H-3.2V-18H-9V-22H-3.2Z"/>
+    </g>
+    <g id="chalice" stroke="#ffe2a6" stroke-width="1.6">
+      <ellipse cx="0" cy="-22" rx="15.5" ry="4"/>
+      <path d="M-15.5-22C-14.5-10-9.5-2-4.5 0H4.5C9.5-2 14.5-10 15.5-22"/>
+      <path d="M-4.5 0C-4.5 4-3.2 5.5-1.8 6.5-3.6 7.5-4.4 8.8-4.2 10.5L-4.6 16H4.6L4.2 10.5C4.4 8.8 3.6 7.5 1.8 6.5 3.2 5.5 4.5 4 4.5 0"/>
+      <path d="M-4.6 16C-10.5 18.5-15 22.5-16.5 26H16.5C15 22.5 10.5 18.5 4.6 16Z"/>
+      <path d="M0-18V-6M-4.8-13H4.8" stroke-width="1.5"/>
+    </g>
+    <g id="angel" stroke="#ffe2a6" stroke-width="1.6">
+      <path d="M-4-15C-12-24-22-29-33-28-27-19-25-9-28 2-19 0-10-6-4-14Z" fill="#ffe2a6" stroke="none"/>
+      <path d="M0-19C-6-19-13-12-21-2-14 6-8 16 0 29 8 16 14 6 21-2 13-12 6-19 0-19Z" fill="#ffe2a6" stroke="none"/>
+      <path d="M7-16C12-18 16-21 20-24" fill="none" stroke-width="3.2"/>
+      <path d="M20-24 29-30" fill="none" stroke-width="2"/>
+      <path d="M23-26 36-37 39-24Z" fill="#ffe2a6" stroke="none"/>
+      <circle cx="0" cy="-26" r="6.5" fill="#ffe2a6" stroke="none"/>
+      <ellipse cx="0" cy="-36" rx="9" ry="2.6" fill="none" stroke-width="2"/>
+    </g>
+    <g id="fish" stroke="#ffe2a6" stroke-width="1.8">
+      <path d="M-32 0C-18-16 6-16 22 0 6 16-18 16-32 0Z"/>
+      <path d="M22 0 34-12M22 0 34 12"/>
+    </g>
+    <g id="bread" stroke="none">
+      <g transform="rotate(-16)">
+        <path fill="#ffe2a6" fill-rule="evenodd" d="M-12-9a21 9.5 0 1 0 42 0 21 9.5 0 1 0-42 0Z M0-18 3-19 6-12 3-11Z M9-19 12-20 15-13 12-12Z M18-17 21-18 23.5-12 20.5-11Z"/>
+        <path fill="#ffe2a6" fill-rule="evenodd" d="M-30 9a24 10.5 0 1 0 48 0 24 10.5 0 1 0-48 0Z M-19 0-16-1-13 6-16 7Z M-9-1-6-2-3 5-6 6Z M1 1 4 0 6.5 6 3.5 7Z"/>
+      </g>
+    </g>
+    <g id="heart" fill="#ffe2a6" stroke="none">
+      <path d="M0 24C-28 4-34-14-22-24-13-31-3-26 0-17 3-26 13-31 22-24 34-14 28 4 0 24Z"/>
+    </g>
+    <g id="wheat" stroke="#ffe2a6" stroke-width="1.5">
+      <path d="M-2 34C-1 18 0 2 2-18" fill="none" stroke-width="1.8"/>
+      <path d="M-11 13-22 2M-13 3-26-5M-13-8-27-18M-11-18-23-31M-8-27-15-40M11 10 23-2M13 0 27-10M13-10 27-22M11-20 22-33M8-29 14-41" fill="none" stroke-width=".9"/>
+      <g fill="#ffe2a6" stroke="none">
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(-6 18) rotate(-35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(6 15) rotate(35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(-8 8) rotate(-35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(8 5) rotate(35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(-8-2) rotate(-35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(8-5) rotate(35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(-7-12) rotate(-35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(7-15) rotate(35)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(-4-22) rotate(-30)"/>
+        <ellipse cx="0" cy="0" rx="3.2" ry="5.8" transform="translate(4-25) rotate(30)"/>
+        <ellipse cx="0" cy="0" rx="3" ry="6.5" transform="translate(0-29)"/>
+      </g>
+    </g>
+    <g id="dove" fill="#ffe2a6" stroke="none">
+      <path d="M-28 28C-26 18-20 10-12 4-6-1 0-6 6-11 10-15 14-20 20-21 26-22 32-19 34-13L42-12 35-9C34-4 31 0 26 4 18 10 8 14 0 20-8 26-14 32-20 38Z"/>
+      <path d="M-4-2C-12-14-24-25-40-29L-32-18-38-18-28-9-33-8C-24-4-13 0-4 4Z"/>
+      <path d="M-18 22C-26 24-34 30-38 36-32 36-27 38-23 42-21 34-16 28-8 24Z"/>
+    </g>
+    <g id="grapes" transform="rotate(-25)" stroke="#ffe2a6" stroke-width="1.5">
+      <path d="M0-27C-4-30-9-32-14-31-9-27-8-24-8-21-12-23-16-23-20-21-15-19-11-16-9-12-5-16 0-20 3-22Z" fill="#ffe2a6" stroke="none"/>
+      <path d="M0-27C4-30 9-32 14-31 9-27 8-24 8-21 12-23 16-23 20-21 15-19 11-16 9-12 5-16 0-20-3-22Z" fill="#ffe2a6" stroke="none"/>
+      <path d="M0-29V-20"/>
+      <circle cx="-8" cy="-12" r="4.2"/><circle cx="0" cy="-12" r="4.2"/><circle cx="8" cy="-12" r="4.2"/>
+      <circle cx="-12" cy="-4" r="4.2"/><circle cx="-4" cy="-4" r="4.2"/><circle cx="4" cy="-4" r="4.2"/><circle cx="12" cy="-4" r="4.2"/>
+      <circle cx="-8" cy="4" r="4.2"/><circle cx="0" cy="4" r="4.2"/><circle cx="8" cy="4" r="4.2"/>
+      <circle cx="-4" cy="12" r="4.2"/><circle cx="4" cy="12" r="4.2"/>
+      <circle cx="0" cy="20" r="4.2"/>
+    </g>
+    <g id="boat" stroke="#ffe2a6" stroke-width="1.6">
+      <path fill="#ffe2a6" d="M-28 12C-18 22 18 22 28 12 26 25 14 32 0 32-14 32-26 25-28 12Z"/>
+      <path d="M0 18V-29" fill="none" stroke-width="2.4"/>
+      <path fill="#ffe2a6" fill-rule="evenodd" stroke="none" d="M4-27C17-17 25-5 27 6H4Z M9.5-17H12V2H9.5Z M5.5-10H16V-7.5H5.5Z"/>
+    </g>
+    <g id="waves" stroke="#ffe2a6" stroke-width="1.8">
+      <path d="M-28 8q7-8 14 0t14 0 14 0 14 0M-28 0q7-8 14 0t14 0 14 0 14 0M-28-8q7-8 14 0t14 0 14 0 14 0"/>
+    </g>
+    <g id="church" stroke="#ffe2a6" stroke-width="1.6">
+      <path fill="#ffe2a6" fill-rule="evenodd" stroke="none" d="M-15 30V5L0-22 15 5V30Z M-5 30V15Q-5 9 0 9 5 9 5 15V30Z M0-8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 1 0 0-6.4Z"/>
+      <path d="M0-42V-22M-5-36H5M-8-29H8M-5-25 5-27" fill="none" stroke-width="2.1"/>
+    </g>
+    <g id="sun" stroke="#ffe2a6" stroke-width="2.2">
+      <circle r="9.5" fill="#ffe2a6" stroke="none"/>
+      <path d="M0-16V-27M0 16V27M-16 0H-27M16 0H27M-11.3-11.3-19.1-19.1M11.3-11.3 19.1-19.1M-11.3 11.3-19.1 19.1M11.3 11.3 19.1 19.1"/>
+    </g>
+    <g id="chi-rho" stroke="#ffe2a6" stroke-width="2.2">
+      <path d="M0-33V33M0-31H8C15-31 15-16 8-16H0M-18-20 18 16M-18 16 18-20"/>
+    </g>
+    <g id="candle" stroke="#ffe2a6" stroke-width="1.6">
+      <path fill="#ffe2a6" fill-rule="evenodd" stroke="none" d="M-6 30V-4Q-6-9 0-9 6-9 6-4V30Z M-1.3 4H1.3V18H-1.3Z M-4 8.5H4V11.5H-4Z"/>
+      <path d="M0-9V-13" fill="none" stroke-width="1.4"/>
+      <path d="M0-29C4-23 7-18 7-13 7-8 4-5 0-5-4-5-7-8-7-13-7-18-4-23 0-29Z"/>
+      <path d="M-12-24-16-27M12-24 16-27M-13-14H-18M13-14H18M-10-33-12-37M10-33 12-37" fill="none"/>
+    </g>
+    <g id="alpha-omega">
+      <text x="0" y="14" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="42" fill="#ffe2a6" stroke="none">ΩA</text>
+    </g>
+  </defs>
+  <g>
+    <use href="#alpha-omega" transform="translate(852 239) rotate(0.58) scale(1.22)" opacity="0.18"/>
+    <use href="#angel" transform="translate(1244 162) rotate(1.19) scale(1.26)" opacity="0.16"/>
+    <use href="#bread" transform="translate(1326 612) rotate(11.39) scale(1.24)" opacity="0.13"/>
+    <use href="#cross" transform="translate(1274 709) rotate(0.78) scale(1.23)" opacity="0.25"/>
+    <use href="#grapes" transform="translate(603 562) rotate(-6.66) scale(1.1)" opacity="0.18"/>
+    <use href="#wheat" transform="translate(356 93) rotate(4.04) scale(0.98)" opacity="0.23"/>
+    <use href="#heart" transform="translate(173 115) rotate(15.75) scale(0.87)" opacity="0.15"/>
+    <use href="#waves" transform="translate(157 900) rotate(-12.87) scale(1.25)" opacity="0.19"/>
+    <use href="#sun" transform="translate(1071 945) rotate(-14) scale(0.8)" opacity="0.19"/>
+    <use href="#grapes" transform="translate(189 702) rotate(-6.67) scale(1.25)" opacity="0.21"/>
+    <use href="#chalice" transform="translate(1443 350) rotate(-5.2) scale(0.82)" opacity="0.2"/>
+    <use href="#bread" transform="translate(494 732) rotate(-9.31) scale(1.02)" opacity="0.17"/>
+    <use href="#bread" transform="translate(1276 389) rotate(1.74) scale(0.9)" opacity="0.19"/>
+    <use href="#church" transform="translate(1094 179) rotate(5.53) scale(1)" opacity="0.13"/>
+    <use href="#dove" transform="translate(106 312) rotate(-21.76) scale(0.95)" opacity="0.17"/>
+    <use href="#angel" transform="translate(95 488) rotate(12.75) scale(1.21)" opacity="0.19"/>
+    <use href="#angel" transform="translate(686 587) rotate(-1.16) scale(0.95)" opacity="0.16"/>
+    <use href="#heart" transform="translate(862 463) rotate(17.32) scale(0.82)" opacity="0.13"/>
+    <use href="#candle" transform="translate(1464 85) rotate(5.25) scale(1.11)" opacity="0.15"/>
+    <use href="#chalice" transform="translate(444 773) rotate(-9.78) scale(0.97)" opacity="0.28"/>
+    <use href="#fish" transform="translate(1415 488) rotate(-4.3) scale(1.12)" opacity="0.24"/>
+    <use href="#candle" transform="translate(1273 770) rotate(-2.46) scale(0.85)" opacity="0.23"/>
+    <use href="#angel" transform="translate(555 212) rotate(8.02) scale(1.17)" opacity="0.15"/>
+    <use href="#grapes" transform="translate(1094 517) rotate(-1.23) scale(0.86)" opacity="0.2"/>
+    <use href="#waves" transform="translate(1210 823) rotate(-13.07) scale(1.19)" opacity="0.23"/>
+    <use href="#church" transform="translate(129 576) rotate(-3.91) scale(0.89)" opacity="0.19"/>
+    <use href="#fish" transform="translate(1027 667) rotate(21.52) scale(0.94)" opacity="0.24"/>
+    <use href="#heart" transform="translate(912 877) rotate(-18.42) scale(0.77)" opacity="0.17"/>
+    <use href="#sun" transform="translate(1036 519) rotate(-2.07) scale(1.05)" opacity="0.21"/>
+    <use href="#fish" transform="translate(428 311) rotate(-4.42) scale(1.03)" opacity="0.18"/>
+    <use href="#cross" transform="translate(183 374) rotate(-3.38) scale(1.09)" opacity="0.26"/>
+    <use href="#waves" transform="translate(1524 932) rotate(-6.45) scale(1.09)" opacity="0.18"/>
+    <use href="#chi-rho" transform="translate(718 176) rotate(0.73) scale(1.09)" opacity="0.27"/>
+    <use href="#church" transform="translate(324 253) rotate(0.23) scale(1.03)" opacity="0.18"/>
+    <use href="#heart" transform="translate(467 508) rotate(-21.49) scale(0.8)" opacity="0.18"/>
+    <use href="#heart" transform="translate(1106 866) rotate(-13.24) scale(1.04)" opacity="0.15"/>
+    <use href="#candle" transform="translate(905 788) rotate(-5.74) scale(0.83)" opacity="0.17"/>
+    <use href="#fish" transform="translate(667 512) rotate(-1.84) scale(0.79)" opacity="0.22"/>
+    <use href="#candle" transform="translate(549 333) rotate(-0.08) scale(1.25)" opacity="0.19"/>
+    <use href="#sun" transform="translate(1215 267) rotate(-7.09) scale(0.84)" opacity="0.22"/>
+    <use href="#waves" transform="translate(499 808) rotate(-9.14) scale(0.94)" opacity="0.25"/>
+    <use href="#wheat" transform="translate(413 551) rotate(6.07) scale(0.99)" opacity="0.2"/>
+    <use href="#boat" transform="translate(1412 637) rotate(-1.59) scale(1.02)" opacity="0.2"/>
+    <use href="#church" transform="translate(1468 843) rotate(1.04) scale(0.99)" opacity="0.15"/>
+    <use href="#boat" transform="translate(1195 435) rotate(5.38) scale(0.98)" opacity="0.2"/>
+    <use href="#grapes" transform="translate(1317 864) rotate(-3.73) scale(1.13)" opacity="0.19"/>
+    <use href="#chalice" transform="translate(695 52) rotate(1.24) scale(0.84)" opacity="0.22"/>
+    <use href="#wheat" transform="translate(1174 667) rotate(-12.06) scale(0.92)" opacity="0.27"/>
+    <use href="#fish" transform="translate(912 509) rotate(-8.1) scale(1.04)" opacity="0.19"/>
+    <use href="#cross" transform="translate(822 444) rotate(-2.38) scale(0.76)" opacity="0.27"/>
+    <use href="#boat" transform="translate(1141 392) rotate(-7.19) scale(1.03)" opacity="0.18"/>
+    <use href="#alpha-omega" transform="translate(935 368) rotate(-3.96) scale(0.91)" opacity="0.16"/>
+    <use href="#wheat" transform="translate(1141 914) rotate(9.56) scale(0.91)" opacity="0.27"/>
+    <use href="#wheat" transform="translate(394 411) rotate(7.29) scale(0.88)" opacity="0.22"/>
+    <use href="#chalice" transform="translate(169 487) rotate(2.04) scale(1.02)" opacity="0.19"/>
+    <use href="#bread" transform="translate(1334 352) rotate(20.6) scale(1.21)" opacity="0.18"/>
+    <use href="#alpha-omega" transform="translate(1054 606) rotate(-4.7) scale(0.81)" opacity="0.12"/>
+    <use href="#sun" transform="translate(966 555) rotate(14.76) scale(1.05)" opacity="0.21"/>
+    <use href="#dove" transform="translate(201 256) rotate(16.16) scale(0.84)" opacity="0.17"/>
+    <use href="#dove" transform="translate(859 574) rotate(3.96) scale(0.93)" opacity="0.2"/>
+    <use href="#chi-rho" transform="translate(1146 474) rotate(-4.28) scale(0.84)" opacity="0.24"/>
+    <use href="#chi-rho" transform="translate(133 417) rotate(6.53) scale(0.89)" opacity="0.21"/>
+    <use href="#dove" transform="translate(743 315) rotate(2.68) scale(0.88)" opacity="0.16"/>
+    <use href="#cross" transform="translate(1259 465) rotate(9.93) scale(0.76)" opacity="0.27"/>
+    <use href="#chi-rho" transform="translate(1085 83) rotate(3.08) scale(1.22)" opacity="0.2"/>
+    <use href="#alpha-omega" transform="translate(1451 544) rotate(-4.95) scale(0.94)" opacity="0.16"/>
+    <use href="#boat" transform="translate(1204 734) rotate(3.9) scale(1.08)" opacity="0.16"/>
+    <use href="#cross" transform="translate(338 442) rotate(3.88) scale(1.09)" opacity="0.23"/>
   </g>
 </svg>

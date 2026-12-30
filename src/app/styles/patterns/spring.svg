@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="526" viewBox="0 0 680 526" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>spring</title>
   <defs>
     <path id="petal" d="M-1.6-2.8C-5-7.5-3-12 0-12s5 4.5 1.6 9.2"/>
     <g id="daisy">
@@ -12,14 +13,10 @@
       <path d="M-18 0Q0 5 18 0v7q-18 5-36 0ZM-18 3l-7-2 3 4-4 3 11 2V8M18 3l7-2-3 4 4 3-11 2V8"/>
     </g>
     <path id="tulip" d="M0 0c-6-2-8-8-7-15l5 4 2-7 3 7 4-4C8-8 6-2 0 0Z"/>
-
-  <g>
-    <!-- A nodding snowdrop and its single lance-shaped leaf. -->
     <g id="snowdrop">
       <path stroke="#bcebd2" opacity=".34" d="M23 56C24 33 19 5 10 3c-3-1-5 1-5 4m18 49c2-20 13-27 30-34-10 10-10 24-30 34Z"/>
       <path stroke="#f3f5e9" opacity=".39" d="M6 7C1 5-4 16-3 26c6-3 12-14 9-19Zm-8 6c-4 4-6 10-6 13l5-3M7 9c4 6 2 14-1 18l-3-6"/>
     </g>
-    <!-- Three tulips tucked behind a folded ribbon. -->
     <g id="tulips" opacity=".32">
       <path stroke="#bcebd2" d="M-7 1q-2-10-9-18M1 2v-26M7 1q3-10 11-18M-1 2q-8-9-13-8 4 6 9 8M3 2q6-10 12-10-3 6-9 10"/>
       <g stroke="#ffd0e1">
@@ -29,7 +26,6 @@
       </g>
       <use href="#ribbon" stroke="#d4eafa"/>
     </g>
-    <!-- Daisies on stems of different heights. -->
     <g id="bouquet" opacity=".31">
       <path stroke="#bcebd2" d="M-4 2q-1-11-8-19M5 2q5-13 6-24M3 1q-1-9-6-12 0 7 6 12M6 1q8-2 12-9-9 1-12 9"/>
       <g stroke="#ffe0a6">
@@ -42,26 +38,83 @@
       <path d="M0 16Q4 7 1-1m1 11q6-1 10-8-8 0-10 8"/>
       <use href="#daisy" transform="translate(0 -8) scale(.72)"/>
     </g>
-  </g>
   </defs>
-  <use href="#snowdrop" transform="translate(27 43) rotate(-13) scale(.92)"/>
-  <use href="#sprig" transform="translate(133 29) rotate(21) scale(.89)"/>
-  <use href="#bouquet" transform="translate(237 102) rotate(-7)"/>
-  <use href="#snowdrop" transform="translate(355 20) rotate(16) scale(.8)"/>
-  <use href="#tulips" transform="translate(485 123) rotate(11) scale(1.05)"/>
-  <use href="#sprig" transform="translate(605 46) rotate(-17)"/>
-  <use href="#tulips" transform="translate(89 194) rotate(-9) scale(.88)"/>
-  <use href="#sprig" transform="translate(290 194) rotate(-21) scale(1.14)"/>
-  <use href="#bouquet" transform="translate(397 233) rotate(12) scale(.86)"/>
-  <use href="#snowdrop" transform="translate(571 178) rotate(-6)"/>
-  <use href="#bouquet" transform="translate(32 311) rotate(-14) scale(.9)"/>
-  <use href="#snowdrop" transform="translate(168 269) rotate(8) scale(1.06)"/>
-  <use href="#tulips" transform="translate(327 356) rotate(6)"/>
-  <use href="#sprig" transform="translate(485 285) rotate(24) scale(.9)"/>
-  <use href="#tulips" transform="translate(652 327) rotate(-15) scale(.86)"/>
-  <use href="#sprig" transform="translate(57 428) rotate(-8)"/>
-  <use href="#bouquet" transform="translate(216 477) rotate(14)"/>
-  <use href="#sprig" transform="translate(365 506) rotate(12) scale(.78)"/>
-  <use href="#snowdrop" transform="translate(436 393) rotate(-15) scale(.89)"/>
-  <use href="#bouquet" transform="translate(583 466) rotate(-5) scale(1.04)"/>
+  <g>
+    <use href="#bouquet" transform="translate(570 920) rotate(3.12) scale(0.85)" opacity="0.93"/>
+    <use href="#sprig" transform="translate(1500 402) rotate(-33.94) scale(1.04)" opacity="1"/>
+    <use href="#snowdrop" transform="translate(318 811) rotate(-23.7) scale(1.29)" opacity="0.99"/>
+    <use href="#sprig" transform="translate(1029 891) rotate(32.08) scale(1.08)" opacity="0.91"/>
+    <use href="#sprig" transform="translate(250 99) rotate(-22.04) scale(0.84)" opacity="0.96"/>
+    <use href="#tulips" transform="translate(749 593) rotate(-8.57) scale(0.79)" opacity="0.95"/>
+    <use href="#tulips" transform="translate(288 66) rotate(-22.33) scale(0.79)" opacity="0.93"/>
+    <use href="#snowdrop" transform="translate(795 61) rotate(9.11) scale(0.83)" opacity="0.99"/>
+    <use href="#tulips" transform="translate(363 471) rotate(10.15) scale(0.87)" opacity="0.98"/>
+    <use href="#tulips" transform="translate(799 754) rotate(2.25) scale(0.8)" opacity="0.97"/>
+    <use href="#bouquet" transform="translate(954 122) rotate(9.3) scale(0.88)" opacity="0.95"/>
+    <use href="#sprig" transform="translate(881 71) rotate(8.4) scale(0.98)" opacity="0.9"/>
+    <use href="#tulips" transform="translate(809 826) rotate(24.71) scale(0.98)" opacity="0.95"/>
+    <use href="#snowdrop" transform="translate(1348 556) rotate(0.53) scale(1.15)" opacity="0.89"/>
+    <use href="#sprig" transform="translate(338 591) rotate(-9) scale(0.99)" opacity="0.89"/>
+    <use href="#sprig" transform="translate(628 549) rotate(19.22) scale(1.02)" opacity="0.94"/>
+    <use href="#sprig" transform="translate(501 492) rotate(32.31) scale(0.89)" opacity="0.97"/>
+    <use href="#snowdrop" transform="translate(1351 764) rotate(27.05) scale(1.22)" opacity="0.95"/>
+    <use href="#sprig" transform="translate(130 582) rotate(-5.75) scale(0.94)" opacity="0.94"/>
+    <use href="#snowdrop" transform="translate(1502 708) rotate(17.23) scale(1.08)" opacity="0.88"/>
+    <use href="#sprig" transform="translate(1073 619) rotate(-19.07) scale(1.03)" opacity="1"/>
+    <use href="#tulips" transform="translate(1421 449) rotate(-16.9) scale(0.87)" opacity="0.86"/>
+    <use href="#tulips" transform="translate(490 241) rotate(10.74) scale(1.11)" opacity="0.98"/>
+    <use href="#tulips" transform="translate(648 89) rotate(-20.12) scale(1.23)" opacity="1"/>
+    <use href="#sprig" transform="translate(1067 162) rotate(5.03) scale(0.8)" opacity="0.93"/>
+    <use href="#snowdrop" transform="translate(1087 289) rotate(3.21) scale(0.94)" opacity="0.88"/>
+    <use href="#tulips" transform="translate(1100 367) rotate(9.17) scale(1.13)" opacity="0.9"/>
+    <use href="#bouquet" transform="translate(864 366) rotate(11.76) scale(1.16)" opacity="1"/>
+    <use href="#snowdrop" transform="translate(308 454) rotate(-17.97) scale(0.97)" opacity="0.93"/>
+    <use href="#snowdrop" transform="translate(1481 578) rotate(-7.14) scale(1.19)" opacity="0.9"/>
+    <use href="#tulips" transform="translate(606 689) rotate(-17.17) scale(1.03)" opacity="0.97"/>
+    <use href="#sprig" transform="translate(1435 646) rotate(23.21) scale(1.2)" opacity="0.9"/>
+    <use href="#sprig" transform="translate(927 486) rotate(-31.95) scale(0.86)" opacity="0.9"/>
+    <use href="#snowdrop" transform="translate(1305 497) rotate(26.93) scale(0.8)" opacity="0.83"/>
+    <use href="#snowdrop" transform="translate(600 855) rotate(-14.24) scale(0.9)" opacity="0.82"/>
+    <use href="#bouquet" transform="translate(707 520) rotate(-24.51) scale(1.1)" opacity="0.93"/>
+    <use href="#snowdrop" transform="translate(1007 629) rotate(20.25) scale(1.06)" opacity="0.86"/>
+    <use href="#tulips" transform="translate(974 820) rotate(-19.51) scale(0.79)" opacity="0.84"/>
+    <use href="#bouquet" transform="translate(551 382) rotate(-0.87) scale(0.91)" opacity="0.89"/>
+    <use href="#sprig" transform="translate(148 113) rotate(-20.34) scale(1.2)" opacity="0.95"/>
+    <use href="#snowdrop" transform="translate(1519 479) rotate(5.44) scale(1.06)" opacity="0.91"/>
+    <use href="#tulips" transform="translate(1197 180) rotate(21.06) scale(1.07)" opacity="0.85"/>
+    <use href="#bouquet" transform="translate(1325 106) rotate(14.55) scale(1.17)" opacity="1"/>
+    <use href="#snowdrop" transform="translate(1411 213) rotate(-4.92) scale(0.84)" opacity="0.83"/>
+    <use href="#bouquet" transform="translate(1336 369) rotate(12.61) scale(0.88)" opacity="0.88"/>
+    <use href="#bouquet" transform="translate(438 396) rotate(18.84) scale(1.02)" opacity="0.87"/>
+    <use href="#bouquet" transform="translate(886 890) rotate(8.31) scale(0.96)" opacity="0.86"/>
+    <use href="#bouquet" transform="translate(276 509) rotate(-14.74) scale(0.89)" opacity="1"/>
+    <use href="#sprig" transform="translate(1246 618) rotate(-23.19) scale(0.96)" opacity="0.92"/>
+    <use href="#sprig" transform="translate(287 706) rotate(6.37) scale(0.89)" opacity="1"/>
+    <use href="#snowdrop" transform="translate(919 638) rotate(-14.47) scale(0.87)" opacity="0.84"/>
+    <use href="#sprig" transform="translate(339 291) rotate(6.46) scale(1.09)" opacity="0.97"/>
+    <use href="#sprig" transform="translate(1153 742) rotate(-4.32) scale(1.16)" opacity="1"/>
+    <use href="#tulips" transform="translate(961 402) rotate(9.87) scale(0.8)" opacity="0.83"/>
+    <use href="#snowdrop" transform="translate(1411 888) rotate(-1.86) scale(0.86)" opacity="0.9"/>
+    <use href="#sprig" transform="translate(1303 822) rotate(-22.55) scale(1.16)" opacity="1"/>
+    <use href="#tulips" transform="translate(934 264) rotate(3.77) scale(0.83)" opacity="0.84"/>
+    <use href="#tulips" transform="translate(1019 365) rotate(19.54) scale(0.81)" opacity="0.97"/>
+    <use href="#bouquet" transform="translate(842 488) rotate(-3.94) scale(1.03)" opacity="1"/>
+    <use href="#bouquet" transform="translate(1123 66) rotate(24.05) scale(0.91)" opacity="0.94"/>
+    <use href="#bouquet" transform="translate(1165 596) rotate(19.07) scale(0.82)" opacity="0.99"/>
+    <use href="#sprig" transform="translate(205 919) rotate(14.1) scale(0.98)" opacity="0.98"/>
+    <use href="#snowdrop" transform="translate(504 586) rotate(27.6) scale(1.01)" opacity="0.98"/>
+    <use href="#tulips" transform="translate(365 645) rotate(-17.53) scale(0.94)" opacity="0.97"/>
+    <use href="#bouquet" transform="translate(1537 540) rotate(-24.36) scale(0.92)" opacity="1"/>
+    <use href="#snowdrop" transform="translate(569 114) rotate(-20.6) scale(1.11)" opacity="0.9"/>
+    <use href="#tulips" transform="translate(1049 759) rotate(15.04) scale(1.12)" opacity="1"/>
+    <use href="#tulips" transform="translate(181 648) rotate(3.17) scale(1.16)" opacity="0.83"/>
+    <use href="#bouquet" transform="translate(205 742) rotate(-3.69) scale(0.89)" opacity="1"/>
+    <use href="#snowdrop" transform="translate(1144 870) rotate(21.19) scale(0.91)" opacity="0.96"/>
+    <use href="#bouquet" transform="translate(1211 262) rotate(19.4) scale(0.86)" opacity="0.94"/>
+    <use href="#tulips" transform="translate(1343 905) rotate(-25.36) scale(0.84)" opacity="1"/>
+    <use href="#sprig" transform="translate(275 275) rotate(18.72) scale(1)" opacity="0.93"/>
+    <use href="#bouquet" transform="translate(1270 903) rotate(10.34) scale(1.14)" opacity="1"/>
+    <use href="#tulips" transform="translate(1460 771) rotate(-22.49) scale(1)" opacity="0.94"/>
+    <use href="#bouquet" transform="translate(720 843) rotate(19.91) scale(0.93)" opacity="1"/>
+  </g>
 </svg>

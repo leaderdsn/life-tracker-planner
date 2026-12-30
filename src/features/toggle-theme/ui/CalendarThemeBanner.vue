@@ -20,7 +20,7 @@ const { bannerTheme: motif } = storeToRefs(themes)
     <img v-else-if="motif === 'february-23'" :src="february23Emblem" width="155" height="161" alt="">
     <img v-else-if="motif === 'special-forces-day'" :src="specialForcesEmblem" width="96" height="48" alt="">
     <img v-else-if="motif === 'unity-day'" :src="`${unityMonument}#badge`" width="96" height="48" alt="Памятник Минину и Пожарскому">
-    <img v-else-if="motif === 'victory-day'" :src="`${victoryEmblems}#badge`" width="96" height="48" alt="Георгиевская лента и орден Отечественной войны">
+    <img v-else-if="motif === 'victory-day'" :src="victoryEmblems" width="48" height="48" alt="Георгиевская лента и надпись «9 Мая»">
     <svg v-else viewBox="0 0 96 48" width="96" height="48" aria-hidden="true" focusable="false">
       <g v-if="motif === 'winter'">
         <path
@@ -33,8 +33,25 @@ const { bannerTheme: motif } = storeToRefs(themes)
         <path class="detail" d="M20 6v14m-6-10 12 7m0-7-12 7m6-10-2-2m2 2 2-2M74 29v14m-6-10 12 7m0-7-12 7m6 1-2 2m2-2 2 2" />
       </g>
       <g v-else-if="motif === 'spring'">
-        <path d="M45 42c8-11 0-19 7-29M45 34C30 35 25 26 26 20c11 0 18 5 19 14Zm2-10c1-10 8-15 18-17-1 8-7 16-18 17Z" />
-        <path class="detail" d="M22 9v8m-4-4h8m42 21h7m-3.5-3.5v7" />
+        <path d="M46 44C39 39 31 29 23 14c7 8 17 19 25 30Z" />
+        <path d="M50 44c7-8 16-18 24-30-3 11-12 22-24 30Z" />
+        <path d="M48 44C46 32 42 20 36 8c6 8 12 20 14 36Z" />
+        <path d="M47 44C45 34 39 25 31 20" />
+        <path d="M50 44c2-9 7-17 14-22" />
+        <path d="M48 44c0-10 0-21 1-31" />
+        <g transform="translate(31 20) rotate(14)">
+          <path class="tint" d="M0 0c-5 3-7 9-5 14 1 2 3 2 4 0l1-2 1 2c1 2 3 2 4 0 2-5 0-11-5-14Z" />
+          <path class="detail" d="M0 4v9M-2 0h4" />
+        </g>
+        <g transform="translate(64 22) rotate(-14)">
+          <path class="tint" d="M0 0c-5 3-7 9-5 14 1 2 3 2 4 0l1-2 1 2c1 2 3 2 4 0 2-5 0-11-5-14Z" />
+          <path class="detail" d="M0 4v9M-2 0h4" />
+        </g>
+        <g transform="translate(49 13)">
+          <path class="tint" d="M0 0c-5 3-7 9-5 14 1 2 3 2 4 0l1-2 1 2c1 2 3 2 4 0 2-5 0-11-5-14Z" />
+          <path class="detail" d="M0 4v9M-2 0h4" />
+        </g>
+        <path class="detail" d="M19 9v6m-3-3h6M80 30v6m-3-3h6" />
       </g>
       <g v-else-if="motif === 'summer'">
         <circle class="tint" cx="48" cy="18" r="9" />
@@ -145,7 +162,8 @@ const { bannerTheme: motif } = storeToRefs(themes)
     object-fit: contain
 
   &[data-motif="womens-day"] img,
-  &[data-motif="february-23"] img
+  &[data-motif="february-23"] img,
+  &[data-motif="victory-day"] img
     width: auto
     height: 2.9rem
 

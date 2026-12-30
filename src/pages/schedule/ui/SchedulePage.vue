@@ -71,7 +71,7 @@ function openCreate() {
       <RingingPanel v-if="isAdmin" />
 
       <ViewToolbar :view="view" :anchor="anchor" @update:view="setView" @step="step" @today="today">
-        <RouterLink v-if="env.firebase && isAdmin" :to="{ name: ROUTE_NAMES.guest }" class="schedule-page__guest-link">
+        <RouterLink v-if="env.firebase && (isAdmin || store.isParticipant)" :to="{ name: ROUTE_NAMES.guest }" class="schedule-page__guest-link">
           <i class="pi pi-desktop" aria-hidden="true" /> Гостевой экран
         </RouterLink>
         <LegendButton v-if="!hiddenSections.legend" />

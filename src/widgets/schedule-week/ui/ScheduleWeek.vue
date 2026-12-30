@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import {
   buildGrid,
@@ -12,9 +12,12 @@ import {
   WEEKDAY_SHORT,
   WEEKDAYS,
 } from '@/entities/schedule'
-import type { Participant, ScheduleEvent, Weekday } from '@/entities/schedule'
+import type { OccurrenceEdit, OccurrenceRef, Participant, ScheduleEvent, Weekday } from '@/entities/schedule'
 import { useToggleDone } from '@/features/toggle-done'
 import { addDays, minutes, parseIsoDate, startOfWeek, toIsoDate } from '@/shared/lib'
+import { useUndoToast } from '@/shared/ui'
+
+import RescheduleDialog from './RescheduleDialog.vue'
 
 const props = defineProps<{
   participantId: string
@@ -29,6 +32,63 @@ const emit = defineEmits<{
 const store = useScheduleStore()
 const { labels, now, stateFor, todayIso } = useChipState()
 const { canToggle, toggle, readOnly } = useToggleDone()
+const undoToast = useUndoToast()
+const dragging = ref<OccurrenceRef | null>(null)
+const dropTarget = ref<OccurrenceEdit['target']>(null)
+const draft = ref<OccurrenceEdit | null>(null)
+
+function clearDrag() {
+  dragging.value = null
+  dropTarget.value = null
+}
+
+watch(() => [props.anchor, props.participantId, store.isAdmin], () => {
+  clearDrag()
+  draft.value = null
+})
+
+function startDrag(e: DragEvent, event: ScheduleEvent, date: string) {
+  if (!e.dataTransfer || !store.canRescheduleOccurrence(event, date)) {
+    e.preventDefault()
+    return
+  }
+  e.dataTransfer.effectAllowed = 'move'
+  e.dataTransfer.setData('text/plain', event.title)
+  const card = (e.currentTarget as HTMLElement).closest('.event-chip')
+  if (card) e.dataTransfer.setDragImage(card, 14, 14)
+  dragging.value = { eventId: event.id, date }
+}
+
+function overSlot(e: DragEvent, date: string, start: string) {
+  if (!dragging.value) return
+  e.preventDefault()
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+  if (!isDropTarget(date, start)) dropTarget.value = { date, start }
+}
+
+function isDropTarget(date: string, start: string) {
+  return dropTarget.value?.date === date && dropTarget.value.start === start
+}
+
+function leaveSlot(e: DragEvent, date: string, start: string) {
+  const next = e.relatedTarget
+  if (next instanceof Node && (e.currentTarget as HTMLElement).contains(next)) return
+  if (isDropTarget(date, start)) dropTarget.value = null
+}
+
+function dropOnSlot(e: DragEvent, date: string, start: string) {
+  const source = dragging.value
+  if (!source) return
+  e.preventDefault()
+  clearDrag()
+  const edit = { ...source, target: { date, start } }
+  try {
+    if (store.previewReschedule([edit]).conflicts.length) draft.value = edit
+    else if (store.applyReschedule([edit])) undoToast.show('Занятие перенесено')
+  } catch {
+    draft.value = edit
+  }
+}
 
 const dayNumber = new Intl.DateTimeFormat('ru-RU', { day: 'numeric' })
 
@@ -147,7 +207,18 @@ function eventsAt(rowIndex: number, day: Weekday): ScheduleEvent[] {
               aria-hidden="true"
             >{{ nowLabel }}</span>
           </th>
-          <td v-for="col in columns" :key="col.day" class="schedule-week__cell" :class="{ 'is-today': col.isToday }">
+          <td
+            v-for="col in columns"
+            :key="col.day"
+            class="schedule-week__cell"
+            :class="{ 'is-today': col.isToday, 'is-drop-target': isDropTarget(col.date, row.time) }"
+            @dragover="overSlot($event, col.date, row.time)"
+            @dragleave="leaveSlot($event, col.date, row.time)"
+            @drop="dropOnSlot($event, col.date, row.time)"
+          >
+            <span v-if="isDropTarget(col.date, row.time)" class="schedule-week__drop-label">
+              {{ WEEKDAY_SHORT[col.day] }}, {{ row.time }}
+            </span>
             <span
               v-if="nowOffset(rowIndex)"
               class="schedule-week__now"
@@ -170,7 +241,23 @@ function eventsAt(rowIndex: number, day: Weekday): ScheduleEvent[] {
                   :mark-hidden="participantId !== 'all' && !readOnly"
                   @open="emit('open-event', event.id, col.date)"
                   @toggle="toggle(event.id, col.date, pidFor(event))"
-                />
+                >
+                  <template #handle>
+                    <button
+                      v-if="store.canRescheduleOccurrence(event, col.date, now)"
+                      type="button"
+                      class="schedule-week__move-handle"
+                      draggable="true"
+                      :aria-label="`Перенести: ${event.title}`"
+                      title="Перетащить или нажать для выбора даты и времени"
+                      @dragstart="startDrag($event, event, col.date)"
+                      @dragend="clearDrag"
+                      @click="draft = { eventId: event.id, date: col.date, target: { date: col.date, start: event.start } }"
+                    >
+                      <i class="pi pi-arrows-alt" aria-hidden="true" />
+                    </button>
+                  </template>
+                </EventChip>
               </li>
             </ul>
           </td>
@@ -178,6 +265,7 @@ function eventsAt(rowIndex: number, day: Weekday): ScheduleEvent[] {
       </tbody>
     </table>
   </div>
+  <RescheduleDialog v-if="draft" :initial="draft" @close="draft = null" />
 </template>
 
 <style lang="sass" scoped>

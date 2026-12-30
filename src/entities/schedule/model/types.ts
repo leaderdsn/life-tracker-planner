@@ -59,6 +59,8 @@ export type Completion = {
   eventId: string
   date: IsoDate
   status: CompletionStatus
+  /** Encoded participant key credited by the guest board. */
+  guestBy?: string
 }
 
 export type Occurrence = {
@@ -149,6 +151,7 @@ export type SyncedCompletion = {
   status: CompletionStatus
   by: DeviceRole
   at: number
+  guestBy?: string
 }
 
 /** `${eventId}|${date}` */

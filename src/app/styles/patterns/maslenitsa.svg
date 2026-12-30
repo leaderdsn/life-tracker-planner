@@ -1,7 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="239" height="179" viewBox="0 0 239 179">
-  <g fill="none" stroke="#ffe2a9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" opacity=".29">
-    <ellipse cx="47" cy="45" rx="19" ry="7"/><path d="M28 45v12c0 4 8 7 19 7s19-3 19-7V45M28 51c0 4 8 7 19 7s19-3 19-7m-24-14q-4-4 0-8m9 8q-4-4 0-8"/>
-    <circle cx="177" cy="113" r="11"/><path d="M177 92v5m0 32v5m-21-21h5m32 0h5m-35-14 4 4m20 20 4 4m0-28-4 4m-20 20-4 4"/>
-    <path d="M77 130q11-7 22 0m40-96q11-7 22 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>maslenitsa</title>
+  <defs>
+    <g id="pancakes" transform="translate(-47 -49)" stroke="#ffe2a9" stroke-width="1.6">
+      <ellipse cx="47" cy="45" rx="19" ry="7"/>
+      <path d="M28 45v12c0 4 8 7 19 7s19-3 19-7V45M28 51c0 4 8 7 19 7s19-3 19-7m-24-14q-4-4 0-8m9 8q-4-4 0-8"/>
+    </g>
+    <g id="sun" stroke="#ffe2a9" stroke-width="1.6">
+      <circle r="11"/>
+      <path d="M0-21v5m0 32v5M-21 0h5m32 0h5M-14-14l4 4M10 10l4 4M14-14l-4 4M-10 10l-4 4"/>
+    </g>
+    <g id="curl" stroke="#ffe2a9" stroke-width="1.6">
+      <path d="M-11 0q11-7 22 0"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#pancakes" transform="translate(355 312) rotate(2.11) scale(0.88)" opacity="0.29"/>
+    <use href="#curl" transform="translate(473 334) rotate(-7.87) scale(1.16)" opacity="0.21"/>
+    <use href="#curl" transform="translate(252 443) rotate(-6.08) scale(0.91)" opacity="0.2"/>
+    <use href="#sun" transform="translate(346 568) rotate(-6.87) scale(0.89)" opacity="0.23"/>
+    <use href="#curl" transform="translate(1013 319) rotate(9.38) scale(1.39)" opacity="0.18"/>
+    <use href="#sun" transform="translate(1282 277) rotate(-3.27) scale(1.09)" opacity="0.21"/>
+    <use href="#pancakes" transform="translate(1133 139) rotate(1.7) scale(1.08)" opacity="0.32"/>
+    <use href="#pancakes" transform="translate(1531 383) rotate(5.82) scale(0.91)" opacity="0.33"/>
+    <use href="#curl" transform="translate(759 143) rotate(4.46) scale(1.16)" opacity="0.18"/>
+    <use href="#curl" transform="translate(1016 880) rotate(4.99) scale(1.38)" opacity="0.17"/>
+    <use href="#curl" transform="translate(569 401) rotate(0.92) scale(0.9)" opacity="0.22"/>
+    <use href="#sun" transform="translate(478 63) rotate(13.58) scale(0.78)" opacity="0.23"/>
+    <use href="#curl" transform="translate(1466 242) rotate(-4.93) scale(0.97)" opacity="0.22"/>
+    <use href="#curl" transform="translate(312 52) rotate(-8.87) scale(0.9)" opacity="0.2"/>
+    <use href="#curl" transform="translate(882 800) rotate(1.7) scale(1.34)" opacity="0.17"/>
+    <use href="#curl" transform="translate(928 146) rotate(5.37) scale(1.34)" opacity="0.27"/>
+    <use href="#sun" transform="translate(168 847) rotate(14.93) scale(0.87)" opacity="0.25"/>
+    <use href="#curl" transform="translate(41 405) rotate(-7.41) scale(0.8)" opacity="0.22"/>
+    <use href="#curl" transform="translate(241 525) rotate(1.88) scale(0.92)" opacity="0.26"/>
+    <use href="#curl" transform="translate(71 582) rotate(-7.54) scale(1.01)" opacity="0.26"/>
+    <use href="#sun" transform="translate(1252 787) rotate(12.87) scale(1.27)" opacity="0.22"/>
+    <use href="#sun" transform="translate(615 209) rotate(22.77) scale(1.21)" opacity="0.19"/>
+    <use href="#curl" transform="translate(420 923) rotate(13.41) scale(1)" opacity="0.17"/>
+    <use href="#curl" transform="translate(372 184) rotate(9.64) scale(1.16)" opacity="0.24"/>
+    <use href="#sun" transform="translate(651 864) rotate(12.39) scale(0.94)" opacity="0.2"/>
+    <use href="#curl" transform="translate(53 96) rotate(10.87) scale(0.95)" opacity="0.23"/>
+    <use href="#curl" transform="translate(944 576) rotate(9.75) scale(1.39)" opacity="0.24"/>
+    <use href="#pancakes" transform="translate(1344 783) rotate(1.69) scale(1.16)" opacity="0.32"/>
+    <use href="#curl" transform="translate(680 234) rotate(7.08) scale(1.44)" opacity="0.28"/>
+    <use href="#curl" transform="translate(483 250) rotate(-14.03) scale(0.93)" opacity="0.17"/>
+    <use href="#curl" transform="translate(907 200) rotate(7.53) scale(1.08)" opacity="0.2"/>
+    <use href="#curl" transform="translate(791 278) rotate(14.5) scale(0.84)" opacity="0.2"/>
+    <use href="#curl" transform="translate(585 498) rotate(-11.18) scale(0.89)" opacity="0.24"/>
+    <use href="#curl" transform="translate(1418 634) rotate(-4.31) scale(1.19)" opacity="0.27"/>
+    <use href="#sun" transform="translate(1490 272) rotate(-20.69) scale(0.98)" opacity="0.19"/>
+    <use href="#curl" transform="translate(831 528) rotate(-9.31) scale(1.41)" opacity="0.21"/>
+    <use href="#curl" transform="translate(1317 154) rotate(13.94) scale(1.38)" opacity="0.22"/>
+    <use href="#pancakes" transform="translate(888 630) rotate(-9.94) scale(1.24)" opacity="0.27"/>
+    <use href="#sun" transform="translate(1470 406) rotate(-19.27) scale(1.03)" opacity="0.21"/>
+    <use href="#pancakes" transform="translate(470 416) rotate(-6.03) scale(1.2)" opacity="0.25"/>
+    <use href="#pancakes" transform="translate(1011 540) rotate(4.3) scale(0.84)" opacity="0.22"/>
+    <use href="#curl" transform="translate(563 107) rotate(-12.99) scale(1.09)" opacity="0.2"/>
+    <use href="#curl" transform="translate(102 127) rotate(6.09) scale(1.27)" opacity="0.25"/>
+    <use href="#curl" transform="translate(67 717) rotate(-0.37) scale(1.29)" opacity="0.2"/>
+    <use href="#sun" transform="translate(1143 920) rotate(-18.52) scale(1.07)" opacity="0.28"/>
+    <use href="#pancakes" transform="translate(1069 686) rotate(4.3) scale(1.14)" opacity="0.24"/>
+    <use href="#curl" transform="translate(480 858) rotate(1.96) scale(1.31)" opacity="0.22"/>
+    <use href="#pancakes" transform="translate(1535 778) rotate(-13.73) scale(0.95)" opacity="0.31"/>
+    <use href="#curl" transform="translate(1181 384) rotate(-14.25) scale(1.03)" opacity="0.26"/>
+    <use href="#pancakes" transform="translate(139 421) rotate(-14.21) scale(0.95)" opacity="0.33"/>
+    <use href="#pancakes" transform="translate(1063 176) rotate(8.88) scale(1.04)" opacity="0.31"/>
+    <use href="#curl" transform="translate(360 124) rotate(-14.2) scale(0.82)" opacity="0.26"/>
+    <use href="#sun" transform="translate(1028 754) rotate(11.16) scale(0.98)" opacity="0.26"/>
+    <use href="#curl" transform="translate(1402 950) rotate(-2.36) scale(0.99)" opacity="0.18"/>
+    <use href="#sun" transform="translate(1289 217) rotate(-7.64) scale(0.8)" opacity="0.24"/>
+    <use href="#pancakes" transform="translate(1445 340) rotate(-1.91) scale(1.05)" opacity="0.25"/>
+    <use href="#curl" transform="translate(1123 764) rotate(-5.61) scale(1.17)" opacity="0.2"/>
+    <use href="#sun" transform="translate(1282 745) rotate(-20.35) scale(0.72)" opacity="0.24"/>
+    <use href="#sun" transform="translate(544 235) rotate(-12.24) scale(0.74)" opacity="0.2"/>
+    <use href="#curl" transform="translate(675 755) rotate(-9.05) scale(1.4)" opacity="0.18"/>
+    <use href="#curl" transform="translate(679 553) rotate(12.15) scale(1.13)" opacity="0.25"/>
+    <use href="#curl" transform="translate(785 349) rotate(-5.56) scale(1.28)" opacity="0.18"/>
+    <use href="#curl" transform="translate(667 630) rotate(6.23) scale(1.17)" opacity="0.18"/>
+    <use href="#pancakes" transform="translate(1522 911) rotate(-4.23) scale(0.85)" opacity="0.25"/>
+    <use href="#sun" transform="translate(1059 572) rotate(2.18) scale(0.86)" opacity="0.2"/>
+    <use href="#sun" transform="translate(734 270) rotate(-10.9) scale(1.06)" opacity="0.26"/>
+    <use href="#curl" transform="translate(1503 844) rotate(-9.79) scale(1.34)" opacity="0.2"/>
+    <use href="#pancakes" transform="translate(72 509) rotate(14.41) scale(0.99)" opacity="0.32"/>
+    <use href="#pancakes" transform="translate(431 684) rotate(13.29) scale(1.18)" opacity="0.23"/>
+    <use href="#pancakes" transform="translate(514 124) rotate(-2.32) scale(1.05)" opacity="0.23"/>
+    <use href="#curl" transform="translate(667 680) rotate(13.03) scale(1.09)" opacity="0.25"/>
+    <use href="#sun" transform="translate(747 864) rotate(-8.37) scale(0.93)" opacity="0.26"/>
+    <use href="#curl" transform="translate(1474 96) rotate(0.42) scale(1.21)" opacity="0.25"/>
+    <use href="#curl" transform="translate(691 866) rotate(3.76) scale(0.91)" opacity="0.22"/>
+    <use href="#pancakes" transform="translate(624 599) rotate(-10.84) scale(0.96)" opacity="0.29"/>
+    <use href="#sun" transform="translate(505 918) rotate(-20.31) scale(1.12)" opacity="0.27"/>
+    <use href="#curl" transform="translate(62 231) rotate(7.59) scale(1.02)" opacity="0.2"/>
+    <use href="#pancakes" transform="translate(435 123) rotate(3.44) scale(1.13)" opacity="0.22"/>
+    <use href="#pancakes" transform="translate(1171 505) rotate(-3.46) scale(0.81)" opacity="0.21"/>
+    <use href="#curl" transform="translate(748 737) rotate(-2.01) scale(1.22)" opacity="0.19"/>
+    <use href="#sun" transform="translate(1131 283) rotate(24.56) scale(0.83)" opacity="0.28"/>
+    <use href="#pancakes" transform="translate(593 693) rotate(-10.69) scale(1.01)" opacity="0.23"/>
+    <use href="#sun" transform="translate(1176 668) rotate(-8.36) scale(0.81)" opacity="0.26"/>
+    <use href="#sun" transform="translate(966 773) rotate(-16.93) scale(1.28)" opacity="0.22"/>
+    <use href="#sun" transform="translate(615 299) rotate(-14.93) scale(1.07)" opacity="0.29"/>
+    <use href="#curl" transform="translate(692 392) rotate(-4.74) scale(1.01)" opacity="0.28"/>
+    <use href="#curl" transform="translate(189 399) rotate(-1.19) scale(1.42)" opacity="0.21"/>
+    <use href="#curl" transform="translate(1519 483) rotate(-11.54) scale(1.08)" opacity="0.26"/>
+    <use href="#pancakes" transform="translate(886 327) rotate(8.23) scale(1.32)" opacity="0.3"/>
+    <use href="#curl" transform="translate(167 88) rotate(12.85) scale(0.92)" opacity="0.27"/>
+    <use href="#sun" transform="translate(1080 104) rotate(18.1) scale(1.19)" opacity="0.24"/>
+    <use href="#curl" transform="translate(588 372) rotate(-11.94) scale(1.1)" opacity="0.27"/>
+    <use href="#sun" transform="translate(828 141) rotate(14.07) scale(0.97)" opacity="0.24"/>
+    <use href="#sun" transform="translate(513 562) rotate(-2.17) scale(0.89)" opacity="0.27"/>
+    <use href="#sun" transform="translate(570 896) rotate(6.65) scale(0.97)" opacity="0.26"/>
+    <use href="#pancakes" transform="translate(1375 299) rotate(-3.11) scale(1.29)" opacity="0.28"/>
+    <use href="#sun" transform="translate(243 82) rotate(-10.79) scale(1.06)" opacity="0.29"/>
+    <use href="#pancakes" transform="translate(164 148) rotate(-4.05) scale(0.9)" opacity="0.27"/>
+    <use href="#curl" transform="translate(877 109) rotate(3.34) scale(1.31)" opacity="0.22"/>
+    <use href="#curl" transform="translate(120 561) rotate(-13.18) scale(1.27)" opacity="0.17"/>
+    <use href="#curl" transform="translate(1321 903) rotate(-12.7) scale(1.38)" opacity="0.23"/>
+    <use href="#sun" transform="translate(946 382) rotate(3.75) scale(1.07)" opacity="0.25"/>
+    <use href="#pancakes" transform="translate(138 218) rotate(2.23) scale(0.78)" opacity="0.32"/>
+    <use href="#curl" transform="translate(181 750) rotate(-9.95) scale(1.13)" opacity="0.24"/>
+    <use href="#curl" transform="translate(806 244) rotate(-9.84) scale(0.83)" opacity="0.21"/>
+    <use href="#sun" transform="translate(976 495) rotate(-1.43) scale(1.25)" opacity="0.25"/>
+    <use href="#curl" transform="translate(321 706) rotate(9.4) scale(1.38)" opacity="0.23"/>
+    <use href="#pancakes" transform="translate(1081 354) rotate(-5.07) scale(1.02)" opacity="0.3"/>
+    <use href="#pancakes" transform="translate(213 689) rotate(7.12) scale(1.22)" opacity="0.32"/>
+    <use href="#curl" transform="translate(1283 678) rotate(13.93) scale(0.82)" opacity="0.21"/>
+    <use href="#curl" transform="translate(1377 542) rotate(-1.7) scale(0.99)" opacity="0.19"/>
+    <use href="#pancakes" transform="translate(776 471) rotate(3.56) scale(1.11)" opacity="0.25"/>
+    <use href="#sun" transform="translate(841 731) rotate(-12.37) scale(1.02)" opacity="0.26"/>
+    <use href="#sun" transform="translate(731 674) rotate(22.17) scale(0.86)" opacity="0.21"/>
+    <use href="#pancakes" transform="translate(1439 898) rotate(-7.47) scale(0.87)" opacity="0.24"/>
+    <use href="#curl" transform="translate(1333 88) rotate(10.34) scale(1.03)" opacity="0.21"/>
+    <use href="#curl" transform="translate(419 219) rotate(-2.55) scale(1.25)" opacity="0.2"/>
+    <use href="#sun" transform="translate(1072 858) rotate(-9.12) scale(1)" opacity="0.19"/>
+    <use href="#pancakes" transform="translate(1435 764) rotate(-13.23) scale(1.05)" opacity="0.28"/>
+    <use href="#pancakes" transform="translate(343 826) rotate(11.52) scale(1.07)" opacity="0.32"/>
   </g>
 </svg>

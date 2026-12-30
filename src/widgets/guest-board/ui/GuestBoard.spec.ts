@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { STORAGE_KEY, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
-import { playLoop, stopLoop } from '@/shared/lib'
+import { databaseKey, playLoop, stopLoop } from '@/shared/lib'
 
 import GuestBoard from './GuestBoard.vue'
 
@@ -22,6 +22,34 @@ afterEach(() => {
 })
 
 describe('GuestBoard', () => {
+  it('congratulates tied leaders and credits a shared-board mark to the selected card’s participant', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 28, 10, 5))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useScheduleStore()
+    const anna = store.addParticipant({ name: 'Аня', color: '#00897B' })
+    const ivan = store.addParticipant({ name: 'Иван', color: '#3748BF' })
+    store.completions = [anna, ivan].map((p) => ({ eventId: p.id, date: '2026-12-27', status: 'done', guestBy: databaseKey(p.id) }))
+    const shared = store.addEvent({ date: '2026-12-28', start: '09:00', title: 'Вокал', category: 'activity', participantIds: [anna.id, ivan.id] })
+    const ordinary = store.addEvent({ date: '2026-12-28', start: '09:30', title: 'Рисование', category: 'activity', participantIds: [ivan.id] })
+    store.toggleCompletion(ordinary.id, '2026-12-28')
+    const wrapper = mount(GuestBoard, { global: { plugins: [pinia], stubs: { CalendarThemeBanner: true } } })
+    try {
+      expect(wrapper.get('.guest-board__weekly summary').text()).toContain('Аня и Иван. Поздравляем!')
+      await wrapper.get('button[aria-label="Иван"]').trigger('click')
+      expect(wrapper.find('[aria-label="Отметить выполненным: Рисование"]').exists()).toBe(false)
+      await wrapper.get('[aria-label="Отметить выполненным: Вокал"]').trigger('click')
+      expect(store.completionFor(shared.id, '2026-12-28')?.guestBy).toBe(databaseKey(ivan.id))
+      expect(store.completionFor(ordinary.id, '2026-12-28')?.guestBy).toBeUndefined()
+      await wrapper.get('button[aria-label="Аня"]').trigger('click')
+      expect(wrapper.find('[aria-label="Отметить выполненным: Вокал"]').exists()).toBe(false)
+      await wrapper.get('button[aria-label="Иван"]').trigger('click')
+      await wrapper.get('[aria-label="Снять отметку: Вокал"]').trigger('click')
+      expect(store.completionFor(shared.id, '2026-12-28')).toBeUndefined()
+    } finally { wrapper.unmount() }
+  })
+
   it.each(['Выключить', 'Выключить все'])('starts the next reminder after the admin clicks %s', async (label) => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 28, 10, 0, 59))
@@ -88,6 +116,9 @@ describe('GuestBoard', () => {
       expect(wrapper.text()).not.toContain('Для Ивана')
       expect(wrapper.find('.guest-board__alarms').exists()).toBe(false)
       expect(playLoop).toHaveBeenLastCalledWith(['chime'], expect.any(Number))
+      const mark = wrapper.get('[aria-label="Отметить выполненным: Для Ани"]')
+      await mark.trigger('click')
+      expect(wrapper.get('[aria-label="Снять отметку: Для Ани"]').attributes('aria-pressed')).toBe('true')
     } finally {
       wrapper.unmount()
     }

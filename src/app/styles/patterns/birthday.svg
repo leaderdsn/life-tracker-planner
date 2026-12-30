@@ -1,14 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="246" height="192" viewBox="0 0 246 192">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>birthday</title>
   <defs>
-    <g id="ribbon">
+    <g id="ribbon" transform="translate(-18 -45)">
       <path fill="var(--back, #e99163)" d="M16 3C10 9 4 13 4 19c0 3 2 6 6 7-4-8 11-13 13-21ZM27 27c6 4-2 8-11 11C4 42 2 47 7 53c1-5 8-7 17-11 12-5 14-11 8-16ZM25 54c5 4-1 8-10 12C6 70 4 74 9 79c2-5 7-6 14-10 8-4 12-9 7-14ZM24 77c5 6-7 10-13 17-4 5-2 10 5 15-3-6-2-9 3-13 7-5 14-11 10-18Z"/>
       <path fill="var(--front, #ffe2a0)" d="M5 18c1 5 11 4 21 6 6 1 9 4 8 8-3-3-10-2-20-3-8-1-12-5-9-11ZM6 48c4 4 13 2 21 4 6 2 7 6 4 9-4-4-12-2-19-3-6-1-8-5-6-10ZM8 75c4 3 11 1 18 2 5 1 7 5 4 9-3-5-10-2-16-3-5-1-7-4-6-8Z"/>
       <path fill="#fff" opacity=".55" d="M9 24c8 2 17 0 22 5-7-3-15 0-22-5Zm1 29c7 2 13-1 19 4-7-2-14 0-19-4Z"/>
     </g>
   </defs>
-  <g opacity=".42">
-    <use href="#ribbon" transform="translate(24 9) rotate(-12 18 45)"/>
-    <use href="#ribbon" style="--front:#a8e7ff;--back:#6fa1e2" transform="translate(163 68) rotate(15 18 45) scale(.85)"/>
-    <use href="#ribbon" style="--front:#ffbfdc;--back:#f181a3" transform="translate(100 109) rotate(-14 18 45) scale(.57)"/>
+  <g>
+    <use href="#ribbon" transform="translate(1267 560) rotate(4.01) scale(0.84)" opacity="0.31"/>
+    <use href="#ribbon" transform="translate(705 566) rotate(27.21) scale(0.75)" opacity="0.36" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(358 705) rotate(-25.18) scale(0.61)" opacity="0.27"/>
+    <use href="#ribbon" transform="translate(390 780) rotate(5.22) scale(0.85)" opacity="0.29" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(533 490) rotate(10.55) scale(0.77)" opacity="0.34"/>
+    <use href="#ribbon" transform="translate(897 810) rotate(-24.89) scale(0.87)" opacity="0.24" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(138 329) rotate(29.75) scale(0.97)" opacity="0.34" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(448 361) rotate(-34.6) scale(0.63)" opacity="0.31" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(557 377) rotate(12.05) scale(0.76)" opacity="0.32" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1468 639) rotate(7.96) scale(0.7)" opacity="0.33" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(1335 396) rotate(8.2) scale(0.81)" opacity="0.27" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(1116 127) rotate(0.98) scale(1)" opacity="0.33"/>
+    <use href="#ribbon" transform="translate(818 888) rotate(27.69) scale(0.82)" opacity="0.27"/>
+    <use href="#ribbon" transform="translate(1351 762) rotate(-23.64) scale(0.69)" opacity="0.31" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1007 526) rotate(8.55) scale(1.04)" opacity="0.32" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(1292 730) rotate(22.08) scale(0.79)" opacity="0.32" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1322 275) rotate(8.71) scale(0.89)" opacity="0.25" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(91 849) rotate(-0.46) scale(0.64)" opacity="0.34" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(758 79) rotate(-2.09) scale(0.97)" opacity="0.36"/>
+    <use href="#ribbon" transform="translate(1485 301) rotate(-24.59) scale(0.69)" opacity="0.28" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(944 392) rotate(3.09) scale(1.07)" opacity="0.32"/>
+    <use href="#ribbon" transform="translate(189 591) rotate(-13.98) scale(0.76)" opacity="0.29" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1075 633) rotate(31.78) scale(0.76)" opacity="0.34" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(193 801) rotate(-12.84) scale(1.07)" opacity="0.27"/>
+    <use href="#ribbon" transform="translate(714 207) rotate(-29.08) scale(0.64)" opacity="0.36"/>
+    <use href="#ribbon" transform="translate(938 310) rotate(10.44) scale(0.71)" opacity="0.33" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(643 208) rotate(-13.4) scale(0.92)" opacity="0.27" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(404 332) rotate(-24.56) scale(0.92)" opacity="0.29" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(631 75) rotate(-25.42) scale(0.72)" opacity="0.28" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(990 295) rotate(29.85) scale(0.66)" opacity="0.26" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(959 182) rotate(-12.41) scale(1.01)" opacity="0.25" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(1147 257) rotate(-21.95) scale(0.67)" opacity="0.25" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1106 62) rotate(-29.95) scale(0.94)" opacity="0.27"/>
+    <use href="#ribbon" transform="translate(541 212) rotate(-15.12) scale(0.97)" opacity="0.37"/>
+    <use href="#ribbon" transform="translate(1451 144) rotate(-28.6) scale(0.86)" opacity="0.29"/>
+    <use href="#ribbon" transform="translate(1182 476) rotate(7.31) scale(0.85)" opacity="0.33" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(492 455) rotate(-15.08) scale(1.02)" opacity="0.31"/>
+    <use href="#ribbon" transform="translate(1027 948) rotate(19.02) scale(0.74)" opacity="0.29"/>
+    <use href="#ribbon" transform="translate(1444 540) rotate(-7.06) scale(0.6)" opacity="0.29"/>
+    <use href="#ribbon" transform="translate(1422 612) rotate(-11.89) scale(0.94)" opacity="0.35"/>
+    <use href="#ribbon" transform="translate(85 272) rotate(-10.99) scale(0.9)" opacity="0.35" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(179 707) rotate(-4.8) scale(0.78)" opacity="0.28" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(460 859) rotate(9.29) scale(0.73)" opacity="0.34" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1101 350) rotate(-13.35) scale(0.92)" opacity="0.26" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(205 855) rotate(-14.75) scale(1.01)" opacity="0.29" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(520 597) rotate(-28.12) scale(0.59)" opacity="0.3" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(1242 336) rotate(9.43) scale(1.01)" opacity="0.35"/>
+    <use href="#ribbon" transform="translate(1051 402) rotate(-4.15) scale(1.04)" opacity="0.27" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(293 352) rotate(9.27) scale(0.99)" opacity="0.37"/>
+    <use href="#ribbon" transform="translate(325 599) rotate(-6.6) scale(0.75)" opacity="0.25" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1004 905) rotate(19.14) scale(0.62)" opacity="0.36" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(284 275) rotate(7.56) scale(0.86)" opacity="0.26" style="--front:#ffbfdc;--back:#f181a3"/>
+    <use href="#ribbon" transform="translate(1275 370) rotate(28.1) scale(0.62)" opacity="0.36" style="--front:#a8e7ff;--back:#6fa1e2"/>
+    <use href="#ribbon" transform="translate(246 792) rotate(1.01) scale(0.63)" opacity="0.36" style="--front:#a8e7ff;--back:#6fa1e2"/>
   </g>
 </svg>

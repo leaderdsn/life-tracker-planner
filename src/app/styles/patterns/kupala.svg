@@ -1,7 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="245" height="180" viewBox="0 0 245 180">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-    <path stroke="#ffce95" opacity=".30" d="M45 51c-11 0-15-7-11-14 1 5 4 6 4 6-1-7 4-14 11-19-2 9 9 12 9 19 0 5-5 8-13 8Zm-8 8 18-7m0 7-18-7"/>
-    <g stroke="#cae9bd" opacity=".28"><circle cx="167" cy="114" r="15"/><path d="M154 106l-5-4m17-3v-6m12 13 6-4m-2 19 6 3m-22 5v6m-12-13-6 3"/></g>
-    <path stroke="#c4e7fd" opacity=".25" d="M82 141q7-5 14 0t14 0m43-95q7-5 14 0t14 0m23 29q7-5 14 0t14 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>kupala</title>
+  <defs>
+    <g id="fire" transform="translate(-48 -38)" stroke="#ffce95" stroke-width="1.5">
+      <path d="M45 51c-11 0-15-7-11-14 1 5 4 6 4 6-1-7 4-14 11-19-2 9 9 12 9 19 0 5-5 8-13 8Zm-8 8 18-7m0 7-18-7"/>
+    </g>
+    <g id="flower" transform="translate(-167 -114)" stroke="#cae9bd" stroke-width="1.5">
+      <circle cx="167" cy="114" r="15"/>
+      <path d="M154 106l-5-4m17-3v-6m12 13 6-4m-2 19 6 3m-22 5v6m-12-13-6 3"/>
+    </g>
+    <g id="wave" stroke="#c4e7fd" stroke-width="1.5">
+      <path d="M-14 0q7-5 14 0t14 0"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#fire" transform="translate(781 221) rotate(-11.16) scale(0.88)" opacity="0.21"/>
+    <use href="#wave" transform="translate(900 779) rotate(-9.62) scale(1.25)" opacity="0.21"/>
+    <use href="#wave" transform="translate(880 137) rotate(-7.17) scale(1.3)" opacity="0.21"/>
+    <use href="#wave" transform="translate(1099 341) rotate(8.09) scale(1.38)" opacity="0.22"/>
+    <use href="#wave" transform="translate(715 745) rotate(-3.9) scale(1.34)" opacity="0.22"/>
+    <use href="#flower" transform="translate(755 358) rotate(144.03) scale(1.05)" opacity="0.25"/>
+    <use href="#wave" transform="translate(1067 817) rotate(1.96) scale(1.21)" opacity="0.2"/>
+    <use href="#fire" transform="translate(594 648) rotate(-5.28) scale(0.91)" opacity="0.33"/>
+    <use href="#wave" transform="translate(576 180) rotate(8.81) scale(0.85)" opacity="0.22"/>
+    <use href="#wave" transform="translate(774 646) rotate(3.08) scale(1.08)" opacity="0.2"/>
+    <use href="#wave" transform="translate(1493 490) rotate(9.55) scale(1.24)" opacity="0.24"/>
+    <use href="#flower" transform="translate(1253 691) rotate(161.76) scale(1.11)" opacity="0.23"/>
+    <use href="#flower" transform="translate(1484 146) rotate(134.8) scale(1.3)" opacity="0.21"/>
+    <use href="#flower" transform="translate(1163 664) rotate(313.65) scale(1.03)" opacity="0.2"/>
+    <use href="#wave" transform="translate(1312 821) rotate(8.67) scale(0.85)" opacity="0.19"/>
+    <use href="#wave" transform="translate(1183 459) rotate(8.67) scale(1.27)" opacity="0.21"/>
+    <use href="#wave" transform="translate(640 690) rotate(-1.45) scale(0.92)" opacity="0.2"/>
+    <use href="#flower" transform="translate(1060 698) rotate(182.53) scale(1.24)" opacity="0.23"/>
+    <use href="#flower" transform="translate(657 592) rotate(317.6) scale(0.76)" opacity="0.22"/>
+    <use href="#wave" transform="translate(765 593) rotate(1.05) scale(1.2)" opacity="0.2"/>
+    <use href="#fire" transform="translate(1389 554) rotate(2.79) scale(1.17)" opacity="0.22"/>
+    <use href="#fire" transform="translate(1262 797) rotate(-1.06) scale(1.09)" opacity="0.29"/>
+    <use href="#wave" transform="translate(1269 897) rotate(2.68) scale(0.98)" opacity="0.24"/>
+    <use href="#wave" transform="translate(1384 785) rotate(7.58) scale(1.4)" opacity="0.2"/>
+    <use href="#wave" transform="translate(1542 828) rotate(0.71) scale(1.03)" opacity="0.17"/>
+    <use href="#flower" transform="translate(428 223) rotate(216.8) scale(1.05)" opacity="0.23"/>
+    <use href="#wave" transform="translate(397 331) rotate(5.78) scale(1.17)" opacity="0.18"/>
+    <use href="#flower" transform="translate(1098 620) rotate(116.3) scale(0.75)" opacity="0.24"/>
+    <use href="#wave" transform="translate(546 734) rotate(8.57) scale(1.28)" opacity="0.22"/>
+    <use href="#wave" transform="translate(412 125) rotate(7.98) scale(1.1)" opacity="0.25"/>
+    <use href="#flower" transform="translate(582 317) rotate(263.41) scale(1.19)" opacity="0.21"/>
+    <use href="#wave" transform="translate(1196 538) rotate(8.2) scale(1.33)" opacity="0.21"/>
+    <use href="#wave" transform="translate(138 908) rotate(-6.18) scale(1.29)" opacity="0.16"/>
+    <use href="#flower" transform="translate(1377 717) rotate(18.33) scale(1.05)" opacity="0.16"/>
+    <use href="#fire" transform="translate(1148 145) rotate(-12.95) scale(1.01)" opacity="0.32"/>
+    <use href="#wave" transform="translate(155 740) rotate(-3.06) scale(1.21)" opacity="0.25"/>
+    <use href="#wave" transform="translate(59 918) rotate(-0.4) scale(1.26)" opacity="0.24"/>
+    <use href="#flower" transform="translate(970 551) rotate(327.87) scale(0.87)" opacity="0.27"/>
+    <use href="#wave" transform="translate(1479 378) rotate(6.1) scale(1.34)" opacity="0.17"/>
+    <use href="#wave" transform="translate(70 583) rotate(-5.82) scale(0.85)" opacity="0.16"/>
+    <use href="#fire" transform="translate(373 780) rotate(10.16) scale(0.81)" opacity="0.32"/>
+    <use href="#flower" transform="translate(300 767) rotate(125.56) scale(1.04)" opacity="0.18"/>
+    <use href="#flower" transform="translate(1256 364) rotate(180.76) scale(0.73)" opacity="0.23"/>
+    <use href="#fire" transform="translate(256 234) rotate(-11.57) scale(1.26)" opacity="0.24"/>
+    <use href="#flower" transform="translate(946 625) rotate(343.13) scale(1.11)" opacity="0.17"/>
+    <use href="#fire" transform="translate(386 466) rotate(11.4) scale(0.83)" opacity="0.26"/>
+    <use href="#fire" transform="translate(907 552) rotate(-10.52) scale(0.93)" opacity="0.27"/>
+    <use href="#fire" transform="translate(1112 190) rotate(12.33) scale(0.77)" opacity="0.25"/>
+    <use href="#wave" transform="translate(842 56) rotate(5.49) scale(1.1)" opacity="0.21"/>
+    <use href="#wave" transform="translate(625 437) rotate(-0.21) scale(1.24)" opacity="0.22"/>
+    <use href="#flower" transform="translate(109 342) rotate(331.4) scale(0.98)" opacity="0.19"/>
+    <use href="#flower" transform="translate(1298 333) rotate(103.41) scale(0.77)" opacity="0.22"/>
+    <use href="#flower" transform="translate(864 854) rotate(270.33) scale(1.24)" opacity="0.2"/>
+    <use href="#fire" transform="translate(808 439) rotate(8.94) scale(1.02)" opacity="0.31"/>
+    <use href="#flower" transform="translate(98 254) rotate(279.01) scale(1.13)" opacity="0.22"/>
+    <use href="#fire" transform="translate(118 778) rotate(13.97) scale(0.94)" opacity="0.3"/>
+    <use href="#wave" transform="translate(1502 803) rotate(1.32) scale(1.05)" opacity="0.19"/>
+    <use href="#wave" transform="translate(1404 430) rotate(-9.36) scale(1.24)" opacity="0.21"/>
+    <use href="#wave" transform="translate(500 187) rotate(-6.15) scale(1.33)" opacity="0.22"/>
+    <use href="#flower" transform="translate(366 641) rotate(64.29) scale(0.91)" opacity="0.2"/>
+    <use href="#flower" transform="translate(1038 495) rotate(43.44) scale(0.96)" opacity="0.25"/>
+    <use href="#flower" transform="translate(1144 404) rotate(102.47) scale(0.96)" opacity="0.25"/>
+    <use href="#fire" transform="translate(234 626) rotate(13.76) scale(1.19)" opacity="0.2"/>
+    <use href="#flower" transform="translate(226 488) rotate(268.35) scale(0.81)" opacity="0.28"/>
+    <use href="#wave" transform="translate(508 664) rotate(9.82) scale(0.87)" opacity="0.19"/>
+    <use href="#wave" transform="translate(315 306) rotate(-0.05) scale(0.88)" opacity="0.25"/>
+    <use href="#wave" transform="translate(782 935) rotate(8.98) scale(0.84)" opacity="0.19"/>
+    <use href="#flower" transform="translate(514 285) rotate(9.34) scale(0.8)" opacity="0.2"/>
+    <use href="#flower" transform="translate(69 396) rotate(190.52) scale(1.1)" opacity="0.21"/>
+    <use href="#wave" transform="translate(734 914) rotate(-8.57) scale(1.01)" opacity="0.2"/>
+    <use href="#wave" transform="translate(830 246) rotate(5.35) scale(1.08)" opacity="0.16"/>
+    <use href="#fire" transform="translate(972 708) rotate(-14.4) scale(1.07)" opacity="0.2"/>
+    <use href="#wave" transform="translate(876 270) rotate(2.6) scale(1.29)" opacity="0.19"/>
+    <use href="#fire" transform="translate(980 928) rotate(2.09) scale(0.86)" opacity="0.29"/>
+    <use href="#wave" transform="translate(570 810) rotate(9.32) scale(1.21)" opacity="0.22"/>
+    <use href="#fire" transform="translate(1019 332) rotate(-10.68) scale(1.24)" opacity="0.28"/>
+    <use href="#wave" transform="translate(867 465) rotate(5.13) scale(1.26)" opacity="0.19"/>
+    <use href="#wave" transform="translate(253 541) rotate(4.15) scale(1.36)" opacity="0.22"/>
+    <use href="#flower" transform="translate(1290 257) rotate(37.82) scale(0.95)" opacity="0.18"/>
+    <use href="#fire" transform="translate(662 828) rotate(-10.75) scale(1.2)" opacity="0.32"/>
+    <use href="#fire" transform="translate(869 672) rotate(-2.37) scale(1.31)" opacity="0.27"/>
+    <use href="#wave" transform="translate(625 894) rotate(-4.75) scale(1.2)" opacity="0.18"/>
+    <use href="#wave" transform="translate(443 83) rotate(-8.72) scale(0.92)" opacity="0.21"/>
+    <use href="#wave" transform="translate(1050 72) rotate(-7.86) scale(1.28)" opacity="0.24"/>
+    <use href="#flower" transform="translate(332 106) rotate(170.25) scale(0.96)" opacity="0.27"/>
+    <use href="#wave" transform="translate(923 200) rotate(9.26) scale(1.08)" opacity="0.16"/>
+    <use href="#wave" transform="translate(114 108) rotate(9.65) scale(1.06)" opacity="0.24"/>
+    <use href="#wave" transform="translate(1502 926) rotate(1.31) scale(0.92)" opacity="0.25"/>
+    <use href="#fire" transform="translate(1365 294) rotate(6.14) scale(1.12)" opacity="0.26"/>
+    <use href="#fire" transform="translate(1548 188) rotate(-3.22) scale(0.92)" opacity="0.21"/>
+    <use href="#wave" transform="translate(1255 64) rotate(-4.78) scale(0.95)" opacity="0.15"/>
+    <use href="#flower" transform="translate(1266 479) rotate(194.79) scale(1.12)" opacity="0.17"/>
+    <use href="#wave" transform="translate(350 537) rotate(-4.5) scale(1.31)" opacity="0.22"/>
+    <use href="#wave" transform="translate(1045 917) rotate(1.58) scale(1.24)" opacity="0.17"/>
+    <use href="#flower" transform="translate(535 99) rotate(220.97) scale(1.22)" opacity="0.25"/>
+    <use href="#wave" transform="translate(61 456) rotate(-2.17) scale(0.89)" opacity="0.2"/>
+    <use href="#wave" transform="translate(362 380) rotate(-4.63) scale(1)" opacity="0.21"/>
+    <use href="#wave" transform="translate(1272 402) rotate(-8.14) scale(1.13)" opacity="0.15"/>
+    <use href="#flower" transform="translate(1118 485) rotate(216.44) scale(1.27)" opacity="0.21"/>
+    <use href="#flower" transform="translate(915 352) rotate(19.81) scale(1.22)" opacity="0.27"/>
+    <use href="#wave" transform="translate(1045 627) rotate(-4.39) scale(1.37)" opacity="0.19"/>
+    <use href="#wave" transform="translate(1316 368) rotate(-1.75) scale(0.98)" opacity="0.16"/>
+    <use href="#wave" transform="translate(135 193) rotate(-6.28) scale(1.09)" opacity="0.24"/>
+    <use href="#wave" transform="translate(441 925) rotate(-4.16) scale(1.21)" opacity="0.2"/>
+    <use href="#fire" transform="translate(729 302) rotate(8.11) scale(0.89)" opacity="0.23"/>
+    <use href="#flower" transform="translate(651 196) rotate(86.67) scale(1.19)" opacity="0.23"/>
+    <use href="#wave" transform="translate(1154 222) rotate(-6.3) scale(1.3)" opacity="0.25"/>
+    <use href="#wave" transform="translate(634 749) rotate(-0.38) scale(1.22)" opacity="0.17"/>
+    <use href="#fire" transform="translate(731 214) rotate(8.01) scale(0.86)" opacity="0.25"/>
+    <use href="#fire" transform="translate(1165 751) rotate(11.93) scale(1.18)" opacity="0.29"/>
+    <use href="#wave" transform="translate(791 135) rotate(-5.82) scale(1.14)" opacity="0.2"/>
+    <use href="#flower" transform="translate(210 95) rotate(169.15) scale(1.3)" opacity="0.18"/>
+    <use href="#flower" transform="translate(177 626) rotate(17.44) scale(1.07)" opacity="0.26"/>
+    <use href="#fire" transform="translate(923 510) rotate(13.54) scale(0.78)" opacity="0.32"/>
+    <use href="#wave" transform="translate(1321 781) rotate(8.64) scale(1.16)" opacity="0.22"/>
+    <use href="#flower" transform="translate(1299 150) rotate(66.33) scale(0.79)" opacity="0.19"/>
+    <use href="#wave" transform="translate(1146 888) rotate(3.63) scale(0.85)" opacity="0.17"/>
+    <use href="#wave" transform="translate(298 181) rotate(-8.99) scale(1.37)" opacity="0.23"/>
+    <use href="#wave" transform="translate(302 705) rotate(-0.25) scale(0.92)" opacity="0.2"/>
+    <use href="#wave" transform="translate(368 238) rotate(-3.67) scale(0.94)" opacity="0.18"/>
   </g>
 </svg>
