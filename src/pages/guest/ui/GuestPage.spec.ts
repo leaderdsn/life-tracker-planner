@@ -59,17 +59,22 @@ afterEach(() => {
 })
 
 describe('GuestPage mute toggle', () => {
-  it('toggles and persists the guest-screen mute', async () => {
+  it('does not mute when no PIN has been configured', async () => {
     const wrapper = mountGuest()
-    const button = wrapper.get(`[aria-label="${OFF}"]`)
-    expect(button.attributes('aria-pressed')).toBe('false')
-    await button.trigger('click')
-    expect(wrapper.get(`[aria-label="${ON}"]`).attributes('aria-pressed')).toBe('true')
-    expect(useDeviceStore().muted).toBe(true)
-    expect(JSON.parse(localStorage.getItem(DEVICE_STORAGE_KEY) ?? '{}').muted).toBe(true)
-    await wrapper.get(`[aria-label="${ON}"]`).trigger('click')
-    expect(wrapper.get(`[aria-label="${OFF}"]`).attributes('aria-pressed')).toBe('false')
+    await wrapper.get(`[aria-label="${OFF}"]`).trigger('click')
     expect(useDeviceStore().muted).toBe(false)
+    expect(wrapper.get('.app-dialog-stub').text()).toContain('сначала задайте PIN')
+    expect(wrapper.find('.pin-keypad').exists()).toBe(false)
+  })
+
+  it('uses the administrator PIN as a fallback in local mode', async () => {
+    useScheduleStore().updateSettings({ adminPinHash: await hashPin('4321') })
+    const wrapper = mountGuest()
+    await wrapper.get(`[aria-label="${OFF}"]`).trigger('click')
+    expect(wrapper.get('.app-dialog-stub').text()).toContain('Введите PIN администратора')
+    expect(useDeviceStore().muted).toBe(false)
+    await enterPin(wrapper, '4321')
+    await vi.waitFor(() => expect(useDeviceStore().muted).toBe(true))
   })
 
   it.each(['guest', 'participant'] as const)('is hidden for a non-admin device (%s)', (role) => {
@@ -90,6 +95,7 @@ describe('GuestPage mute toggle', () => {
     await enterPin(wrapper, '1234')
     await flushPromises()
     await vi.waitFor(() => expect(useDeviceStore().muted).toBe(true))
+    expect(JSON.parse(localStorage.getItem(DEVICE_STORAGE_KEY) ?? '{}').muted).toBe(true)
     expect(wrapper.find('.app-dialog-stub').exists()).toBe(false)
   })
 

@@ -1,19 +1,30 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 
+import { ACCESS_BADGES, AccessBadgeIcon } from '@/entities/room'
+import type { ParticipantAccessBadge } from '@/entities/room'
 import { resizeAvatar } from '@/entities/schedule'
 import { Avatar } from '@/shared/ui'
 
-defineProps<{
+const props = defineProps<{
   name: string
   color: string
   avatar?: string
+  profileRole?: 'admin' | 'coadmin' | 'participant'
+  permissions?: ParticipantAccessBadge[]
 }>()
 
 const emit = defineEmits<{
   change: [dataUrl: string]
   remove: []
 }>()
+
+const roleLabel = computed(() => {
+  const role = props.profileRole
+  if (!role) return ''
+  return role === 'participant' ? 'Участник' : ACCESS_BADGES[role].label
+})
+const roleBadge = computed(() => props.profileRole === 'admin' || props.profileRole === 'coadmin' ? props.profileRole : null)
 
 const inputId = useId()
 const input = ref<HTMLInputElement | null>(null)
@@ -39,8 +50,24 @@ async function onPick(event: Event) {
 
 <template>
   <div class="avatar-picker">
-    <Avatar :name="name" :color="color" :src="avatar" size="xl" />
+    <div class="avatar-picker__portrait">
+      <Avatar :name="name" :color="color" :src="avatar" size="xl" />
+      <div v-if="roleBadge" class="avatar-picker__badge avatar-picker__badge--role">
+        <AccessBadgeIcon :badge="roleBadge" :title="undefined" tabindex="0" />
+        <span class="avatar-picker__tooltip" aria-hidden="true">{{ roleLabel }}</span>
+      </div>
+      <div
+        v-for="(permission, index) in permissions"
+        :key="permission"
+        class="avatar-picker__badge"
+        :class="`avatar-picker__badge--${index}`"
+      >
+        <AccessBadgeIcon :badge="permission" :title="undefined" tabindex="0" />
+        <span class="avatar-picker__tooltip" aria-hidden="true">{{ ACCESS_BADGES[permission].label }}</span>
+      </div>
+    </div>
     <div class="avatar-picker__actions">
+      <p v-if="roleLabel" class="avatar-picker__role">Роль: <strong>{{ roleLabel }}</strong></p>
       <input
         :id="inputId"
         ref="input"

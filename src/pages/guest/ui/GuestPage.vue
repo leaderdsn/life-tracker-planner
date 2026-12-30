@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
 import { GuestExit, PinKeypad } from '@/features/guest-exit'
-import { registerGuestScreen, ROUTE_NAMES } from '@/shared/config'
+import { env, registerGuestScreen, ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 import { GuestBoard } from '@/widgets/guest-board'
 
@@ -21,6 +21,10 @@ const muteKeypad = useTemplateRef<{ clear: () => void }>('muteKeypad')
 const muteDialogOpen = ref(false)
 const muteError = ref('')
 const muteBusy = ref(false)
+const mutePinHash = computed(() => store.settings.guestPinHash ?? (env.firebase ? null : store.settings.adminPinHash))
+const mutePinHint = computed(() => store.settings.guestPinHash
+  ? 'Введите PIN гостевого экрана, чтобы отключить звук.'
+  : 'Введите PIN администратора, чтобы отключить звук.')
 const MOTION_KEY = 'life-tracker:guest-alarm-motion'
 const alarmMotion = ref(false)
 const motionLabel = computed(() => (alarmMotion.value ? 'Отключить анимацию' : 'Включить анимацию'))
@@ -32,7 +36,8 @@ function toggleAlarmMotion() {
 }
 
 function requestMuteToggle() {
-  if (device.muted || !store.settings.guestPinHash) {
+  if (!isAdmin.value) return
+  if (device.muted) {
     device.toggleMuted()
     return
   }
@@ -41,17 +46,23 @@ function requestMuteToggle() {
 }
 
 async function submitMutePin(pin: string) {
-  if (muteBusy.value) return
+  const hash = mutePinHash.value
+  if (!hash || !isAdmin.value || muteBusy.value || !muteDialogOpen.value) return
+  const household = device.householdId
   muteBusy.value = true
   muteError.value = ''
   try {
-    const hash = store.settings.guestPinHash
-    if (hash && await verifyPin(pin, hash)) {
-      device.toggleMuted()
+    const verified = await verifyPin(pin, hash)
+    if (!isAdmin.value || device.householdId !== household || mutePinHash.value !== hash || !muteDialogOpen.value) return
+    if (verified) {
+      if (!device.muted) device.toggleMuted()
       muteDialogOpen.value = false
       return
     }
     muteError.value = 'Неверный PIN'
+    muteKeypad.value?.clear()
+  } catch {
+    muteError.value = 'Не удалось проверить PIN. Попробуйте ещё раз.'
     muteKeypad.value?.clear()
   } finally {
     muteBusy.value = false
@@ -136,8 +147,10 @@ watch(muteDialogOpen, (open) => {
 
     <AppDialog v-model:visible="muteDialogOpen" header="Отключение звука" :busy="muteBusy">
       <div class="guest-page__mute-dialog">
-        <p class="guest-page__mute-hint">Введите PIN гостевого экрана, чтобы отключить звук.</p>
+        <p v-if="mutePinHash" class="guest-page__mute-hint">{{ mutePinHint }}</p>
+        <p v-else class="guest-page__mute-hint">Чтобы отключать звук, сначала задайте PIN в разделе «Настройки → Гостевой экран».</p>
         <PinKeypad
+          v-if="mutePinHash"
           ref="muteKeypad"
           :keyboard="false"
           :error="muteError"

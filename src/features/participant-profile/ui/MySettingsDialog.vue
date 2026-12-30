@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { ACCESS_BADGES, AccessBadgeIcon, participantAccessBadges, roomError, useRoomStore } from '@/entities/room'
+import { participantAccessBadges, roomError, useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
@@ -53,18 +53,11 @@ async function leave() {
           :name="me.name"
           :color="me.color"
           :avatar="me.avatar"
+          profile-role="participant"
+          :permissions="permissions"
           @change="store.updateOwnProfile(me.id, { avatar: $event })"
           @remove="store.updateOwnProfile(me.id, { avatar: undefined })"
         />
-      </section>
-      <section v-if="permissions.length" aria-labelledby="my-permissions">
-        <h3 id="my-permissions" class="my-settings__title">Права участника</h3>
-        <ul class="my-settings__permissions">
-          <li v-for="permission in permissions" :key="permission">
-            <AccessBadgeIcon :badge="permission" aria-hidden="true" />
-            <span>{{ ACCESS_BADGES[permission].label }}</span>
-          </li>
-        </ul>
       </section>
     </div>
     <Button class="my-settings__leave" label="Выйти" icon="pi pi-sign-out" severity="secondary" @click="leave" />
@@ -75,15 +68,4 @@ async function leave() {
 <style lang="sass" scoped>
 @use './MySettingsDialog'
 
-.my-settings__permissions
-  display: grid
-  gap: .5rem
-  margin: 0
-  padding: 0
-  list-style: none
-
-  li
-    display: flex
-    align-items: center
-    gap: .5rem
 </style>

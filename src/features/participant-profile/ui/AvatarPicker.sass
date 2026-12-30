@@ -7,6 +7,68 @@
   gap: ds.$space-4
   min-width: 0
 
+  &__portrait
+    position: relative
+    display: inline-flex
+    flex: none
+    margin-inline: .5rem
+
+  &__badge
+    position: absolute
+    display: flex
+    right: 0
+    transform: translateX(25%)
+
+    &--0
+      top: 0
+
+    &--1
+      top: 50%
+      transform: translate(25%, -50%)
+
+    &--2
+      bottom: 0
+
+    &--role
+      right: auto
+      left: 0
+      bottom: 0
+      transform: none
+
+    &:not(&--role)
+      --access-badge-background: #dce8fa
+      --access-badge-ink: #23395a
+
+    :deep(.access-badge)
+      width: 1.25rem
+      height: 1.25rem
+      box-shadow: 0 0 0 2px var(--app-surface)
+
+    &:hover,
+    &:focus-within
+      z-index: 1
+
+      .avatar-picker__tooltip
+        visibility: visible
+
+  &__tooltip
+    position: absolute
+    inset: auto auto calc(100% + .35rem) 0
+    width: max-content
+    max-width: min(11rem, 45vw)
+    padding: .3rem .5rem
+    border: 1px solid var(--app-border)
+    border-radius: .4rem
+    background: var(--app-surface)
+    color: var(--app-ink)
+    box-shadow: 0 2px 6px rgb(0 0 0 / 22%)
+    font-size: ds.$font-size-xs
+    pointer-events: none
+    visibility: hidden
+
+  &__role
+    margin: 0
+
   &__actions
     display: flex
     flex-direction: column

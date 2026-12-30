@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import { useRoomStore } from '@/entities/room'
+import type { ParticipantAccessBadge } from '@/entities/room'
 import { ColorSwatches, hashParticipantPin, useDeviceStore, useScheduleStore } from '@/entities/schedule'
 import { AppDialog } from '@/shared/ui'
 import { isBirthDate, parseIsoDate, toIsoDate } from '@/shared/lib'
@@ -16,6 +17,8 @@ const props = defineProps<{
 }>()
 
 const visible = defineModel<boolean>('visible', { required: true })
+const profileAccess = ref<{ role: 'admin' | 'coadmin' | 'participant'; permissions: ParticipantAccessBadge[] } | null>(null)
+watch([visible, () => props.participantId], () => { profileAccess.value = null }, { flush: 'sync' })
 
 const PIN_PATTERN = /^\d{4,6}$/
 
@@ -90,6 +93,8 @@ function removePin() {
           :name="participant.name"
           :color="participant.color"
           :avatar="participant.avatar"
+          :profile-role="profileAccess?.role ?? 'participant'"
+          :permissions="profileAccess?.permissions"
           @change="store.updateOwnProfile(participant.id, { avatar: $event })"
           @remove="store.updateOwnProfile(participant.id, { avatar: undefined })"
         />
@@ -132,7 +137,7 @@ function removePin() {
 
       <template v-if="rooms.enabled && visible">
         <ParticipantAccess :participant-id="participant.id" />
-        <ParticipantPermissions :participant-id="participant.id" />
+        <ParticipantPermissions :key="participant.id" :participant-id="participant.id" @access-change="profileAccess = $event" />
       </template>
       <section v-else-if="!rooms.enabled" aria-labelledby="ep-pin">
         <h3 id="ep-pin" class="edit-participant__title">PIN для входа</h3>

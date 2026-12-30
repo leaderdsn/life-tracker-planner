@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { AccessBadgeIcon, roomError, useRoomStore } from '@/entities/room'
+import { participantAccessBadges, roomError, useRoomStore } from '@/entities/room'
+import type { ParticipantAccessBadge } from '@/entities/room'
 import { useScheduleStore } from '@/entities/schedule'
+import { databaseKey } from '@/shared/lib'
 
 const props = defineProps<{ participantId: string }>()
+const emit = defineEmits<{
+  'access-change': [access: { role: 'admin' | 'coadmin' | 'participant'; permissions: ParticipantAccessBadge[] }]
+}>()
 const rooms = useRoomStore()
 const schedule = useScheduleStore()
 const allowed = ref(false)
@@ -46,6 +51,15 @@ watch(() => [props.participantId, rooms.session] as const, ([id, session], _, cl
   cleanup(() => { stop(); stopManagement(); stopAdmin?.() })
 }, { immediate: true })
 
+watch(() => {
+  const session = rooms.session
+  const isDelegatedProfile = session?.role === 'admin' && !session.owner && session.participantKey === databaseKey(props.participantId)
+  return {
+    role: isOwnerProfile.value ? 'admin' : (emailLoaded.value && grantedEmail.value.trim()) || isDelegatedProfile ? 'coadmin' : 'participant',
+    permissions: isOwnerProfile.value ? [] : participantAccessBadges(loaded.value && allowed.value, management.value),
+  } as const
+}, (access) => emit('access-change', access), { immediate: true })
+
 async function act(action: () => Promise<void>) {
   if (busy.value) return
   busy.value = true
@@ -85,7 +99,6 @@ function linkOwnerProfile() {
     <p v-if="isOwnerProfile">Полные права владельца комнаты</p>
     <template v-else-if="!permissionsLocked">
       <div v-if="loaded" class="participant-permissions__row">
-        <AccessBadgeIcon v-if="allowed" badge="edit" />
         <label for="participant-event-edit">Редактировать назначенные занятия</label>
         <ToggleSwitch
           input-id="participant-event-edit"
@@ -96,12 +109,10 @@ function linkOwnerProfile() {
       </div>
       <p class="participant-permissions__hint">Редактирование не даёт прав на создание, удаление и изменение состава участников.</p>
       <div v-if="managementLoaded" class="participant-permissions__row">
-        <AccessBadgeIcon v-if="management !== null" badge="own" />
         <label for="participant-event-own">Создавать и удалять свои занятия</label>
         <ToggleSwitch input-id="participant-event-own" :model-value="management !== null" :disabled="busy" @update:model-value="toggleOwn" />
       </div>
       <div v-if="managementLoaded && management !== null" class="participant-permissions__row">
-        <AccessBadgeIcon v-if="management === 'own-and-leave'" badge="leave" />
         <label for="participant-event-leave">Исключать себя из общих занятий</label>
         <ToggleSwitch
           input-id="participant-event-leave"
