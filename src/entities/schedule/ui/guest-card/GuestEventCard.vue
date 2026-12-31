@@ -35,9 +35,9 @@ const emit = defineEmits<{
   dismiss: [effect?: DismissEffect]
 }>()
 
-const hintStyle = computed(() => {
+const ringingStyle = computed(() => {
   const color = props.participantColor ?? (props.participants.length === 1 ? props.participants[0]?.color : undefined)
-  return color ? { '--aero-color': color, '--hint-ink': readableInk(color) } : undefined
+  return color ? { '--ringing-color': color, '--hint-ink': readableInk(color) } : undefined
 })
 
 const whoStyle = computed(() => ({
@@ -105,7 +105,7 @@ function onClick(event: MouseEvent) {
       'is-past': status === 'past',
     }"
     :data-effect="effect"
-    :style="effect === 'shot' ? impactPosition : undefined"
+    :style="[ringing ? ringingStyle : undefined, effect === 'shot' ? impactPosition : undefined]"
     :type="ringing ? 'button' : undefined"
     :aria-live="ringing ? 'assertive' : undefined"
     @click="onClick"
@@ -145,7 +145,7 @@ function onClick(event: MouseEvent) {
       </span>
       <span v-else-if="tag && !ringing" class="guest-card__tag">{{ tag }}</span>
     </span>
-    <span v-if="ringing" class="guest-card__hint" :style="hintStyle">
+    <span v-if="ringing" class="guest-card__hint">
       <i class="pi pi-bell guest-card__bell" aria-hidden="true" />
       <span>Нажмите, чтобы отключить</span>
     </span>

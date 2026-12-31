@@ -16,14 +16,14 @@ function mountCard(props: { effect?: Participant['dismissEffect']; status?: Even
 describe('GuestEventCard', () => {
   it('updates the ringing hint with the profile color and contrasting ink', async () => {
     const wrapper = mountCard({ ringing: true })
-    const hint = wrapper.get<HTMLElement>('.guest-card__hint').element.style
-    expect(hint.getPropertyValue('--aero-color')).toBe(participant.color)
+    const hint = wrapper.get<HTMLElement>('.guest-card').element.style
+    expect(hint.getPropertyValue('--ringing-color')).toBe(participant.color)
     expect(hint.getPropertyValue('--hint-ink')).toBe('#1f2937')
     await wrapper.setProps({
       participants: [participant, { ...participant, id: 'b', color: '#10203a' }],
       participantColor: '#10203a',
     })
-    expect(hint.getPropertyValue('--aero-color')).toBe('#10203a')
+    expect(hint.getPropertyValue('--ringing-color')).toBe('#10203a')
     expect(hint.getPropertyValue('--hint-ink')).toBe('#ffffff')
   })
 

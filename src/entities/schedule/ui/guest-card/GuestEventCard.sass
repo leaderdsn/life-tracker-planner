@@ -130,9 +130,7 @@
     clip-path: inset(50%)
 
   &__hint
-    --aero-color: linear-gradient(110deg, #71354c, #482133)
-    @supports (color: color-mix(in srgb, white, black))
-      --aero-color: linear-gradient(110deg, color-mix(in srgb, var(--app-now) 44%, #241523), color-mix(in srgb, var(--app-now) 23%, #241523))
+    --aero-color: var(--ringing-color)
     +ds.aero-color-surface
     display: flex
     align-items: center
@@ -158,7 +156,7 @@
     inset: 0
     z-index: 1
     border-radius: inherit
-    box-shadow: inset 0 0 0 2px var(--app-now), inset 0 0 1em var(--app-now)
+    box-shadow: inset 0 0 0 2px var(--ringing-color), inset 0 0 1em var(--ringing-color)
     opacity: 0
     pointer-events: none
     animation: guest-card-pulse 1.4s ease-in-out infinite
@@ -186,12 +184,15 @@
       text-decoration-thickness: 2px
 
   &.is-ringing
+    --ringing-color: var(--app-now)
     min-height: 5em
     overflow: hidden
     border-width: 0.12em
-    border-color: var(--app-now)
+    border-color: var(--ringing-color)
+    box-shadow: var(--app-card-shadow)
     @supports (color: color-mix(in srgb, black, white))
-      border-color: color-mix(in srgb, var(--app-now) 55%, transparent)
+      border-color: color-mix(in srgb, var(--ringing-color) 55%, transparent)
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ringing-color) 22%, transparent), var(--app-card-shadow)
     cursor: pointer
 
     .guest-card__title
