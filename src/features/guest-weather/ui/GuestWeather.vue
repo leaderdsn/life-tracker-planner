@@ -107,6 +107,7 @@ watch(() => settings.places, (places, _, cleanUp) => {
     padding: .45em .7em
     border-radius: .8em
     +ds.theme-surface
+    color: inherit
 
   &__reading, &__details
     display: flex
