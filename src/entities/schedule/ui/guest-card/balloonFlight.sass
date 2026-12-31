@@ -1,21 +1,22 @@
-@keyframes flutter-latex
-  0%, 100%
-    border-radius: 50% 49% 46% 45% / 44% 43% 58% 59%
-  46%
-    border-radius: 45% 55% 36% 63% / 38% 49% 52% 64%
-  78%
-    border-radius: 54% 46% 65% 35% / 51% 42% 60% 49%
+@keyframes soften-latex
+  0%, 12%
+    border-radius: 52% 48% 46% 44% / 41% 42% 60% 61%
+  42%
+    border-radius: 56% 44% 32% 65% / 35% 48% 51% 62%
+  72%
+    border-radius: 62% 38% 58% 42% / 32% 28% 71% 64%
+  100%
+    border-radius: 68% 32% 61% 39% / 20% 39% 57% 51%
 
 .guest-balloon-flight
   position: fixed
   z-index: 9999
   top: 0
   left: 0
-  offset-anchor: center
-  offset-rotate: 0deg
   pointer-events: none
   user-select: none
   .guest-balloon-flight__body
+    position: relative
     box-sizing: border-box
     width: 100%
     height: 100%
@@ -29,17 +30,38 @@
     border-radius: 50% 49% 46% 45% / 44% 43% 58% 59%
     background-color: var(--latex)
     background-image: radial-gradient(ellipse at 29% 21%, #ffffff73, transparent 17%), radial-gradient(ellipse at 70% 82%, #00000028, transparent 48%), var(--gloss)
-    animation: flutter-latex .33s ease-in-out infinite
+    animation: soften-latex var(--flight-time) linear both
+    span
+      animation: balloon-label var(--flight-time) both
     backdrop-filter: var(--backdrop)
     box-shadow: inset 1px 2px 3px #ffffff59, inset -3px -6px 12px #00000038, 0 3px 8px #0000001c
-  &::after
-    content: ''
+    &::after
+      content: ''
+      position: absolute
+      inset: 20% 5% 0
+      background: conic-gradient(from -27deg at 47% 102%, transparent 2deg, #0003 8deg, #fff5 10deg, transparent 13deg 25deg, #0003 29deg, #fff4 32deg, transparent 36deg), radial-gradient(ellipse at 30% 64%, transparent 42%, #0002 47%, #fff3 49%, transparent 55%)
+      animation: latex-creases var(--flight-time) ease-in both
+  .guest-balloon-flight__neck
     position: absolute
     left: 45%
-    top: 98%
+    top: 95%
     width: 11%
-    height: 12%
+    height: 19%
+    border-bottom: 3px solid currentColor
+    transform-origin: 50% 0
     background-color: var(--latex)
     backdrop-filter: var(--backdrop)
     box-shadow: inset 2px 0 3px #ffffff50, inset -3px 0 4px #00000045
-    clip-path: polygon(32% 0, 68% 0, 60% 32%, 100% 93%, 56% 100%, 0 90%, 40% 32%)
+    clip-path: polygon(17% 0, 81% 0, 60% 46%, 72% 83%, 98% 90%, 93% 100%, 4% 100%, 2% 91%, 30% 84%, 39% 46%)
+
+@keyframes balloon-label
+  0%, 20%
+    opacity: 1
+  58%, 100%
+    opacity: 0
+
+@keyframes latex-creases
+  0%, 27%
+    opacity: 0
+  100%
+    opacity: .8

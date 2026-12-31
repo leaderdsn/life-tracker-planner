@@ -273,12 +273,18 @@ function notesFor(sound: PlaybackSound): Note[] {
     ]
   }
   if (sound === 'deflate') {
-    // A sliding rubber squeak with fluttering pulses as the air runs out.
-    const flutter = Array.from({ length: 32 }, (_, i): Note => ({
-      freq: 920 - i * 20 + Math.sin(i * 0.8) * 90, to: 610 - i * 15,
-      at: i * (0.048 + i * 0.0009), length: 0.12, attack: 0.012, type: 'sawtooth', gain: 0.082 - i * 0.0023,
+    // The lip chatters in short bursts, then the remaining air escapes quietly.
+    const flutter = Array.from({ length: 25 }, (_, i): Note => ({
+      freq: 520 - i * 11 + Math.sin(i * .83) * 64, to: 310 - i * 7,
+      at: i * (.034 + i * .0017), length: .063 + i * .0015, attack: .009,
+      type: 'triangle', gain: (.1 - i * .0035) * (.8 + .2 * Math.cos(i * .8)),
     }))
-    return [...flutter, { freq: 2300, to: 680, at: 0, length: 2.45, noise: 'bandpass', attack: .08, gain: .16 }]
+    return [
+      ...flutter,
+      { freq: 3100, to: 900, at: 0, length: .78, noise: 'bandpass', attack: .018, gain: .30 },
+      { freq: 1650, to: 560, at: .34, length: 1.53, noise: 'bandpass', attack: .13, gain: .15 },
+      { freq: 900, to: 470, at: 1.62, length: .68, noise: 'bandpass', attack: .07, gain: .06 },
+    ]
   }
   return sound === 'birthday' ? birthdayNotes() : (SOUND_GENERATORS[sound] ?? SOUND_GENERATORS.chime)()
 }
