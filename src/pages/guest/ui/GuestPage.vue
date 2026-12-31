@@ -26,14 +26,17 @@ function closeMusic() {
   musicOpen.value = false
   musicLoaded.value = false
 }
-watch([roomId, musicUrl], closeMusic)
 function toggleMusic() {
-  musicOpen.value = !musicOpen.value
-  if (musicOpen.value) musicLoaded.value = true
+  if (musicLoaded.value) {
+    musicOpen.value = !musicOpen.value
+  } else if (musicUrl.value) {
+    pinError.value = ''
+    pinAction.value = 'music'
+  }
 }
 const isAdmin = computed(() => device.role === 'admin')
 const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
-type PinAction = 'mute' | 'fullscreen'
+type PinAction = 'mute' | 'fullscreen' | 'music'
 const pinKeypad = useTemplateRef<{ clear: () => void }>('pinKeypad')
 const pinAction = ref<PinAction | null>(null)
 const pinError = ref('')
@@ -45,9 +48,19 @@ const pinDialogOpen = computed({
     if (!open && !pinBusy.value) pinAction.value = null
   },
 })
-const pinDialogHeader = computed(() => (pinAction.value === 'fullscreen' ? 'Выход из полноэкранного режима' : 'Отключение звука'))
+watch([roomId, musicUrl], () => {
+  closeMusic()
+  if (pinAction.value === 'music') pinAction.value = null
+})
+const pinPrompts = {
+  fullscreen: { header: 'Выход из полноэкранного режима', goal: 'выйти из полноэкранного режима' },
+  mute: { header: 'Отключение звука', goal: 'отключить звук' },
+  music: { header: 'Включение музыки', goal: 'включить музыку' },
+}
+const pinDialogHeader = computed(() => pinAction.value ? pinPrompts[pinAction.value].header : '')
 const pinDialogHint = computed(() => {
-  const goal = pinAction.value === 'fullscreen' ? 'выйти из полноэкранного режима' : 'отключить звук'
+  if (!pinAction.value) return ''
+  const { goal } = pinPrompts[pinAction.value]
   if (!pinHash.value) return `Чтобы ${goal}, сначала задайте PIN в разделе «Настройки → Гостевой экран».`
   return store.settings.guestPinHash
     ? `Введите PIN гостевого экрана, чтобы ${goal}.`
@@ -96,6 +109,11 @@ async function submitPin(pin: string) {
       pinAction.value = null
       if (action === 'mute') {
         if (!device.muted) device.toggleMuted()
+      } else if (action === 'music') {
+        if (musicUrl.value) {
+          musicLoaded.value = true
+          musicOpen.value = true
+        }
       } else if (document.fullscreenElement) {
         await toggleFullscreen()
       }
