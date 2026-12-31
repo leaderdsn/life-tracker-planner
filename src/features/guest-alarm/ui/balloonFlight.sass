@@ -1,3 +1,11 @@
+@keyframes flutter-latex
+  0%, 100%
+    border-radius: 50% 49% 46% 45% / 44% 43% 58% 59%
+  46%
+    border-radius: 45% 55% 36% 63% / 38% 49% 52% 64%
+  78%
+    border-radius: 54% 46% 65% 35% / 51% 42% 60% 49%
+
 .guest-balloon-flight
   position: fixed
   z-index: 9999
@@ -21,6 +29,7 @@
     border-radius: 50% 49% 46% 45% / 44% 43% 58% 59%
     background-color: var(--latex)
     background-image: radial-gradient(ellipse at 29% 21%, #ffffff73, transparent 17%), radial-gradient(ellipse at 70% 82%, #00000028, transparent 48%), var(--gloss)
+    animation: flutter-latex .33s ease-in-out infinite
     backdrop-filter: var(--backdrop)
     box-shadow: inset 1px 2px 3px #ffffff59, inset -3px -6px 12px #00000038, 0 3px 8px #0000001c
   &::after

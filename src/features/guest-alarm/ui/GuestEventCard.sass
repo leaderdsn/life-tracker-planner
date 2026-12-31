@@ -288,6 +288,21 @@
   border-inline-end: .3em dotted var(--app-card-muted)
   mask: radial-gradient(circle at right center, transparent 3px, black 3.5px) right top / 100% 9px repeat-y
 
+.guest-card[data-effect=shot].is-reacting.is-seen .guest-card__hole
+  position: absolute
+  left: clamp(.5em, var(--impact-x, 92%), calc(100% - .5em))
+  top: clamp(.5em, var(--impact-y, 50%), calc(100% - .5em))
+  translate: -50% -50%
+
+@media (prefers-reduced-motion: no-preference)
+  .guest-card.is-reacting .guest-card__stamp
+    animation: stamp-arrives .46s step-end both
+  @keyframes stamp-arrives
+    from
+      opacity: 0
+    to
+      opacity: 1
+
 .guest-card.is-flying
   visibility: hidden
 
@@ -308,7 +323,11 @@
     14%
       opacity: 1
       fill-opacity: .38
-    45%
-      transform: translate(var(--slide, 5px), 3px) rotate(var(--turn, 3deg))
+    38%
+      transform: perspective(200px) translate(var(--slide, 5px), 5px) rotateY(18deg) rotate(var(--turn, 3deg))
+      fill-opacity: .28
+    75%
+      transform: translate(1px, -1px) rotate(-1deg)
+      fill-opacity: .12
     100%
       transform: none

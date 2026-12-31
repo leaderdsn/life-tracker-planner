@@ -11,6 +11,10 @@ export const dismissEffectLabels = {
 
 export type DismissEffect = keyof typeof dismissEffectLabels
 
+export const dismissDuration: Record<DismissEffect, number> = {
+  plane: 3400, leaf: 2900, stamp: 1080, ticket: 1530, shot: 1800, bubble: 1150, shatter: 800, deflate: 2500,
+}
+
 export function isDismissEffect(value: unknown): value is DismissEffect {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(dismissEffectLabels, value)
 }

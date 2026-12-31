@@ -8,7 +8,7 @@ import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { GuestWeather } from '@/features/guest-weather'
 import { SyncBadge } from '@/features/sync-settings'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
-import { databaseKey, parseIsoDate, playOnce, toIsoDate } from '@/shared/lib'
+import { databaseKey, dismissDuration, parseIsoDate, playOnce, toIsoDate } from '@/shared/lib'
 
 import { useAlarmSound } from '../model/useAlarmSound'
 import { useIdleReturn } from '../model/useIdleReturn'
@@ -187,7 +187,7 @@ function dismiss(key: string, columnId?: string) {
     const timer = setTimeout(() => {
       finishing.value = finishing.value.filter((item) => item.key !== key)
       finishTimers.delete(timer)
-    }, effect === 'deflate' ? 2700 : effect === 'leaf' || effect === 'plane' ? 1600 : 800)
+    }, dismissDuration[effect] + 200)
     finishTimers.add(timer)
   }
   if (effect && props.audioEnabled && store.settings.sound && !device.muted) playOnce(effect, store.settings.alarmVolume)

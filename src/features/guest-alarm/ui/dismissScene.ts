@@ -1,45 +1,40 @@
-import type { DismissEffect } from '@/shared/lib'
+import { dismissDuration, type DismissEffect } from '@/shared/lib'
 
 import './dismissScene.sass'
 
 type Scene = Exclude<DismissEffect, 'deflate' | 'shatter'>
 
-function frames(effect: Scene, distance: number): Keyframe[] {
-  switch (effect) {
-    case 'plane':
-      return [
-        { clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)', transform: 'scale(1)' },
-        { offset: .24, clipPath: 'polygon(0 0,100% 35%,75% 64%,0 100%)', transform: 'scale(.9)' },
-        { offset: .47, clipPath: 'polygon(0 0,100% 45%,18% 83%,32% 51%)', transform: 'rotate(-8deg) scale(.8)' },
-        { clipPath: 'polygon(0 0,100% 45%,18% 83%,32% 51%)', transform: `translate(${distance}px,-22vh) rotate(-17deg) scale(.34)` },
-      ]
-    case 'leaf':
-      return [
-        { borderRadius: '12px', transform: 'scale(1)' },
-        { offset: .22, borderRadius: '4% 85%', transform: 'translate(0,0) rotate(-15deg) scale(.66)' },
-        { offset: .48, borderRadius: '4% 85%', transform: 'translate(8vw,4vh) rotate(24deg) scale(.48)' },
-        { offset: .75, borderRadius: '4% 85%', transform: 'translate(-4vw,14vh) rotate(-29deg) scale(.31)' },
-        { borderRadius: '4% 85%', transform: 'translate(3vw,23vh) rotate(9deg) scale(.18)', opacity: 0 },
-      ]
-    case 'stamp':
-      return [{ transform: 'translateY(-28px) rotate(-12deg) scale(1.7)', opacity: 0 },
-        { offset: .28, transform: 'rotate(-9deg) scale(.9)', opacity: 1 },
-        { transform: 'rotate(-9deg) scale(1)', opacity: 0 }]
-    case 'bubble':
-      return [{ borderRadius: '12px', transform: 'scale(1)' },
-        { offset: .52, borderRadius: '50%', transform: 'translateY(-12px) scale(var(--round-x),1.12)' },
-        { offset: .72, borderRadius: '50%', transform: 'translateY(-14px) scale(var(--round-x),1.24)', opacity: 1 },
-        { borderRadius: '50%', transform: 'translateY(-16px) scale(calc(var(--round-x) * 1.24),1.48)', opacity: 0 }]
-    case 'ticket':
-      return [{ transform: 'rotate(0)' }, { offset: .3, transform: 'rotate(-4deg)' },
-        { transform: 'translate(27px,34px) rotate(36deg)', opacity: 0 }]
-    case 'shot':
-      return [{ transform: 'scale(.25)', opacity: 1 }, { offset: .22, transform: 'scale(1.2)', opacity: 1 },
-        { transform: 'scale(1.65)', opacity: 0 }]
-  }
+// Static artwork only. Card titles are inserted separately as text.
+const artwork: Record<Scene, string> = {
+  plane: '<div class="paper"><i class="paper-back"></i><i class="paper-upper"></i><i class="paper-lower"></i><i class="paper-keel"></i></div>',
+  leaf: `<svg viewBox="0 0 200 100" preserveAspectRatio="none" class="wind-leaf">
+    <path class="blade" d="M12 82 Q25 28 54 30 L50 23 Q75 25 86 15 L85 20 Q108 9 130 14 Q163 16 191 6 Q173 33 166 48 L160 47 Q142 75 119 77 L122 72 Q76 99 32 82Z"/>
+    <path class="veins" d="M1 95 Q24 77 48 73 Q107 64 182 14 M48 73Q45 57 53 40 M71 67Q69 44 82 30 M98 57Q100 36 117 23 M123 46Q133 31 146 26 M56 71Q70 79 87 79 M85 63Q99 70 115 68 M116 51Q130 56 143 51"/>
+    </svg>`,
+  stamp: `<div class="ink-print">Готово</div><svg viewBox="0 0 120 108" class="rubber-stamp">
+    <path fill="#623727" stroke="#382620" stroke-width="2" d="M51 78Q59 57 49 45C24 39 29 9 52 5C77 -1 94 21 80 38Q75 43 68 45Q61 57 70 78Z"/>
+    <path fill="none" stroke="#e9b083" stroke-width="4" stroke-linecap="round" d="M42 25Q42 14 54 12"/>
+    <path fill="#be875e" stroke="#613b2b" stroke-width="2" d="M17 76Q60 65 103 76L109 86H11Z"/>
+    <path fill="#64432f" d="M11 86H109V96H11Z"/><path fill="#302b33" d="M14 96H106V103H14Z"/>
+    </svg>`,
+  shot: '<i class="impact-hole"></i><i class="impact-flash"></i><div class="impact-smoke"><i></i><i></i><i></i><i></i></div>',
+  ticket: '<div class="ticket-body"><b>БИЛЕТ</b><span></span></div><div class="ticket-stub"><b>КОНТРОЛЬ</b><i></i></div>',
+  bubble: '<i class="bubble-film"></i><div class="bubble-spray"></div>',
 }
 
-const duration = { plane: 1250, stamp: 470, bubble: 760, leaf: 1500, ticket: 540, shot: 280 }
+function flightPath(scene: HTMLElement, effect: 'leaf' | 'plane', box: DOMRect) {
+  const x = box.width / 2
+  const y = box.height / 2
+  const right = innerWidth - box.left
+  const high = innerHeight * .19 - box.top
+  const low = innerHeight * .64 - box.top
+  const turn = right - Math.min(innerWidth * .12, 100)
+  const span = innerWidth * .26
+  const path = effect === 'plane'
+    ? `M ${x} ${y} C ${x + 30} ${y}, ${turn - span} ${high}, ${turn} ${high} C ${right} ${high}, ${right} ${low}, ${turn - 24} ${low} S ${-box.left} ${low - 60}, ${-box.left - box.width} ${low - 110}`
+    : `M ${x} ${y} C ${x - 55} ${y - 12}, ${x - 25} ${y - 85}, ${x + 42} ${y - 67} S ${x + 105} ${y + 23}, ${x + 53} ${y + 16} S ${x + 24} ${y - 70}, ${x + 112} ${y - 75} Q ${right - 20} ${high}, ${right + box.width} ${high - 70}`
+  scene.style.setProperty('--route', `path("${path}")`)
+}
 
 export function playDismissScene(card: HTMLElement, effect: Scene, click: MouseEvent, finished: () => void) {
   const box = card.getBoundingClientRect()
@@ -51,21 +46,33 @@ export function playDismissScene(card: HTMLElement, effect: Scene, click: MouseE
   scene.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`
   scene.style.setProperty('--skin', document.documentElement.classList.contains('transparent-panels') ? theme.backgroundColor : theme.getPropertyValue('--app-card'))
   scene.style.setProperty('--ink', theme.color)
-  scene.style.setProperty('--round-x', String(box.height / box.width))
+  scene.style.setProperty('--time', dismissDuration[effect] + 'ms')
+  // Only developer-authored shapes enter this markup.
+  scene.innerHTML = artwork[effect]
+  const title = card.querySelector('.guest-card__title')?.textContent ?? ''
   if (effect === 'plane' || effect === 'leaf' || effect === 'bubble') {
-    const title = document.createElement('span')
-    title.className = 'dismiss-scene__title'
-    title.textContent = card.querySelector('.guest-card__title')?.textContent ?? ''
-    scene.append(title)
+    const sheet = document.createElement('div')
+    sheet.className = 'card-sheet'
+    sheet.textContent = title
+    scene.prepend(sheet)
   }
-  if (effect === 'stamp') scene.textContent = 'ГОТОВО'
+  if (effect === 'plane' || effect === 'leaf') flightPath(scene, effect, box)
+  if (effect === 'ticket') scene.querySelector('.ticket-body span')!.textContent = title
+  if (effect === 'bubble') {
+    const spray = scene.querySelector('.bubble-spray')!
+    for (let i = 0; i < 10; i++) {
+      const drop = document.createElement('i')
+      drop.style.setProperty('--angle', i * 36 + 'deg')
+      spray.append(drop)
+    }
+  }
   if (effect === 'shot') {
     scene.style.left = (click.detail ? click.clientX : box.left + box.width / 2) - 22 + 'px'
     scene.style.top = (click.detail ? click.clientY : box.top + box.height / 2) - 22 + 'px'
   }
   const host = document.fullscreenElement ?? document.body
   host.append(scene)
-  const animation = scene.animate(frames(effect, innerWidth - box.left + box.width), { duration: duration[effect], easing: 'ease-out', fill: 'both' })
+  const animation = scene.animate([{ opacity: 1 }, { offset: .96, opacity: 1 }, { opacity: 0 }], { duration: dismissDuration[effect], fill: 'both' })
   const cleanup = () => { animation.onfinish = null; animation.cancel(); scene.remove() }
   animation.onfinish = () => { cleanup(); finished() }
   return cleanup

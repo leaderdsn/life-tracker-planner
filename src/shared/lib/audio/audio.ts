@@ -48,6 +48,7 @@ export type Note = {
   freq: number
   at: number
   length: number
+  noise?: BiquadFilterType
   type?: OscillatorType
   gain?: number
   attack?: number
@@ -229,34 +230,37 @@ function birthdayNotes(): Note[] {
 }
 
 function notesFor(sound: PlaybackSound): Note[] {
-  if (sound === 'stamp') return struck(124, 0.14, 0.12, 0.38, 2.1)
-  if (sound === 'bubble') return [{ freq: 820, to: 155, at: 0.53, length: 0.09, gain: 0.26 }]
+  if (sound === 'stamp') return struck(124, 0.46, 0.12, 0.38, 2.1)
+  if (sound === 'bubble') return [{ freq: 820, to: 155, at: 0.77, length: 0.09, gain: 0.26 }]
   if (sound === 'shot') return [
-    { freq: 1500, to: 120, at: 0, length: 0.055, type: 'sawtooth', attack: 0.001, gain: 0.19 },
+    { freq: 6200, to: 980, at: 0, length: 0.08, noise: 'lowpass', attack: 0.001, gain: 0.72 },
+    { freq: 1900, to: 410, at: .055, length: .19, noise: 'bandpass', attack: .003, gain: .23 },
+    { freq: 970, to: 320, at: .13, length: .23, noise: 'lowpass', attack: .005, gain: .12 },
     { freq: 165, to: 55, at: 0.015, length: 0.14, gain: 0.32 },
   ]
   if (sound === 'plane' || sound === 'leaf' || sound === 'ticket') {
-    const beats = sound === 'plane' ? [0, .04, .18, .24, .45, .49] :
-      sound === 'leaf' ? [.04, .12, .43, .49, .85, .96, 1.22] : [.14, .17, .20, .23, .27, .32]
+    const beats = sound === 'plane' ? [.07, .16, .37, .45, .68, .84, 1.05, 1.2] :
+      sound === 'leaf' ? [.04, .24, .49, .85, 1.27, 1.64, 2.1] : [.39, .46, .54, .62, .69, .74, .82, .9, .98]
     return beats.map((at, i) => ({
       at, freq: 1460 + (i % 3) * 295, to: 480 + (i % 2) * 210,
-      length: sound === 'leaf' ? .12 : .055, type: 'sawtooth', gain: sound === 'ticket' ? .068 : .038,
+      length: sound === 'leaf' ? .42 : .09, noise: 'bandpass', attack: sound === 'leaf' ? .13 : .006, gain: sound === 'ticket' ? .26 : .16,
     }))
   }
   if (sound === 'shatter') {
     // An initial crack followed by irregular, increasingly quiet shard impacts.
     return [
-      { freq: 3300, to: 680, at: 0, length: 0.045, type: 'sawtooth', gain: 0.22, attack: 0.001 },
+      { freq: 6500, to: 1500, at: 0, length: 0.07, noise: 'highpass', gain: 0.22, attack: 0.001 },
       ...[2200, 3400, 1620, 3850, 2750, 1900, 3170].flatMap((hz, i) =>
         struck(hz, 0.018 + i * i * 0.011, 0.14 - i * 0.009, 0.18 / (1 + i * 0.4), 1.57)),
     ]
   }
   if (sound === 'deflate') {
     // A sliding rubber squeak with fluttering pulses as the air runs out.
-    return Array.from({ length: 32 }, (_, i): Note => ({
+    const flutter = Array.from({ length: 32 }, (_, i): Note => ({
       freq: 920 - i * 20 + Math.sin(i * 0.8) * 90, to: 610 - i * 15,
       at: i * (0.048 + i * 0.0009), length: 0.12, attack: 0.012, type: 'sawtooth', gain: 0.082 - i * 0.0023,
     }))
+    return [...flutter, { freq: 2300, to: 680, at: 0, length: 2.45, noise: 'bandpass', attack: .08, gain: .16 }]
   }
   return sound === 'birthday' ? birthdayNotes() : (SOUND_GENERATORS[sound] ?? SOUND_GENERATORS.chime)()
 }
@@ -271,19 +275,36 @@ function schedule(ctx: AudioContext, sound: PlaybackSound, volume: number) {
   master.connect(ctx.destination)
   const origin = ctx.currentTime + 0.02
   for (const note of notesFor(sound)) {
-    const osc = ctx.createOscillator()
     const env = ctx.createGain()
     const start = origin + note.at
-    osc.type = note.type ?? 'sine'
-    osc.frequency.setValueAtTime(note.freq, start)
-    if (note.to) osc.frequency.exponentialRampToValueAtTime(note.to, start + note.length * 0.8)
+    let source: AudioScheduledSourceNode
+    let frequency: AudioParam
+    if (note.noise) {
+      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (note.length + .01)), ctx.sampleRate)
+      const samples = buffer.getChannelData(0)
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+      const burst = ctx.createBufferSource()
+      const filter = ctx.createBiquadFilter()
+      burst.buffer = buffer
+      filter.type = note.noise
+      burst.connect(filter).connect(env)
+      frequency = filter.frequency
+      source = burst
+    } else {
+      const osc = ctx.createOscillator()
+      osc.type = note.type ?? 'sine'
+      osc.connect(env)
+      frequency = osc.frequency
+      source = osc
+    }
+    frequency.setValueAtTime(note.freq, start)
+    if (note.to) frequency.exponentialRampToValueAtTime(note.to, start + note.length * 0.8)
     env.gain.setValueAtTime(SILENT, start)
     env.gain.linearRampToValueAtTime(note.gain ?? 0.5, start + Math.min(note.attack ?? 0.012, note.length / 2))
     env.gain.exponentialRampToValueAtTime(SILENT, start + note.length)
-    osc.connect(env)
     env.connect(master)
-    osc.start(start)
-    osc.stop(start + note.length + 0.05)
+    source.start(start)
+    source.stop(start + note.length + 0.05)
   }
   return () => master.disconnect()
 }

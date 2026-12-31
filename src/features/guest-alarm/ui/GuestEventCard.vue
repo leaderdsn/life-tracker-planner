@@ -41,8 +41,14 @@ const tag = computed(() => {
 })
 
 const clicked = ref(false)
-watch(() => props.ringing, (ringing) => { if (ringing) clicked.value = false })
 const flying = ref(false)
+const impactPosition = ref<Record<string, string>>()
+watch(() => props.ringing, (ringing) => {
+  if (ringing) {
+    clicked.value = false
+    impactPosition.value = undefined
+  }
+})
 let cancelFlight: (() => void) | undefined
 onScopeDispose(() => cancelFlight?.())
 function onClick(event: MouseEvent) {
@@ -51,8 +57,16 @@ function onClick(event: MouseEvent) {
     cancelFlight = releaseBalloon(event.currentTarget, props.title, () => { flying.value = false })
     flying.value = !!cancelFlight
   } else if (props.effect && props.effect !== 'shatter' && props.effect !== 'deflate' && event.currentTarget instanceof HTMLElement) {
+    if (props.effect === 'shot') {
+      const rect = event.currentTarget.getBoundingClientRect()
+      if (rect.width && rect.height) {
+        const x = event.detail ? (event.clientX - rect.left) / rect.width : .5
+        const y = event.detail ? (event.clientY - rect.top) / rect.height : .5
+        impactPosition.value = { '--impact-x': x * 100 + '%', '--impact-y': y * 100 + '%' }
+      }
+    }
     cancelFlight = playDismissScene(event.currentTarget, props.effect, event, () => { flying.value = false })
-    flying.value = !!cancelFlight && ['plane', 'leaf', 'bubble'].includes(props.effect)
+    flying.value = !!cancelFlight && ['plane', 'leaf', 'bubble', 'ticket'].includes(props.effect)
   }
   clicked.value = true
   emit('dismiss')
@@ -73,6 +87,7 @@ function onClick(event: MouseEvent) {
       'is-past': status === 'past',
     }"
     :data-effect="effect"
+    :style="effect === 'shot' ? impactPosition : undefined"
     :type="ringing ? 'button' : undefined"
     :aria-live="ringing ? 'assertive' : undefined"
     @click="onClick"
