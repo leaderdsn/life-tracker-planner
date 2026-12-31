@@ -230,6 +230,24 @@ function birthdayNotes(): Note[] {
 }
 
 function notesFor(sound: PlaybackSound): Note[] {
+  if (sound === 'zipper') return Array.from({ length: 19 }, (_, i) => ({
+    at: .08 + i * .039, length: .05, noise: 'bandpass', freq: 1300 + i * 75, to: 750, gain: .22,
+  }))
+  if (sound === 'foam') return Array.from({ length: 9 }, (_, i) => ({
+    at: .54 + i * .081, freq: 720 + (i * 137) % 590, to: 230, length: .042, gain: .13,
+  }))
+  if (sound === 'camera') return [
+    ...struck(1200, .13, .045, .18, 1.7), ...struck(720, .19, .06, .23, 1.3),
+    { at: .33, freq: 950, to: 570, noise: 'bandpass', length: .64, gain: .15 },
+  ]
+  if (sound === 'bulb') return struck(630, .37, .075, .23, 2.8)
+  if (sound === 'eraser') return Array.from({ length: 8 }, (_, i) => ({
+    at: .11 + i * .13, freq: 1450 - (i % 2) * 420, noise: 'bandpass', length: .115, gain: .23, attack: .023,
+  }))
+  if (sound === 'darts') return [
+    { at: .02, freq: 1100, to: 2800, noise: 'bandpass', length: .21, attack: .09, gain: .18 },
+    ...struck(145, .26, .12, .32, 2.3),
+  ]
   if (sound === 'stamp') return struck(124, 0.46, 0.12, 0.38, 2.1)
   if (sound === 'bubble') return [{ freq: 820, to: 155, at: 0.77, length: 0.09, gain: 0.26 }]
   if (sound === 'shot') return [

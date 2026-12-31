@@ -56,7 +56,7 @@ describe('GuestEventCard', () => {
     expect(reopened.classes()).not.toContain('is-reacting')
   })
 
-  it.each(['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot'] as const)('acknowledges %s once and preserves its seen state', async (effect) => {
+  it.each(['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot', 'zipper', 'foam', 'camera', 'bulb', 'eraser', 'darts'] as const)('acknowledges %s once and preserves its seen state', async (effect) => {
     const card = mountCard({ effect, ringing: true })
     await card.trigger('click')
     await card.trigger('click')

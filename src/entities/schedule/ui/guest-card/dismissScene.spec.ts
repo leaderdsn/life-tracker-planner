@@ -21,7 +21,7 @@ afterEach(() => {
 })
 
 describe('dismissal scenes', () => {
-  it.each(['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot'] as const)('plays %s once in the viewport and removes it when finished', (effect) => {
+  it.each(['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot', 'zipper', 'foam', 'camera', 'bulb', 'eraser', 'darts'] as const)('plays %s once in the viewport and removes it when finished', (effect) => {
     const { card, flight, animate } = makeCard()
     const finished = vi.fn()
     playDismissScene(card, effect, new MouseEvent('click', { detail: 1, clientX: 120, clientY: 94 }), finished)

@@ -1,0 +1,257 @@
+// Compact scenes use the original card bounds, even after its ringing hint disappears.
+.dismiss-scene .zip-track, .dismiss-scene .foam-wave, .dismiss-scene .rub-strip, .dismiss-scene .rub-tool
+  position: absolute
+  left: 4%
+  right: 4%
+  bottom: 8%
+
+.dismiss-scene .zip-track
+  height: 7px
+  border-block: 1px solid var(--accent)
+  i
+    position: absolute
+    inset: 0
+    background: repeating-linear-gradient(105deg, var(--accent) 0 3px, #ddd 3px 5px)
+    animation: zip-teeth .88s ease-in-out both
+  b
+    position: absolute
+    bottom: -3px
+    width: 14px
+    height: 14px
+    border: 3px solid #aeb8bc
+    border-radius: 40% 40% 55% 55%
+    background: var(--accent)
+    box-shadow: 0 1px 3px #0006
+    animation: slide-pull .88s ease-in-out both
+
+@keyframes zip-teeth
+  from
+    clip-path: inset(0 100% 0 0)
+  to
+    clip-path: inset(0)
+@keyframes slide-pull
+  from
+    left: 0
+  to
+    left: calc(100% - 12px)
+
+.dismiss-scene .foam-wave i
+  position: absolute
+  aspect-ratio: 1
+  border-radius: 50%
+  border: 1px solid #a1deef
+  background: radial-gradient(circle at 30% 23%, #fff 5%, #e1fbff70 16%, #b4e8f480 55%, #dfbde5ba 85%)
+  animation: foam-pop .64s ease-out both
+
+@keyframes foam-pop
+  0%
+    transform: translateY(4px) scale(.1)
+    opacity: 0
+  55%, 80%
+    opacity: 1
+    transform: translateY(-4px) scale(1)
+  100%
+    opacity: 0
+    transform: translateY(-9px) scale(1.35)
+
+.dismiss-scene .instant-camera, .dismiss-scene .photo-slot
+  position: absolute
+  left: 50%
+  width: 58px
+  transform: translateX(-50%)
+.dismiss-scene .instant-camera
+  bottom: 54%
+  height: 33px
+  display: grid
+  place-items: center
+  background: linear-gradient(#acb2b9 20%, #41434b 21% 85%, #282730 86%)
+  border: 1px solid #333
+  border-radius: 6px
+  i
+    width: 22px
+    height: 22px
+    border-radius: 50%
+    background: radial-gradient(circle at 42% 38%, #b7dced 3%, #254153 16%, #162434 46%, #899298 48% 57%, #393c42 59%)
+  &::after
+    content: ''
+    position: absolute
+    right: 5px
+    top: 3px
+    width: 8px
+    height: 5px
+    border-radius: 2px
+    background: #e4dabe
+    animation: camera-flash .42s both
+.dismiss-scene .photo-slot
+  top: 46%
+  overflow: hidden
+  text-align: center
+.dismiss-scene .photo-print, .guest-card__photo
+  display: inline-grid
+  place-items: center
+  background: #b7cbcb
+  border: 3px solid #faf7ee
+  border-bottom-width: 7px
+  box-shadow: 0 2px 3px #0004
+.dismiss-scene .photo-print
+  width: 39px
+  height: 42px
+  animation: print-snapshot 1.2s ease-out both
+
+@keyframes camera-flash
+  0%, 27%, 68%, 100%
+    box-shadow: none
+  35%
+    box-shadow: 0 0 15px 7px #fff3cc
+@keyframes print-snapshot
+  0%, 22%
+    transform: translateY(-105%)
+  85%, 100%
+    transform: translateY(0) rotate(-5deg)
+
+.dismiss-scene .hanging-bulb
+  position: absolute
+  top: 0
+  right: 10%
+  transform-origin: top center
+  animation: lamp-sway 1.15s ease-out both
+  i
+    font-size: 32px
+    color: #ffe083
+    filter: drop-shadow(0 0 9px #ffd65a)
+    animation: lamp-dim .32s .37s forwards
+  b
+    display: block
+    height: 18px
+    width: 2px
+    margin-left: 80%
+    background: var(--ink)
+    transform-origin: top
+    animation: pull-cord .58s both
+    &::after
+      content: ''
+      position: absolute
+      bottom: 0
+      left: -2px
+      width: 6px
+      height: 6px
+      border-radius: 50%
+      background: inherit
+
+@keyframes lamp-sway
+  0%, 100%
+    transform: rotate(0)
+  32%
+    transform: rotate(12deg)
+  61%
+    transform: rotate(-8deg)
+  82%
+    transform: rotate(4deg)
+@keyframes lamp-dim
+  to
+    filter: none
+    color: var(--ink)
+@keyframes pull-cord
+  0%, 100%
+    transform: scaleY(1)
+  65%
+    transform: scaleY(1.6)
+
+.dismiss-scene .rub-strip
+  bottom: 0
+  left: 0
+  right: 0
+  display: grid
+  place-items: center
+  text-align: center
+  border-radius: 0 0 .7em .7em
+  font-weight: 700
+  animation: rub-away 1.15s ease-in-out both
+.dismiss-scene .rub-tool
+  height: 22px
+  animation: erase-pass 1.15s ease-in-out both
+  i
+    display: block
+    width: 30px
+    height: 16px
+    border-radius: 5px
+    transform: rotate(-22deg)
+    background: linear-gradient(90deg, #c28e96 0 42%, #f5e4d5 43% 82%, #9daebd 83%)
+    box-shadow: inset 0 -3px #0002, 0 1px 2px #0004
+  b
+    display: block
+    width: 3px
+    height: 2px
+    background: #cbaba2
+    box-shadow: -8px 2px #aa958a, -14px 0 #d9b2b1, -22px 4px #a7978e
+    animation: crumbs .3s ease-in infinite
+
+@keyframes rub-away
+  from
+    clip-path: inset(0)
+  to
+    clip-path: inset(0 0 0 100%)
+@keyframes erase-pass
+  from
+    left: 0
+  to
+    left: 95%
+@keyframes crumbs
+  to
+    transform: translate(-4px,6px)
+    opacity: 0
+
+.dismiss-scene .dart-target
+  position: absolute
+  left: 60%
+  top: 44%
+  width: 42px
+  height: 42px
+  border-radius: 50%
+  background: repeating-radial-gradient(circle, #cf5549 0 4px, #eee4d0 5px 9px)
+  box-shadow: 0 2px 5px #0005
+.dismiss-scene .dart
+  position: absolute
+  width: 54px
+  height: 27px
+  left: 48%
+  bottom: 45%
+  transform-origin: 1% 88%
+  animation: dart-impact .95s both
+
+@keyframes dart-impact
+  0%
+    opacity: 0
+    transform: translate(22vw,-12vh) rotate(-5deg)
+  8%
+    opacity: 1
+  28%
+    transform: translate(0,0) rotate(0)
+  37%
+    transform: rotate(9deg)
+  52%
+    transform: rotate(-5deg)
+  72%
+    transform: rotate(2deg)
+  100%
+    transform: rotate(0)
+
+.guest-card[data-effect=zipper].is-seen::after
+  content: ''
+  position: absolute
+  left: 6%
+  right: 6%
+  bottom: 3px
+  height: 4px
+  border-radius: 2px
+  background: repeating-linear-gradient(105deg, var(--ringing-color, var(--app-accent)) 0 3px, #c6cacf 3px 5px)
+.guest-card__foam
+  width: 1.3em
+  height: 1em
+.guest-card__photo
+  padding: .1em
+  transform: rotate(-8deg)
+.guest-card__pencil-check
+  display: inline-block
+  transform: rotate(-9deg)
+  font: italic 1.2em Georgia, serif

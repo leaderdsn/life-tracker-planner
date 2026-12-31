@@ -1,11 +1,18 @@
 import { dismissDuration, type DismissEffect } from '@/shared/lib'
 
 import './dismissScene.sass'
+import './smallDismissScenes.sass'
 
 type Scene = Exclude<DismissEffect, 'deflate' | 'shatter'>
 
 // Static artwork only. Card titles are inserted separately as text.
 const artwork: Record<Scene, string> = {
+  zipper: '<div class="zip-track"><i></i><b></b></div>',
+  foam: '<div class="foam-wave"></div>',
+  camera: '<div class="instant-camera"><i></i></div><div class="photo-slot"><div class="photo-print"></div></div>',
+  bulb: '<div class="hanging-bulb"><i class="pi pi-lightbulb"></i><b></b></div>',
+  eraser: '<div class="rub-strip"><span></span></div><div class="rub-tool"><i></i><b></b></div>',
+  darts: '<div class="dart-target"><svg class="dart" viewBox="0 0 70 35"><path fill="#bcc5ca" stroke="#424751" d="M1 31L40 10l3 4z"/><path fill="#f06458" stroke="#703944" d="M39 11L48 1l16 1-10 8 15 1-13 9-16-5z"/></svg></div>',
   plane: '<div class="paper"><i class="paper-back"></i><i class="paper-upper"></i><i class="paper-lower"></i><i class="paper-keel"></i></div>',
   leaf: `<svg viewBox="0 0 200 100" preserveAspectRatio="none" class="wind-leaf">
     <path class="blade" d="M12 82 Q25 28 54 30 L50 23 Q75 25 86 15 L85 20 Q108 9 130 14 Q163 16 191 6 Q173 33 166 48 L160 47 Q142 75 119 77 L122 72 Q76 99 32 82Z"/>
@@ -114,6 +121,32 @@ export function playDismissScene(card: HTMLElement, effect: Scene, click: MouseE
       const drop = document.createElement('i')
       drop.style.setProperty('--angle', i * 36 + 'deg')
       spray.append(drop)
+    }
+  }
+  scene.style.setProperty('--accent', theme.getPropertyValue('--ringing-color').trim() || theme.color)
+  if (effect === 'camera') {
+    const icon = card.querySelector('.event-category-icon')
+    if (icon) scene.querySelector('.photo-print')?.append(icon.cloneNode(true))
+  }
+  if (effect === 'eraser') {
+    const hint = card.querySelector<HTMLElement>('.guest-card__hint')
+    if (hint) {
+      const strip = scene.querySelector<HTMLElement>('.rub-strip')!
+      strip.style.background = getComputedStyle(hint).background
+      strip.style.color = getComputedStyle(hint).color
+      strip.style.height = hint.offsetHeight + 'px'
+      strip.querySelector('span')!.textContent = hint.textContent
+    }
+  }
+  if (effect === 'foam') {
+    const wave = scene.querySelector('.foam-wave')!
+    for (let i = 0; i < 16; i++) {
+      const bead = document.createElement('i')
+      bead.style.left = (i * 6) + '%'
+      bead.style.bottom = (i % 3) * 4 + 'px'
+      bead.style.width = 9 + (i * 7) % 14 + 'px'
+      bead.style.animationDelay = i * 44 + 'ms'
+      wave.append(bead)
     }
   }
   if (effect === 'shot') {

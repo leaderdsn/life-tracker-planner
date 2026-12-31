@@ -105,7 +105,7 @@ function onClick(event: MouseEvent) {
       'is-past': status === 'past',
     }"
     :data-effect="effect"
-    :style="[ringing ? ringingStyle : undefined, effect === 'shot' ? impactPosition : undefined]"
+    :style="[ringing || effect === 'zipper' ? ringingStyle : undefined, effect === 'shot' ? impactPosition : undefined]"
     :type="ringing ? 'button' : undefined"
     :aria-live="ringing ? 'assertive' : undefined"
     @click="onClick"
@@ -126,7 +126,7 @@ function onClick(event: MouseEvent) {
     </svg>
     <span v-if="ringing" class="guest-card__pulse" aria-hidden="true" />
     <span class="guest-card__row">
-      <span class="guest-card__time">{{ time }}</span>
+      <span class="guest-card__time">{{ time }} <i v-if="seen && !ringing && effect === 'bulb'" class="pi pi-lightbulb" aria-hidden="true" /></span>
       <span class="guest-card__body">
         <span class="guest-card__heading">
           <EventCategoryIcon :category="category" />
@@ -140,6 +140,12 @@ function onClick(event: MouseEvent) {
         <span v-if="effect === 'stamp'" class="guest-card__stamp" aria-hidden="true">Готово</span>
         <span v-else-if="effect === 'leaf'" class="guest-card__leaf" aria-hidden="true" />
         <span v-else-if="effect === 'shot'" class="guest-card__hole" aria-hidden="true" />
+        <span v-else-if="effect === 'camera'" class="guest-card__photo" aria-hidden="true"><EventCategoryIcon :category="category" /></span>
+        <svg v-else-if="effect === 'foam'" class="guest-card__foam" viewBox="0 0 32 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle v-for="(point, i) in [[3,12],[7,16],[11,20],[15,16],[19,12],[23,8],[27,4]]" :key="i" :cx="point[0]" :cy="point[1]" r="2" />
+        </svg>
+        <span v-else-if="effect === 'eraser'" class="guest-card__pencil-check" aria-hidden="true">✓</span>
+        <span v-else-if="effect === 'darts'" class="guest-card__bullseye" aria-hidden="true">🎯</span>
         <i v-else class="pi pi-check-circle" aria-hidden="true" />
         <span class="guest-card__sr">Увидено</span>
       </span>
