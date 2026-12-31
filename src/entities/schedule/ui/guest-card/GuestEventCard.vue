@@ -9,7 +9,7 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import EventCategoryIcon from '../EventCategoryIcon.vue'
 import { chipBackground, initialOf } from '../participantView'
-import { readableInkForAll, type DismissEffect } from '@/shared/lib'
+import { readableInk, readableInkForAll, type DismissEffect } from '@/shared/lib'
 import type { EventCategory, EventStatus, Participant } from '../../model/types'
 
 import { playDismissScene } from './dismissScene'
@@ -22,6 +22,7 @@ const props = defineProps<{
   place?: string
   description?: string
   participants: Participant[]
+  participantColor?: string
   status: EventStatus
   effect?: Participant['dismissEffect']
   seen?: boolean
@@ -33,6 +34,11 @@ const props = defineProps<{
 const emit = defineEmits<{
   dismiss: [effect?: DismissEffect]
 }>()
+
+const hintStyle = computed(() => {
+  const color = props.participantColor ?? (props.participants.length === 1 ? props.participants[0]?.color : undefined)
+  return color ? { '--aero-color': color, '--hint-ink': readableInk(color) } : undefined
+})
 
 const whoStyle = computed(() => ({
   '--chip-bg': chipBackground(props.participants),
@@ -139,7 +145,7 @@ function onClick(event: MouseEvent) {
       </span>
       <span v-else-if="tag && !ringing" class="guest-card__tag">{{ tag }}</span>
     </span>
-    <span v-if="ringing" class="guest-card__hint">
+    <span v-if="ringing" class="guest-card__hint" :style="hintStyle">
       <i class="pi pi-bell guest-card__bell" aria-hidden="true" />
       <span>Нажмите, чтобы отключить</span>
     </span>

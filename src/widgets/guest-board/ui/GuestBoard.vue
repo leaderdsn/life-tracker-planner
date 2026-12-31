@@ -265,6 +265,7 @@ function dismiss(key: string, columnId?: string, effect?: DismissEffect) {
           :place="item.occ.event.place"
           :description="item.occ.event.note"
           :participants="item.participants"
+          :participant-color="item.participants.find(p => p.id === viewedParticipantId)?.color"
           :status="item.status"
           :ringing="item.ringing"
           :seen="item.seen"

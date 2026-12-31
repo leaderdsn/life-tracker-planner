@@ -70,6 +70,7 @@ const pending = computed(() => props.items.filter((i) => i.status !== 'past').le
           :place="item.occ.event.place"
           :description="item.occ.event.note"
           :participants="item.participants"
+          :participant-color="participant.color"
           :status="item.status"
           :seen="item.seen"
           :effect="item.effect ?? participant.dismissEffect"
