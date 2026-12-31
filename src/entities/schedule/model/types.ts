@@ -1,4 +1,4 @@
-import type { AlarmSoundName, DismissEffect } from '@/shared/lib'
+import type { AlarmSoundName, DismissEffect, DismissPreference } from '@/shared/lib'
 
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
@@ -24,7 +24,7 @@ export type Participant = ParticipantProfile & {
 export type ParticipantProfile = {
   /** data URL, 128×128 */
   avatar?: string
-  dismissEffect?: DismissEffect
+  dismissEffect?: DismissPreference
   alarmSound?: AlarmSound
 }
 
@@ -164,6 +164,7 @@ export type RingingInfo = {
 }
 
 export type AlarmAck = {
+  effect?: DismissEffect
   by: DeviceRole
   at: number
   credit?: { participantKey: string; eventKey: string; date: IsoDate }
@@ -190,7 +191,7 @@ export type SyncTransport = {
   onSchedule(cb: (schedule: SharedSchedule | null) => void): Unsubscribe
   setRinging(key: AlarmKey, info: RingingInfo | null): Promise<void>
   onRinging(cb: (ringing: Record<AlarmKey, RingingInfo>) => void): Unsubscribe
-  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']): Promise<void>
+  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit'], effect?: AlarmAck['effect']): Promise<void>
   onAcks(cb: (acks: Record<AlarmKey, AlarmAck>) => void): Unsubscribe
   pushProfile(participantId: string, profile: ParticipantProfile, patch?: ParticipantProfile): Promise<void>
   onProfiles(cb: (profiles: Record<string, ParticipantProfile>) => void): Unsubscribe

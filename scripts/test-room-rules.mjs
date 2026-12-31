@@ -178,7 +178,7 @@ test('Firebase room isolation, password proof, device approval and assignment pe
   const alarm = 'e1|2026-03-07'
   const timedAck = `${data}/acks/${alarm}`
   const credit = { participantKey: 'p1', eventKey: 'e1', date: '2026-03-07' }
-  const ack = { by: 'guest', at: Date.now(), credit }
+  const ack = { by: 'guest', at: Date.now(), credit, effect: 'ticket' }
   await db(timedAck, owner, 'PUT', ack, false)
   await db(`${data}/ringing/${alarm}`, owner, 'PUT', { startedAt: Date.now(), title: 'Занятие' })
   await db(timedAck, owner, 'PUT', { ...ack, by: 'admin' }, false)
@@ -186,6 +186,7 @@ test('Firebase room isolation, password proof, device approval and assignment pe
   await db(`${room}/administrators/p1`, owner, 'PUT', { email: 'coadmin@example.test' })
   await db(timedAck, owner, 'PUT', ack, false)
   await db(`${room}/administrators/p1`, owner, 'DELETE')
+  await db(timedAck, owner, 'PUT', { ...ack, effect: 'random' }, false)
   await db(timedAck, owner, 'PUT', ack)
   await db(timedAck, openDevice, 'PUT', ack, false)
   assert.deepEqual(await db(timedAck, owner), ack)
@@ -345,7 +346,7 @@ test('only the invited verified email can administer the room; only the owner ca
   await db(profile, owner, 'PATCH', { at: Date.now(), dismissEffect: 'deflate' })
   await db(profile, verified, 'PATCH', { at: Date.now(), dismissEffect: 'shatter' })
   assert.equal((await db(profile, owner)).dismissEffect, 'shatter')
-  for (const dismissEffect of ['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot']) {
+  for (const dismissEffect of ['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot', 'random']) {
     await db(profile, verified, 'PATCH', { dismissEffect })
   }
   await db(profile, verified, 'PATCH', { at: Date.now(), dismissEffect: null })

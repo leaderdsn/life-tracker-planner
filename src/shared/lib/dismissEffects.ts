@@ -11,6 +11,26 @@ export const dismissEffectLabels = {
 
 export type DismissEffect = keyof typeof dismissEffectLabels
 
+export type DismissPreference = DismissEffect | 'random'
+
+export function isDismissPreference(value: unknown): value is DismissPreference {
+  return value === 'random' || isDismissEffect(value)
+}
+
+// Draw every animation once per cycle, including across the cycle boundary.
+export function createEffectDraw() {
+  let remaining: DismissEffect[] = []
+  let previous: DismissEffect | undefined
+  return (): DismissEffect => {
+    if (!remaining.length) remaining = Object.keys(dismissEffectLabels) as DismissEffect[]
+    const choices = remaining.filter(effect => effect !== previous)
+    const chosen = choices[Math.floor(Math.random() * choices.length)]!
+    remaining.splice(remaining.indexOf(chosen), 1)
+    previous = chosen
+    return chosen
+  }
+}
+
 export const dismissDuration: Record<DismissEffect, number> = {
   plane: 3400, leaf: 2900, stamp: 1080, ticket: 1900, shot: 1800, bubble: 1150, shatter: 800, deflate: 2500,
 }

@@ -1,9 +1,15 @@
+<script lang="ts">
+import { createEffectDraw } from '@/shared/lib'
+
+const drawGuestEffect = createEffectDraw()
+</script>
+
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import EventCategoryIcon from '../EventCategoryIcon.vue'
 import { chipBackground, initialOf } from '../participantView'
-import { readableInkForAll } from '@/shared/lib'
+import { readableInkForAll, type DismissEffect } from '@/shared/lib'
 import type { EventCategory, EventStatus, Participant } from '../../model/types'
 
 import { playDismissScene } from './dismissScene'
@@ -25,7 +31,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  dismiss: []
+  dismiss: [effect?: DismissEffect]
 }>()
 
 const whoStyle = computed(() => ({
@@ -41,12 +47,15 @@ const tag = computed(() => {
   return ''
 })
 
+const drawn = ref<DismissEffect>()
+const effect = computed(() => props.effect === 'random' ? drawn.value : props.effect)
 const clicked = ref(false)
 const flying = ref(false)
 const impactPosition = ref<Record<string, string>>()
 watch(() => props.ringing, (ringing) => {
   if (ringing) {
     clicked.value = false
+    drawn.value = undefined
     impactPosition.value = undefined
   }
 })
@@ -54,11 +63,13 @@ let cancelFlight: (() => void) | undefined
 onScopeDispose(() => cancelFlight?.())
 function onClick(event: MouseEvent) {
   if (!props.ringing || clicked.value) return
-  if (props.effect === 'deflate' && event.currentTarget instanceof HTMLElement) {
+  if (props.effect === 'random') drawn.value = drawGuestEffect()
+  const selected = effect.value
+  if (selected === 'deflate' && event.currentTarget instanceof HTMLElement) {
     cancelFlight = releaseBalloon(event.currentTarget, props.title, () => { flying.value = false })
     flying.value = !!cancelFlight
-  } else if (props.effect && props.effect !== 'shatter' && props.effect !== 'deflate' && event.currentTarget instanceof HTMLElement) {
-    if (props.effect === 'shot') {
+  } else if (selected && selected !== 'shatter' && selected !== 'deflate' && event.currentTarget instanceof HTMLElement) {
+    if (selected === 'shot') {
       const rect = event.currentTarget.getBoundingClientRect()
       if (rect.width && rect.height) {
         const x = event.detail ? (event.clientX - rect.left) / rect.width : .5
@@ -66,11 +77,11 @@ function onClick(event: MouseEvent) {
         impactPosition.value = { '--impact-x': x * 100 + '%', '--impact-y': y * 100 + '%' }
       }
     }
-    cancelFlight = playDismissScene(event.currentTarget, props.effect, event, () => { flying.value = false })
-    flying.value = !!cancelFlight && ['plane', 'leaf', 'bubble', 'ticket'].includes(props.effect)
+    cancelFlight = playDismissScene(event.currentTarget, selected, event, () => { flying.value = false })
+    flying.value = !!cancelFlight && ['plane', 'leaf', 'bubble', 'ticket'].includes(selected)
   }
   clicked.value = true
-  emit('dismiss')
+  emit('dismiss', selected)
 }
 </script>
 

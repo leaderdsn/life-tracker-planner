@@ -8,7 +8,7 @@ import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { GuestWeather } from '@/features/guest-weather'
 import { SyncBadge } from '@/features/sync-settings'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
-import { databaseKey, dismissDuration, parseIsoDate, playOnce, toIsoDate } from '@/shared/lib'
+import { databaseKey, dismissDuration, type DismissEffect, parseIsoDate, playOnce, toIsoDate } from '@/shared/lib'
 
 import { useAlarmSound } from '../model/useAlarmSound'
 import { useIdleReturn } from '../model/useIdleReturn'
@@ -105,6 +105,7 @@ function toItem(occ: Occurrence, among: Occurrence[]): BoardItem {
     occ,
     status: eventStatus(occ, among, now.value),
     ringing,
+    effect: sync.acks[key]?.effect,
     seen: !ringing && key in sync.acks,
     participants: people.value.filter((participant) => occ.event.participantIds.includes(participant.id)),
   }
@@ -174,16 +175,16 @@ useAlarmSound({
   volume: () => store.settings.alarmVolume,
 })
 
-function dismiss(key: string, columnId?: string) {
+function dismiss(key: string, columnId?: string, effect?: DismissEffect) {
   const occ = alarms.ringing.value.find((item) => alarmKey(item.event.id, item.date) === key)
   if (!occ) return
   const selectedId = viewedParticipantId.value
   const participantId = columnId ?? (selectedId && selectedId !== 'all' ? selectedId :
     occ.event.participantIds.length === 1 ? occ.event.participantIds[0] : undefined)
-  const effect = participantId ? store.participantById(participantId)?.dismissEffect : undefined
+  const random = participantId && store.participantById(participantId)?.dismissEffect === 'random'
   const trayItem = hiddenRinging.value.find((item) => item.key === key)
   if (effect && trayItem) {
-    finishing.value.push({ ...trayItem, ringing: false, seen: true })
+    finishing.value.push({ ...trayItem, effect, ringing: false, seen: true })
     const timer = setTimeout(() => {
       finishing.value = finishing.value.filter((item) => item.key !== key)
       finishTimers.delete(timer)
@@ -197,7 +198,7 @@ function dismiss(key: string, columnId?: string) {
     ? (session?.role === 'participant' && session.participantId === participantId) ||
       (session?.role === 'admin' && session.owner && administratorKeys.value && !administratorKeys.value.has(participantKey))
     : !store.isParticipant || device.participantId === participantId)
-  alarms.ack(key, eligible && participantKey ? { participantKey, eventKey: databaseKey(occ.event.id), date: occ.date } : undefined)
+  alarms.ack(key, eligible && participantKey ? { participantKey, eventKey: databaseKey(occ.event.id), date: occ.date } : undefined, random ? effect : undefined)
 }
 </script>
 
@@ -260,7 +261,7 @@ function dismiss(key: string, columnId?: string) {
           :title="item.occ.event.title"
           :category="item.occ.event.category"
           :time="alarmTime(item.occ)"
-          :effect="(store.participantById(viewedParticipantId ?? '') ?? (item.participants.length === 1 ? item.participants[0] : undefined))?.dismissEffect"
+          :effect="item.effect ?? (store.participantById(viewedParticipantId ?? '') ?? (item.participants.length === 1 ? item.participants[0] : undefined))?.dismissEffect"
           :place="item.occ.event.place"
           :description="item.occ.event.note"
           :participants="item.participants"
@@ -269,7 +270,7 @@ function dismiss(key: string, columnId?: string) {
           :seen="item.seen"
           :show-who="!store.isParticipant"
           :labels="labels"
-          @dismiss="dismiss(item.key)"
+          @dismiss="dismiss(item.key, undefined, $event)"
         />
       </li>
     </ul>

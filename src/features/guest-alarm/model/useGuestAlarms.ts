@@ -70,8 +70,8 @@ export function useGuestAlarms(roomScreen = false) {
     return alarmSoundFor(event, schedule.participants, schedule.settings.alarmSound, new Date(now.value))
   }
 
-  function ack(key: AlarmKey, credit?: AlarmAck['credit']) {
-    if (ringing.value.some((occ) => alarmKey(occ.event.id, occ.date) === key)) void sync.ack(key, 'guest', credit)
+  function ack(key: AlarmKey, credit?: AlarmAck['credit'], effect?: AlarmAck['effect']) {
+    if (ringing.value.some((occ) => alarmKey(occ.event.id, occ.date) === key)) void sync.ack(key, 'guest', credit, effect)
   }
 
   return { ringing, soundOf, ack, now }

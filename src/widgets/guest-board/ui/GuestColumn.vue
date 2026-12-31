@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import type { Participant } from '@/entities/schedule'
 import { GuestEventCard } from '@/features/guest-alarm'
+import type { DismissEffect } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 
 import type { BoardItem } from '../model/types'
@@ -15,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  dismiss: [key: string, participantId: string]
+  dismiss: [key: string, participantId: string, effect?: DismissEffect]
 }>()
 
 const SCROLL_TOP_OFFSET = 0.15
@@ -71,11 +72,11 @@ const pending = computed(() => props.items.filter((i) => i.status !== 'past').le
           :participants="item.participants"
           :status="item.status"
           :seen="item.seen"
-          :effect="participant.dismissEffect"
+          :effect="item.effect ?? participant.dismissEffect"
           :ringing="item.ringing"
           :show-who="item.participants.length > 1"
           :labels="labels"
-          @dismiss="emit('dismiss', item.key, participant.id)"
+          @dismiss="emit('dismiss', item.key, participant.id, $event)"
         />
       </li>
     </ol>

@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 describe('GuestBoard', () => {
-  it('congratulates tied leaders and credits a shared-board mark to the selected card’s participant', async () => {
+  it.each(['shatter', 'random'] as const)('credits the selected participant and plays their %s effect', async (mode) => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 28, 10, 5))
     const pinia = createPinia()
@@ -32,7 +32,7 @@ describe('GuestBoard', () => {
     const anna = store.addParticipant({ name: 'Аня', color: '#00897B' })
     const ivan = store.addParticipant({ name: 'Иван', color: '#3748BF' })
     const sync = useSyncStore()
-    await store.updateOwnProfile(ivan.id, { dismissEffect: 'shatter' })
+    await store.updateOwnProfile(ivan.id, { dismissEffect: mode })
     for (const p of [anna, ivan]) await sync.ack(alarmKey(p.id, '2026-12-27'), 'guest',
       { participantKey: databaseKey(p.id), date: '2026-12-27', eventKey: p.id })
     const shared = store.addEvent({ date: '2026-12-28', start: '10:00', title: 'Вокал', category: 'activity', participantIds: [anna.id, ivan.id] })
@@ -44,7 +44,10 @@ describe('GuestBoard', () => {
       await wrapper.get('button[aria-label="Иван"]').trigger('click')
       expect(wrapper.find('.guest-column__mark').exists()).toBe(false)
       await wrapper.get('.guest-card.is-ringing').trigger('click')
-      expect(playOnce).toHaveBeenCalledExactlyOnceWith('shatter', store.settings.alarmVolume)
+      const expected = mode === 'random' ? sync.acks[alarmKey(shared.id, '2026-12-28')]?.effect : mode
+      expect(expected).toBeTruthy()
+      expect(wrapper.get('.guest-card.is-seen').attributes('data-effect')).toBe(expected)
+      expect(playOnce).toHaveBeenCalledExactlyOnceWith(expected, store.settings.alarmVolume)
       expect(sync.acks[alarmKey(shared.id, '2026-12-28')]?.credit?.participantKey).toBe(databaseKey(ivan.id))
       expect(sync.acks[alarmKey(ordinary.id, '2026-12-28')]).toBeUndefined()
       await wrapper.get('button[aria-label="Аня"]').trigger('click')

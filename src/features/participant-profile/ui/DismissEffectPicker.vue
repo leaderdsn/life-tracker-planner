@@ -2,7 +2,7 @@
 import { nextTick, onScopeDispose, ref, useId, watch } from 'vue'
 
 import { GuestEventCard, useDeviceStore, useScheduleStore } from '@/entities/schedule'
-import { dismissEffectLabels, playOnce } from '@/shared/lib'
+import { createEffectDraw, dismissEffectLabels, playOnce } from '@/shared/lib'
 import type { Participant } from '@/entities/schedule'
 
 type Option = NonNullable<Participant['dismissEffect']> | 'standard'
@@ -13,13 +13,15 @@ const device = useDeviceStore()
 const id = useId()
 const options = [
   { label: 'Стандартный', value: 'standard' },
+  { label: 'Случайный', value: 'random' },
   ...Object.entries(dismissEffectLabels).map(([value, label]) => ({ value: value as keyof typeof dismissEffectLabels, label })),
 ] as const
 const pending = ref<Option>()
 const error = ref('')
 const preview = ref<HTMLElement>()
 const previewId = ref(0)
-const previewChoice = ref<Option>()
+const drawPreviewEffect = createEffectDraw()
+const previewChoice = ref<Exclude<Option, 'random'>>()
 const seen = ref(false)
 let stopSound: (() => void) | undefined
 
@@ -36,10 +38,11 @@ watch(() => props.participant.id, () => { error.value = ''; pending.value = unde
 
 async function demonstrate(choice: Option) {
   resetPreview()
-  previewChoice.value = choice
+  const effect = choice === 'random' ? drawPreviewEffect() : choice
+  previewChoice.value = effect
   const run = previewId.value
-  if (choice !== 'standard' && store.settings.sound && !device.muted) {
-    stopSound = playOnce(choice, store.settings.alarmVolume)
+  if (effect !== 'standard' && store.settings.sound && !device.muted) {
+    stopSound = playOnce(effect, store.settings.alarmVolume)
   }
   await nextTick()
   if (run !== previewId.value || !preview.value) return

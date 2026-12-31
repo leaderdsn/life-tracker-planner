@@ -1,4 +1,4 @@
-import { databaseKey as encodeKey, isDismissEffect } from '@/shared/lib'
+import { databaseKey as encodeKey, isDismissEffect, isDismissPreference } from '@/shared/lib'
 
 import { ALARM_SOUNDS } from '../../config'
 
@@ -121,6 +121,7 @@ export class FirebaseTransport implements SyncTransport {
             const credit = r.credit as Partial<NonNullable<AlarmAck['credit']>> | null | undefined
             const { participantKey, eventKey, date } = credit ?? {}
             return { by: r.by === 'admin' ? 'admin' : 'guest', at: Number(r.at) || 0,
+              ...(isDismissEffect(r.effect) ? { effect: r.effect } : {}),
               ...(r.by === 'guest' && typeof participantKey === 'string' && typeof eventKey === 'string' && typeof date === 'string'
                 ? { credit: { participantKey, eventKey, date } } : {}) }
           }),
@@ -129,7 +130,7 @@ export class FirebaseTransport implements SyncTransport {
       watch(`${this.base}/profiles`, (v) =>
         this.profilesEmitter.emit(
           decodeMap(v, (r): ParticipantProfile => ({
-            ...(isDismissEffect(r.dismissEffect) ? { dismissEffect: r.dismissEffect } : {}),
+            ...(isDismissPreference(r.dismissEffect) ? { dismissEffect: r.dismissEffect } : {}),
             ...(typeof r.avatar === 'string' ? { avatar: r.avatar } : {}),
             ...(ALARM_SOUNDS.find((s) => s === r.alarmSound) ? { alarmSound: r.alarmSound as AlarmSound } : {}),
           })),
@@ -261,7 +262,7 @@ export class FirebaseTransport implements SyncTransport {
     return this.write(`completions/${encodeKey(key.slice(0, split))}/${encodeKey(key.slice(split + 1))}`, value)
   }
 
-  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']): Promise<void> {
-    return this.write(`acks/${encodeKey(key)}`, { by, at: Date.now(), ...(credit ? { credit } : {}) })
+  ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit'], effect?: AlarmAck['effect']): Promise<void> {
+    return this.write(`acks/${encodeKey(key)}`, { by, at: Date.now(), ...(effect ? { effect } : {}), ...(credit ? { credit } : {}) })
   }
 }

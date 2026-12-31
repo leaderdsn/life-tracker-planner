@@ -34,6 +34,22 @@ describe('DismissEffectPicker', () => {
     wrapper.unmount()
   })
 
+  it('draws all eight animations before repeating and keeps the random preference', async () => {
+    const { wrapper, store, id } = setup()
+    await wrapper.get('input[value="random"]').setValue()
+    await flushPromises()
+    const samples = [wrapper.get('.guest-card.is-seen').attributes('data-effect')]
+    for (let i = 0; i < 8; i++) {
+      await wrapper.get('.dismiss-picker__replay').trigger('click')
+      await flushPromises()
+      samples.push(wrapper.get('.guest-card.is-seen').attributes('data-effect'))
+    }
+    expect(new Set(samples.slice(0, 8)).size).toBe(8)
+    expect(samples[8]).not.toBe(samples[7])
+    expect(store.participantById(id)?.dismissEffect).toBe('random')
+    wrapper.unmount()
+  })
+
   it('replays the sample without writing the profile again', async () => {
     const { wrapper, store } = setup()
     const save = vi.spyOn(store, 'updateOwnProfile')
