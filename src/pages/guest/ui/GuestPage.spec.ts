@@ -73,6 +73,25 @@ function setFullscreen(active: boolean) {
 }
 
 describe('GuestPage mute toggle', () => {
+  it('loads the music player on demand and stops it when the administrator disables music', async () => {
+    const store = useScheduleStore()
+    const wrapper = mountGuest()
+    expect(wrapper.find('[aria-label="Яндекс Музыка"]').exists()).toBe(false)
+    store.updateSettings({ guestMusicEnabled: true, guestMusicUrl: 'https://music.yandex.ru/album/1/track/2' })
+    await flushPromises()
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    await wrapper.get('button[aria-label="Яндекс Музыка"]').trigger('click')
+    const frame = wrapper.get('iframe').element
+    expect(frame.getAttribute('src')).toBe('https://music.yandex.ru/iframe/album/1/track/2')
+    await wrapper.get('button[aria-label="Свернуть плеер"]').trigger('click')
+    expect(wrapper.get('iframe').element).toBe(frame)
+    store.updateSettings({ guestMusicEnabled: false })
+    await flushPromises()
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    expect(wrapper.find('button[aria-label="Яндекс Музыка"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('does not mute when no PIN has been configured', async () => {
     const wrapper = mountGuest()
     await wrapper.get(`[aria-label="${OFF}"]`).trigger('click')

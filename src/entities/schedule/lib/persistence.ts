@@ -1,4 +1,4 @@
-import { isDismissPreference } from '@/shared/lib'
+import { isDismissPreference, yandexMusicPlayerUrl } from '@/shared/lib'
 
 import { ALARM_SOUNDS, DEFAULT_SETTINGS, SCHEMA_VERSION, STORAGE_KEY } from '../config'
 
@@ -93,6 +93,8 @@ function parseSettings(raw: unknown): Settings {
           : DEFAULT_SETTINGS.quietHours && { ...DEFAULT_SETTINGS.quietHours },
     guestAlarmLead: isReminderLead(s.guestAlarmLead) ? s.guestAlarmLead : DEFAULT_SETTINGS.guestAlarmLead,
     guestIdleReturn: num(s.guestIdleReturn, DEFAULT_SETTINGS.guestIdleReturn, 1),
+    guestMusicEnabled: s.guestMusicEnabled === true,
+    guestMusicUrl: yandexMusicPlayerUrl(s.guestMusicUrl),
     alarmSound: ALARM_SOUNDS.find((x) => x === s.alarmSound) ?? DEFAULT_SETTINGS.alarmSound,
     alarmVolume: Math.min(1, num(s.alarmVolume, DEFAULT_SETTINGS.alarmVolume, 0)),
     autoComplete: typeof s.autoComplete === 'boolean' ? s.autoComplete : DEFAULT_SETTINGS.autoComplete,

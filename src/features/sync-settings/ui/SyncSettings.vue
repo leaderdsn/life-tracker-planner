@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { GUEST_LEAD_OPTIONS, hashPin, ReminderLeadInput, SOUND_GROUPS, SOUND_LABELS, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
 import { env, ROUTE_NAMES } from '@/shared/config'
-import { playOnce, unlockAudio } from '@/shared/lib'
+import { playOnce, unlockAudio, yandexMusicPlayerUrl } from '@/shared/lib'
 
 import SyncBadge from './SyncBadge.vue'
 
@@ -27,6 +27,23 @@ const router = useRouter()
 const hasPin = computed(() => store.settings.adminPinHash !== null)
 const hasGuestPin = computed(() => Boolean(store.settings.guestPinHash))
 const firebaseReady = Boolean(env.firebase)
+const musicLink = ref('')
+const musicError = ref('')
+watch(() => store.settings.guestMusicUrl, (url) => {
+  musicLink.value = url
+  musicError.value = ''
+}, { immediate: true })
+
+function saveMusicLink() {
+  const url = yandexMusicPlayerUrl(musicLink.value)
+  if (!url && musicLink.value.trim()) {
+    musicError.value = 'В Яндекс Музыке откройте «Поделиться → HTML-код» и вставьте код плеера.'
+    return
+  }
+  musicError.value = ''
+  musicLink.value = url
+  store.updateSettings({ guestMusicUrl: url })
+}
 
 const volumePercent = computed({
   get: () => Math.round(store.settings.alarmVolume * 100),
@@ -159,6 +176,25 @@ function openGuestHere() {
         />
         <Button label="Прослушать" icon="pi pi-volume-up" severity="secondary" @click="preview" />
       </div>
+    </div>
+
+    <div v-if="store.isAdmin" class="sync-settings__link">
+      <div class="sync-settings__row">
+        <label for="guest-music-enabled">Яндекс Музыка на гостевом экране</label>
+        <ToggleSwitch
+          input-id="guest-music-enabled" :model-value="store.settings.guestMusicEnabled"
+          @update:model-value="store.updateSettings({ guestMusicEnabled: $event })"
+        />
+      </div>
+      <template v-if="store.settings.guestMusicEnabled">
+        <label for="guest-music-link">Ссылка на трек, альбом или HTML-код плеера</label>
+        <form class="sync-settings__pin-form" @submit.prevent="saveMusicLink">
+          <InputText id="guest-music-link" v-model="musicLink" maxlength="8192" placeholder="https://music.yandex.ru/…" />
+          <Button type="submit" label="Сохранить" severity="secondary" />
+        </form>
+        <p v-if="musicError" class="sync-settings__error" role="alert">{{ musicError }}</p>
+        <p v-else class="sync-settings__hint">Для плейлиста скопируйте «Поделиться → HTML-код». Музыку включают вручную в плеере.</p>
+      </template>
     </div>
 
     <div class="sync-settings__volume">

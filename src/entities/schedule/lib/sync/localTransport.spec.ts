@@ -15,6 +15,8 @@ const schedule: SharedSchedule = {
     quietHours: null,
     guestAlarmLead: 30,
     guestIdleReturn: 60,
+    guestMusicEnabled: false,
+    guestMusicUrl: '',
     alarmSound: 'chime',
     alarmVolume: 0.8,
     adminPinHash: null,

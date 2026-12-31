@@ -6,6 +6,7 @@ import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule
 import { GuestExit, PinKeypad } from '@/features/guest-exit'
 import { GuestPlayback, useGuestProgram } from '@/features/guest-playback'
 import { env, registerGuestScreen, ROUTE_NAMES } from '@/shared/config'
+import { yandexMusicPlayerUrl } from '@/shared/lib'
 import { AppDialog } from '@/shared/ui'
 import { GuestBoard } from '@/widgets/guest-board'
 
@@ -17,6 +18,19 @@ const { program, roomId } = useGuestProgram()
 const device = useDeviceStore()
 const router = useRouter()
 const store = useScheduleStore()
+const musicUrl = computed(() => started.value && store.settings.guestMusicEnabled && !device.muted
+  ? yandexMusicPlayerUrl(store.settings.guestMusicUrl) : '')
+const musicOpen = ref(false)
+const musicLoaded = ref(false)
+function closeMusic() {
+  musicOpen.value = false
+  musicLoaded.value = false
+}
+watch([roomId, musicUrl], closeMusic)
+function toggleMusic() {
+  musicOpen.value = !musicOpen.value
+  if (musicOpen.value) musicLoaded.value = true
+}
 const isAdmin = computed(() => device.role === 'admin')
 const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
 type PinAction = 'mute' | 'fullscreen'
@@ -128,6 +142,11 @@ watch(pinAction, (action) => {
         />
         <GuestExit v-else />
         <Button
+          v-if="musicUrl" type="button" class="guest-page__tool" label="Музыка" icon="pi pi-headphones"
+          severity="secondary" size="small" aria-label="Яндекс Музыка" title="Яндекс Музыка"
+          :aria-expanded="musicOpen" @click="toggleMusic"
+        />
+        <Button
           v-if="started && !audioReady"
           class="guest-page__tool"
           label="Включить звук"
@@ -174,6 +193,20 @@ watch(pinAction, (action) => {
         </button>
       </template>
     </GuestBoard>
+    <section v-if="musicUrl && musicLoaded" v-show="musicOpen" class="guest-page__music" aria-label="Яндекс Музыка">
+      <header>
+        <strong>Яндекс Музыка</strong>
+        <Button
+          type="button" icon="pi pi-minus" aria-label="Свернуть плеер" title="Свернуть плеер"
+          severity="secondary" size="small" @click="musicOpen = false"
+        />
+        <Button
+          type="button" icon="pi pi-times" aria-label="Закрыть и остановить музыку" title="Закрыть и остановить музыку"
+          severity="secondary" size="small" @click="closeMusic"
+        />
+      </header>
+      <iframe :src="musicUrl" title="Плеер Яндекс Музыки" referrerpolicy="strict-origin-when-cross-origin" />
+    </section>
     <GuestPlayback v-if="started" :key="roomId()" :program="program" :sound="audioReady && !device.muted" :volume="store.settings.alarmVolume" />
 
     <button v-if="!started" type="button" class="guest-page__start" @click="start">

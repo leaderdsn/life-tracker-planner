@@ -112,6 +112,8 @@ export type Settings = {
   guestAlarmLead: number
   /** seconds without interaction before the guest screen returns to «Все» */
   guestIdleReturn: number
+  guestMusicEnabled: boolean
+  guestMusicUrl: string
   alarmSound: AlarmSound
   /** 0..1 */
   alarmVolume: number

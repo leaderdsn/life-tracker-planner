@@ -177,6 +177,8 @@ export const DEFAULT_SETTINGS: Settings = {
   quietHours: { from: '22:00', to: '07:00' },
   guestAlarmLead: 30,
   guestIdleReturn: 60,
+  guestMusicEnabled: false,
+  guestMusicUrl: '',
   alarmSound: 'chime',
   alarmVolume: 0.8,
   adminPinHash: null,

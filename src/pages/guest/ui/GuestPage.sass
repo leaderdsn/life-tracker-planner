@@ -18,6 +18,29 @@
     @media (prefers-reduced-motion: reduce)
       display: inline-flex
 
+  &__music
+    position: fixed
+    z-index: 10
+    right: 1rem
+    bottom: 1rem
+    width: min(28rem, calc(100vw - 2rem))
+    border-radius: 1rem
+    overflow: hidden
+    box-shadow: var(--app-shadow-3)
+    +ds.theme-surface
+    header
+      display: flex
+      gap: .5rem
+      align-items: center
+      padding: .5rem .75rem
+    strong
+      flex: 1
+    iframe
+      display: block
+      width: 100%
+      height: min(24rem, 55vh)
+      border: 0
+
   &__fullscreen
     display: grid
     flex-shrink: 0
