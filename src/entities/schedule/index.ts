@@ -1,3 +1,4 @@
+export { default as GuestEventCard } from './ui/guest-card/GuestEventCard.vue'
 export type { EffectiveCompletion } from './lib'
 export type {
   AlarmAck,

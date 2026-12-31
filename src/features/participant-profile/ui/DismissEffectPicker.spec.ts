@@ -28,7 +28,22 @@ describe('DismissEffectPicker', () => {
       await flushPromises()
       expect(radio.element.checked).toBe(true)
       expect(store.participantById(id)?.dismissEffect).toBe(effect === 'standard' ? undefined : effect)
+      const sample = wrapper.get('.guest-card.is-seen')
+      expect(sample.attributes('data-effect')).toBe(effect === 'standard' ? undefined : effect)
     }
+    wrapper.unmount()
+  })
+
+  it('replays the sample without writing the profile again', async () => {
+    const { wrapper, store } = setup()
+    const save = vi.spyOn(store, 'updateOwnProfile')
+    await wrapper.get('input[value="stamp"]').setValue()
+    await flushPromises()
+    const previous = wrapper.get('.guest-card__stamp').element
+    await wrapper.get('.dismiss-picker__replay').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.guest-card__stamp').element).not.toBe(previous)
+    expect(save).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
 

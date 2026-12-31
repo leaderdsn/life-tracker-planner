@@ -333,8 +333,8 @@ function play(sound: PlaybackSound, volume: number, waitForUnlock = false) {
   return schedule(ctx, sound, volume)
 }
 
-export function playOnce(sound: PlaybackSound, volume: number): void {
-  play(sound, volume)
+export function playOnce(sound: PlaybackSound, volume: number) {
+  return play(sound, volume)
 }
 
 export function playLoop(sound: PlaybackSound | readonly PlaybackSound[], volume: number, intervalMs = LOOP_INTERVAL_MS): void {

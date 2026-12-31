@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import GuestEventCard from './GuestEventCard.vue'
 
-import type { EventStatus, Participant } from '@/entities/schedule'
+import type { EventStatus, Participant } from '../../model/types'
 
 const participant: Participant = { id: 'r', name: 'Миша', color: '#cfe2ff', order: 0 }
 

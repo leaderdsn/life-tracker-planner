@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, watch } from 'vue'
 
-import { chipBackground, EventCategoryIcon, initialOf } from '@/entities/schedule'
+import EventCategoryIcon from '../EventCategoryIcon.vue'
+import { chipBackground, initialOf } from '../participantView'
 import { readableInkForAll } from '@/shared/lib'
-import type { EventCategory, EventStatus, Participant } from '@/entities/schedule'
+import type { EventCategory, EventStatus, Participant } from '../../model/types'
 
 import { playDismissScene } from './dismissScene'
 import { releaseBalloon } from './releaseBalloon'
