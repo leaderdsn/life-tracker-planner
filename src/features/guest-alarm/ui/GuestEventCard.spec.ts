@@ -7,7 +7,7 @@ import type { EventStatus, Participant } from '@/entities/schedule'
 
 const participant: Participant = { id: 'r', name: 'Миша', color: '#cfe2ff', order: 0 }
 
-function mountCard(props: { status?: EventStatus; seen?: boolean; ringing?: boolean } = {}) {
+function mountCard(props: { effect?: Participant['dismissEffect']; status?: EventStatus; seen?: boolean; ringing?: boolean } = {}) {
   return mount(GuestEventCard, {
     props: { title: 'Вокал', category: 'activity', time: '09:00', place: 'Студия', participants: [participant], status: 'upcoming', ...props },
   })
@@ -30,6 +30,17 @@ describe('GuestEventCard', () => {
     expect(wrapper.find('.pi-bell').exists()).toBe(true)
     await wrapper.trigger('click')
     expect(wrapper.emitted('dismiss')).toHaveLength(1)
+  })
+
+  it.each([['shatter', '.guest-card__fracture'], ['deflate', '.guest-card__latex']] as const)('shows %s on click and keeps the mark after reopening', async (effect, selector) => {
+    const wrapper = mountCard({ effect, ringing: true })
+    await wrapper.trigger('click')
+    await wrapper.setProps({ seen: true, ringing: false })
+    expect(wrapper.find(selector).exists()).toBe(true)
+    expect(wrapper.classes()).toContain('is-reacting')
+    const reopened = mountCard({ effect, seen: true })
+    expect(reopened.find(selector).exists()).toBe(true)
+    expect(reopened.classes()).not.toContain('is-reacting')
   })
 
   it('обычная карточка не отправляет dismiss по нажатию', async () => {

@@ -18,6 +18,7 @@ const props = defineProps<{
   participantIds: string[]
   chooseParticipants?: boolean
   initial?: ScheduleEvent
+  seriesDays?: Weekday[]
   lockVisibility?: boolean
   submitLabel: string
 }>()
@@ -30,7 +31,13 @@ const uid = useId()
 const store = useScheduleStore()
 const isMobile = useIsMobile()
 
-const draft = ref<EventDraft>(props.initial ? eventToDraft(props.initial) : createDraft())
+function initialDraft(): EventDraft {
+  if (!props.initial) return createDraft()
+  const draft = eventToDraft(props.initial)
+  if (props.seriesDays) draft.days = [...props.seriesDays]
+  return draft
+}
+const draft = ref(initialDraft())
 const error = ref<{ field: string; message: string } | null>(null)
 const suggestions = ref<string[]>([])
 const reminder = useTemplateRef('reminder')
@@ -58,7 +65,7 @@ const workdaysSelected = computed(
 watch(
   () => props.initial,
   (event) => {
-    draft.value = event ? eventToDraft(event) : createDraft()
+    draft.value = initialDraft()
     selectedParticipants.value = [...(event?.participantIds ?? props.participantIds)]
     error.value = null
   },
@@ -70,7 +77,7 @@ function search(query: string) {
 }
 
 function pickDay(day: Weekday) {
-  draft.value.days = editing.value ? [day] : toggleDay(draft.value.days, day)
+  draft.value.days = editing.value && !props.seriesDays ? [day] : toggleDay(draft.value.days, day)
 }
 
 function isBlank() {
@@ -157,7 +164,7 @@ defineExpose({ submit, isBlank })
           {{ WEEKDAY_SHORT[day] }}
         </button>
       </div>
-      <div v-if="!editing" class="event-form__quick">
+      <div v-if="!editing || seriesDays" class="event-form__quick">
         <button
           type="button"
           class="event-form__quick-btn"

@@ -37,6 +37,7 @@ async function setup(household: string | null) {
         SectionVisibilitySettings: true,
         NotificationSettings: true,
         SyncSettings: true,
+        PlaybackSettings: true,
         ImportExportPanel: true,
       },
     },

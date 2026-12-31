@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { alarmKey, STORAGE_KEY, useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/schedule'
-import { databaseKey, playLoop, stopLoop } from '@/shared/lib'
+import { databaseKey, playLoop, playOnce, stopLoop } from '@/shared/lib'
 
 import GuestBoard from './GuestBoard.vue'
 
@@ -11,6 +11,7 @@ vi.mock('@/features/sync-settings', () => ({ SyncBadge: { template: '<span />' }
 vi.mock('@/shared/lib', async (importOriginal) => ({
   ...await importOriginal<Record<string, unknown>>(),
   playLoop: vi.fn(),
+  playOnce: vi.fn(),
   stopLoop: vi.fn(),
 }))
 
@@ -31,6 +32,7 @@ describe('GuestBoard', () => {
     const anna = store.addParticipant({ name: 'Аня', color: '#00897B' })
     const ivan = store.addParticipant({ name: 'Иван', color: '#3748BF' })
     const sync = useSyncStore()
+    await store.updateOwnProfile(ivan.id, { dismissEffect: 'shatter' })
     for (const p of [anna, ivan]) await sync.ack(alarmKey(p.id, '2026-12-27'), 'guest',
       { participantKey: databaseKey(p.id), date: '2026-12-27', eventKey: p.id })
     const shared = store.addEvent({ date: '2026-12-28', start: '10:00', title: 'Вокал', category: 'activity', participantIds: [anna.id, ivan.id] })
@@ -42,6 +44,7 @@ describe('GuestBoard', () => {
       await wrapper.get('button[aria-label="Иван"]').trigger('click')
       expect(wrapper.find('.guest-column__mark').exists()).toBe(false)
       await wrapper.get('.guest-card.is-ringing').trigger('click')
+      expect(playOnce).toHaveBeenCalledExactlyOnceWith('shatter', store.settings.alarmVolume)
       expect(sync.acks[alarmKey(shared.id, '2026-12-28')]?.credit?.participantKey).toBe(databaseKey(ivan.id))
       expect(sync.acks[alarmKey(ordinary.id, '2026-12-28')]).toBeUndefined()
       await wrapper.get('button[aria-label="Аня"]').trigger('click')

@@ -203,3 +203,61 @@
 
     &:focus-visible
       +ds.focus-ring
+
+
+.guest-card__fracture, .guest-card__latex
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  border-radius: inherit
+  pointer-events: none
+
+.guest-card__fracture
+  color: var(--app-card-muted)
+  overflow: hidden
+
+.guest-card__skin
+  fill: var(--guest-card-surface, var(--app-card))
+  stroke: var(--guest-card-edge, var(--app-card-muted))
+  stroke-width: 1
+  vector-effect: non-scaling-stroke
+
+.guest-card__fold
+  fill: none
+  stroke: var(--app-card-muted)
+  opacity: .4
+  stroke-width: 1
+  vector-effect: non-scaling-stroke
+
+.guest-card[data-effect=deflate].is-seen
+  background: transparent
+  border-color: transparent
+  box-shadow: none
+  backdrop-filter: none
+  .guest-card__row
+    padding: 1em 10% 1.15em 6%
+.guest-card.is-flying
+  visibility: hidden
+
+.guest-card__row
+  position: relative
+
+@media (prefers-reduced-motion: no-preference)
+  .guest-card.is-reacting .guest-card__fracture path
+    transform-box: fill-box
+    transform-origin: center
+    animation: guest-glass-split .62s ease-out both
+    &:nth-child(even)
+      --slide: -5px
+      --turn: -3deg
+  @keyframes guest-glass-split
+    0%
+      opacity: 0
+    14%
+      opacity: 1
+      fill-opacity: .38
+    45%
+      transform: translate(var(--slide, 5px), 3px) rotate(var(--turn, 3deg))
+    100%
+      transform: none

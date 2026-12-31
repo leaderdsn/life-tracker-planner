@@ -8,7 +8,7 @@ import { GuestEventCard, useGuestAlarms } from '@/features/guest-alarm'
 import { GuestWeather } from '@/features/guest-weather'
 import { SyncBadge } from '@/features/sync-settings'
 import { CalendarThemeBanner } from '@/features/toggle-theme'
-import { databaseKey, parseIsoDate, toIsoDate } from '@/shared/lib'
+import { databaseKey, parseIsoDate, playOnce, toIsoDate } from '@/shared/lib'
 
 import { useAlarmSound } from '../model/useAlarmSound'
 import { useIdleReturn } from '../model/useIdleReturn'
@@ -130,6 +130,13 @@ const hiddenRinging = computed(() =>
     .map((occ) => toItem(occ, dayOccurrences.value))
 )
 
+// Off-screen alarms normally disappear immediately after acknowledgement.
+const finishing = ref<BoardItem[]>([])
+const finishTimers = new Set<ReturnType<typeof setTimeout>>()
+onUnmounted(() => finishTimers.forEach(clearTimeout))
+const trayItems = computed(() => [...hiddenRinging.value, ...finishing.value.filter((item) =>
+  sync.acks[item.key] && !hiddenRinging.value.some((current) => current.key === item.key))])
+
 function alarmTime(occ: Occurrence) {
   return occ.date === todayIso.value ? occ.event.start : `${alarmDateFormat.format(occ.startAt)}, ${occ.event.start}`
 }
@@ -173,6 +180,17 @@ function dismiss(key: string, columnId?: string) {
   const selectedId = viewedParticipantId.value
   const participantId = columnId ?? (selectedId && selectedId !== 'all' ? selectedId :
     occ.event.participantIds.length === 1 ? occ.event.participantIds[0] : undefined)
+  const effect = participantId ? store.participantById(participantId)?.dismissEffect : undefined
+  const trayItem = hiddenRinging.value.find((item) => item.key === key)
+  if (effect && trayItem) {
+    finishing.value.push({ ...trayItem, ringing: false, seen: true })
+    const timer = setTimeout(() => {
+      finishing.value = finishing.value.filter((item) => item.key !== key)
+      finishTimers.delete(timer)
+    }, effect === 'deflate' ? 2700 : 800)
+    finishTimers.add(timer)
+  }
+  if (effect && props.audioEnabled && store.settings.sound && !device.muted) playOnce(effect, store.settings.alarmVolume)
   const participantKey = participantId && occ.event.participantIds.includes(participantId) ? databaseKey(participantId) : undefined
   const session = rooms.session
   const eligible = participantKey && (rooms.enabled
@@ -236,17 +254,19 @@ function dismiss(key: string, columnId?: string) {
       </nav>
     </div>
 
-    <ul v-if="hiddenRinging.length" class="guest-board__alarms" aria-label="Сейчас звенит">
-      <li v-for="item in hiddenRinging" :key="item.key">
+    <ul v-if="trayItems.length" class="guest-board__alarms" aria-label="Сейчас звенит">
+      <li v-for="item in trayItems" :key="item.key">
         <GuestEventCard
           :title="item.occ.event.title"
           :category="item.occ.event.category"
           :time="alarmTime(item.occ)"
+          :effect="(store.participantById(viewedParticipantId ?? '') ?? (item.participants.length === 1 ? item.participants[0] : undefined))?.dismissEffect"
           :place="item.occ.event.place"
           :description="item.occ.event.note"
           :participants="item.participants"
           :status="item.status"
-          ringing
+          :ringing="item.ringing"
+          :seen="item.seen"
           :show-who="!store.isParticipant"
           :labels="labels"
           @dismiss="dismiss(item.key)"

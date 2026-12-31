@@ -108,6 +108,17 @@ describe('participants', () => {
 })
 
 describe('events and the derived grid', () => {
+  it('keeps the existing Friday when Thursday is deselected in a legacy weekly series', () => {
+    const store = makeStore(false)
+    const thu = store.addEvent(newEvent({ day: 'thu' }))
+    const fri = store.addEvent(newEvent({ day: 'fri', excludedDates: ['2027-01-08'] }))
+    const other = store.addEvent(newEvent({ day: 'fri', seriesId: 'independent' }))
+    expect(store.weeklySeries(thu).map((item) => item.day)).toEqual(['thu', 'fri'])
+    store.replaceWeeklySeries(thu.id, [newEvent({ day: 'fri' })])
+    expect(store.events.map((item) => item.id).sort()).toEqual([other.id, fri.id].sort())
+    expect(store.events.find((item) => item.id === fri.id)?.excludedDates).toEqual(['2027-01-08'])
+  })
+
   it('rechecks conflicts caused by a second move without saving a partial resolution', () => {
     const store = makeStore(false)
     store.updateSettings({ autoComplete: false })
@@ -150,6 +161,20 @@ describe('events and the derived grid', () => {
     expect(store.events.find((item) => item.id === event.id)?.excludedDates).toEqual(['2024-03-04', '2024-03-18'])
     expect(store.undo()).toBe(true)
     expect(store.events.find((item) => item.id === event.id)?.excludedDates).toBeUndefined()
+  })
+
+  it.each([undefined, 'weekly'])('removes all weekdays together and restores their marks (series %s)', (seriesId) => {
+    const store = makeStore(false)
+    const monday = store.addEvent(newEvent({ seriesId, day: 'mon' }))
+    const friday = store.addEvent(newEvent({ seriesId, day: 'fri' }))
+    const other = store.addEvent(newEvent({ seriesId: 'separate', day: 'fri' }))
+    store.toggleCompletion(friday.id, '2024-03-08')
+    store.removeEvent(monday.id, 'series')
+    expect(store.events).toEqual([other])
+    expect(store.completionFor(friday.id, '2024-03-08')).toBeUndefined()
+    expect(store.undo()).toBe(true)
+    expect(store.events).toEqual([monday, friday, other])
+    expect(store.completionFor(friday.id, '2024-03-08')?.status).toBe('done')
   })
 
   it('excludes just one occurrence and restores it together with its completion on undo', () => {

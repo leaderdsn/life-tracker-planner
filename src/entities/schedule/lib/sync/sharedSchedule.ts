@@ -16,14 +16,14 @@ const record = (value: unknown): Record<string, unknown> => value && typeof valu
 
 export function encodeEntry(event: ScheduleEvent) {
   const shared = event.shared || event.participantIds.length > 1
-  const { needsReview, showInAll } = event
+  const { needsReview, showInAll, seriesId } = event
   return {
     id: event.id,
     owner: shared ? undefined : databaseKey(event.participantIds[0] ?? ''),
     members: shared ? Object.fromEntries(event.participantIds.map((id) => [databaseKey(id), true])) : undefined,
     details: editableEventDetails(event),
     excluded: event.excludedDates?.length ? Object.fromEntries(event.excludedDates.map((date) => [date, true])) : undefined,
-    meta: needsReview || showInAll === false ? { needsReview, showInAll } : undefined,
+    meta: seriesId || needsReview || showInAll === false ? { needsReview, showInAll, seriesId } : undefined,
   }
 }
 

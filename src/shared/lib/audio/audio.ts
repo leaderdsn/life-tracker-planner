@@ -40,7 +40,7 @@ export type AlarmSoundName =
   | 'tripleburst'
   | 'rise'
 
-export type PlaybackSound = AlarmSoundName | 'birthday'
+export type PlaybackSound = AlarmSoundName | 'birthday' | 'shatter' | 'deflate'
 
 export type Note = {
   freq: number
@@ -227,6 +227,21 @@ function birthdayNotes(): Note[] {
 }
 
 function notesFor(sound: PlaybackSound): Note[] {
+  if (sound === 'shatter') {
+    // An initial crack followed by irregular, increasingly quiet shard impacts.
+    return [
+      { freq: 3300, to: 680, at: 0, length: 0.045, type: 'sawtooth', gain: 0.22, attack: 0.001 },
+      ...[2200, 3400, 1620, 3850, 2750, 1900, 3170].flatMap((hz, i) =>
+        struck(hz, 0.018 + i * i * 0.011, 0.14 - i * 0.009, 0.18 / (1 + i * 0.4), 1.57)),
+    ]
+  }
+  if (sound === 'deflate') {
+    // A sliding rubber squeak with fluttering pulses as the air runs out.
+    return Array.from({ length: 32 }, (_, i): Note => ({
+      freq: 920 - i * 20 + Math.sin(i * 0.8) * 90, to: 610 - i * 15,
+      at: i * (0.048 + i * 0.0009), length: 0.12, attack: 0.012, type: 'sawtooth', gain: 0.082 - i * 0.0023,
+    }))
+  }
   return sound === 'birthday' ? birthdayNotes() : (SOUND_GENERATORS[sound] ?? SOUND_GENERATORS.chime)()
 }
 

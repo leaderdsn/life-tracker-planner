@@ -8,13 +8,15 @@ import { useDeviceStore } from './deviceStore'
 import { useScheduleStore } from './scheduleStore'
 import { useSyncStore } from './syncStore'
 
-import type { SharedSchedule, SyncedCompletion } from './types'
+import type { ParticipantProfile, SharedSchedule, SyncedCompletion } from './types'
 
 const wire = vi.hoisted(() => ({
   schedule: vi.fn<(value: SharedSchedule | null) => void>(),
   marks: vi.fn<(value: Record<string, SyncedCompletion>) => void>(),
   push: vi.fn(),
   mark: vi.fn(),
+  profileWrite: vi.fn(),
+  profiles: vi.fn<(value: Record<string, ParticipantProfile>) => void>(),
 }))
 
 vi.mock('@/shared/config', async (original) => {
@@ -32,7 +34,8 @@ vi.mock('../lib', async (original) => ({
     onStatus: () => () => {},
     onRinging: () => () => {},
     onAcks: () => () => {},
-    onProfiles: () => () => {},
+    onProfiles: (callback: (value: Record<string, ParticipantProfile>) => void) => { wire.profiles.mockImplementation(callback); return () => {} },
+    pushProfile: wire.profileWrite,
     pushSchedule: wire.push,
     setCompletion: wire.mark,
   }),
@@ -61,6 +64,25 @@ afterEach(() => {
 })
 
 describe('cloud room data', () => {
+  it('updates just the effect and retains it across schedule refreshes', async () => {
+    useDeviceStore().useRoomSession({ role: 'participant', room: 'room-one', participantId: 'one' })
+    const store = useScheduleStore()
+    wire.schedule(snapshot())
+    wire.profiles({ one: { alarmSound: 'bell' } })
+    await nextTick()
+    wire.profileWrite.mockImplementationOnce(() => {
+      wire.profiles({ one: { alarmSound: 'bell', dismissEffect: 'shatter' } })
+    })
+    expect(await store.updateOwnProfile('one', { dismissEffect: 'shatter' })).toBe(true)
+    expect(wire.profileWrite).toHaveBeenLastCalledWith('one', { dismissEffect: 'shatter', alarmSound: 'bell' }, { dismissEffect: 'shatter' })
+    wire.schedule(snapshot())
+    await nextTick()
+    expect(store.ownParticipant?.dismissEffect).toBe('shatter')
+    wire.profileWrite.mockRejectedValueOnce(Object.assign(new Error('Permission denied'), { code: 'PERMISSION_DENIED' }))
+    expect(await store.updateOwnProfile('one', { dismissEffect: 'deflate' })).toContain('PERMISSION_DENIED')
+    expect(store.ownParticipant?.dismissEffect).toBe('shatter')
+  })
+
   it('does not seed a new room with old browser data or echo another admin’s updates', async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()))
     useDeviceStore().useRoomSession({ role: 'admin', room: 'room-one' })

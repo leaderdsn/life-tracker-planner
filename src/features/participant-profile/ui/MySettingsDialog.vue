@@ -8,6 +8,7 @@ import { ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 
 import AvatarPicker from './AvatarPicker.vue'
+import DismissEffectPicker from './DismissEffectPicker.vue'
 import SoundPicker from './SoundPicker.vue'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -45,6 +46,7 @@ async function leave() {
           :model-value="me.alarmSound"
           @update:model-value="store.updateOwnProfile(me.id, { alarmSound: $event })"
         />
+        <DismissEffectPicker :participant="me" />
       </section>
 
       <section aria-labelledby="my-avatar">

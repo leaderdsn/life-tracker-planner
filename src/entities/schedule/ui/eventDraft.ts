@@ -1,5 +1,5 @@
 import { WEEKDAYS } from '../config'
-import { normalizeEvent } from '../lib'
+import { normalizeEvent, randomId } from '../lib'
 
 import type { EventCategory, IsoDate, ScheduleEvent, Weekday } from '../model/types'
 
@@ -63,6 +63,7 @@ export function draftToEvents(
   const shared = {
     ...base,
     id: '',
+    seriesId: base.seriesId ?? randomId(new Set()),
     participantIds,
     title: draft.title,
     start: draft.start,

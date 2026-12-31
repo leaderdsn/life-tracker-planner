@@ -26,6 +26,7 @@ import {
   toProfile,
   toShared,
   uniqueId,
+  withoutProfile,
 } from '../lib'
 import type { CompletionSyncState, ImportPlan } from '../lib'
 import { occurrenceRefKey, planReschedule } from '../lib/reschedule'
@@ -214,9 +215,12 @@ export const useScheduleStore = defineStore('schedule', () => {
         settings.value = clone(data.settings)
       } finally { applyingCloud = false }
     })
-    watch(() => sync.remoteProfiles, (profiles) => {
+    watch(() => sync.remoteProfiles, (profiles, previous) => {
       applyingCloud = true
-      try { participants.value = mergeProfiles(participants.value, profiles) }
+      try {
+        const base = participants.value.map((p) => p.id in previous && !(p.id in profiles) ? withoutProfile(p) : p)
+        participants.value = mergeProfiles(base, profiles)
+      }
       finally { applyingCloud = false }
     })
   }
@@ -319,7 +323,7 @@ export const useScheduleStore = defineStore('schedule', () => {
       if (e.key !== STORAGE_KEY || !isRemote.value) return
       const local = load()
       if (!local) return
-      participants.value = local.participants
+      participants.value = mergeProfiles(local.participants, sync.remoteProfiles)
       events.value = local.events
       settings.value = local.settings
     })
@@ -394,7 +398,7 @@ export const useScheduleStore = defineStore('schedule', () => {
     if (!p) return
     if (patch.name !== undefined && !patch.name.trim()) throw new Error('Введите имя')
     Object.assign(p, patch, patch.name !== undefined ? { name: patch.name.trim() } : {})
-    if ('avatar' in patch || 'alarmSound' in patch) void sync.pushProfile(id, toProfile(p))
+    if ('avatar' in patch || 'alarmSound' in patch || 'dismissEffect' in patch) void sync.pushProfile(id, toProfile(p))
   }
 
   /** Sets or clears a participant's PIN, salted with the household and participant. */
@@ -412,18 +416,23 @@ export const useScheduleStore = defineStore('schedule', () => {
     }
     const i = participants.value.findIndex((x) => x.id === id)
     const current = participants.value[i]
-    if (!current) return
+    if (!current) return false
     const next: Participant = { ...current }
     if ('avatar' in patch) {
       if (patch.avatar) next.avatar = patch.avatar
       else delete next.avatar
     }
+    if ('dismissEffect' in patch) {
+      if (patch.dismissEffect) next.dismissEffect = patch.dismissEffect
+      else delete next.dismissEffect
+    }
     if ('alarmSound' in patch) {
       if (patch.alarmSound) next.alarmSound = patch.alarmSound
       else delete next.alarmSound
     }
-    participants.value[i] = next
-    void sync.pushProfile(id, toProfile(next))
+    // In a cloud room the profile listener applies the write and its eventual server result.
+    if (!cloud) participants.value[i] = next
+    return sync.pushProfile(id, toProfile(next), patch)
   }
 
   /** Same permissions as updateProfile: a participant device may only touch its own participant. */
@@ -470,6 +479,43 @@ export const useScheduleStore = defineStore('schedule', () => {
     events.value[index] = normalizeEvent({ ...current, ...patch, id, needsReview: undefined })
   }
 
+  function weeklySeries(event: ScheduleEvent): ScheduleEvent[] {
+    if (!event.day || event.date) return [event]
+    if (event.seriesId) return events.value.filter((other) => other.seriesId === event.seriesId && other.day && !other.date)
+    // Legacy entries have no series ID. Compare the schedule details and the full roster.
+    const signature = (item: ScheduleEvent) => JSON.stringify([
+      item.title, item.start, item.end, item.place, item.note, item.category, item.remindBefore,
+      item.showInAll, item.shared, item.needsReview, [...item.participantIds].sort(),
+    ])
+    const key = signature(event)
+    return events.value.filter((other) => other.day && !other.date && !other.seriesId && signature(other) === key)
+  }
+
+  function replaceWeeklySeries(id: string, drafts: NewEvent[]) {
+    assertEditable()
+    const event = events.value.find((item) => item.id === id)
+    if (!event || !drafts.length) throw new Error('Занятие больше недоступно')
+    const members = weeklySeries(event)
+    const existing = new Set(members.map((item) => item.id))
+    const taken = new Set(events.value.map((item) => item.id))
+    const seriesId = event.seriesId ?? randomId(new Set(events.value.map((item) => item.seriesId ?? '')))
+    const kept = new Set<string>()
+    const next = drafts.map((draft) => {
+      const match = members.find((item) => item.day === draft.day) ??
+        (drafts.length === 1 && (draft.date || members.length === 1) ? event : undefined)
+      const nextId = match?.id ?? randomId(taken)
+      taken.add(nextId)
+      kept.add(nextId)
+      return normalizeEvent({ ...draft, id: nextId, seriesId, needsReview: undefined,
+        excludedDates: match?.day === draft.day ? match?.excludedDates : undefined })
+    })
+    rememberForUndo()
+    events.value = [...events.value.filter((item) => !existing.has(item.id)), ...next]
+    if (members.some((item) => !kept.has(item.id))) {
+      commitCompletions(completions.value.filter((item) => !existing.has(item.eventId) || kept.has(item.eventId)))
+    }
+  }
+
   function canEditEvent(event: Pick<ScheduleEvent, 'participantIds'> | undefined) {
     return Boolean(event && (isAdmin.value || (isParticipant.value && device.canEditAssigned &&
       device.participantId && event.participantIds.includes(device.participantId))))
@@ -510,7 +556,9 @@ export const useScheduleStore = defineStore('schedule', () => {
     const event = events.value.find((item) => item.id === id)
     if (!event || !canDeleteOwnEvent(event)) throw new Error('Нет права удалять это занятие')
     if (dates && !canExcludeDates(event, dates)) throw new Error('На одну из выбранных дат занятия уже нет')
-    await sync.deleteOwnEvent(id, dates ? [...new Set(dates)] : undefined)
+    const series = dates ? [event] : weeklySeries(event)
+    if (!series.every(canDeleteOwnEvent)) throw new Error('Нет права удалить всю серию')
+    await sync.deleteOwnEvents(series.map((member) => member.id), dates ? [...new Set(dates)] : undefined)
   }
 
   async function leaveSharedEvent(id: string) {
@@ -523,6 +571,9 @@ export const useScheduleStore = defineStore('schedule', () => {
     const event = events.value.find((item) => item.id === id)
     if (!cloud || !isParticipant.value || !event || !canEditEvent(event)) throw new Error('Нет права редактировать это занятие')
     const next = normalizeEvent({ ...event, ...editableEventDetails({ ...event, ...patch }) })
+    if (next.day && next.day !== event.day && weeklySeries(event).some((item) => item.day === next.day)) {
+      throw new Error('В этот день занятие серии уже есть')
+    }
     await sync.updateEventDetails(next)
   }
 
@@ -532,11 +583,15 @@ export const useScheduleStore = defineStore('schedule', () => {
     if (e) delete e.needsReview
   }
 
-  function removeEvent(id: string) {
+  function removeEvent(id: string, scope: 'single' | 'series' = 'single') {
     assertEditable()
+    const event = events.value.find((item) => item.id === id)
+    if (!event) return
+    const members = scope === 'series' ? weeklySeries(event) : [event]
+    const removed = new Set(members.map((member) => member.id))
     rememberForUndo()
-    events.value = events.value.filter((e) => e.id !== id)
-    commitCompletions(completions.value.filter((c) => c.eventId !== id))
+    events.value = events.value.filter((item) => !removed.has(item.id))
+    commitCompletions(completions.value.filter((item) => !removed.has(item.eventId)))
   }
 
   function removeEventOccurrence(id: string, date: IsoDate): boolean {
@@ -691,6 +746,8 @@ export const useScheduleStore = defineStore('schedule', () => {
     addEvent,
     addEvents,
     updateEvent,
+    weeklySeries,
+    replaceWeeklySeries,
     canEditEvent,
     canManageOwnEvents,
     canDeleteOwnEvent,

@@ -27,6 +27,26 @@
       "$room": {
         ".read": "auth != null && (auth.uid === $room || root.child('ownedRooms/'+auth.uid+'/'+$room).exists()) && auth.token.firebase.sign_in_provider === 'password' && auth.token.email != null && !auth.token.email.matches(/.*@participant[.]life-tracker[.]invalid$/) && !root.child('roomArchives/'+$room).exists() && !data.child('archive').exists()",
         ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && ((auth.token.email != null && !auth.token.email.matches(/.*@participant[.]life-tracker[.]invalid$/) && (auth.uid === $room || root.child('ownedRooms/'+auth.uid+'/'+$room).exists()) && !root.child('roomArchives/'+$room).exists() && !data.child('archive').exists() && !newData.child('archive').exists() && !newData.child('archiveData').exists() && (newData.exists() || !newData.parent().parent().child('ownedRooms/'+auth.uid+'/'+$room).exists())) || (auth.token.email_verified === true && auth.token.email === 'leaderdsn@yandex.ru' && !newData.exists() && root.child('roomArchives/'+$room+'/archivedAt').isNumber() && root.child('roomArchives/'+$room+'/archivedAt').val() <= now - 1209600000 && !newData.parent().parent().child('roomArchives/'+$room).exists()))",
+        "guestPlayback": {
+          ".read": "auth != null && !root.child('roomArchives/'+$room).exists() && ((auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val()).exists()) || (auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true && root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).isString() && root.child('rooms/'+$room+'/administrators/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()+'/email').val() === auth.token.email && root.child('rooms/'+$room+'/data/schedule/roster/'+root.child('rooms/'+$room+'/administratorClaims/'+auth.uid).val()).exists()))",
+          ".validate": "newData.hasChildren(['at','seconds','audio','name'])",
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "fireworks": { ".validate": "newData.isBoolean()" },
+          "seconds": {
+            ".validate": "newData.val() === 3 || newData.val() === 5 || newData.val() === 10"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 255"
+          },
+          "audio": {
+            ".validate": "newData.isString() && newData.val().beginsWith('data:audio/mpeg;base64,') && newData.val().length <= 9786735"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "themeOptions": {
           "restricted": {
             ".write": "auth != null && !newData.exists() && (auth.uid === $room || root.child('ownedRooms/'+auth.uid+'/'+$room).exists()) && auth.token.firebase.sign_in_provider === 'password' && auth.token.email != null && !auth.token.email.matches(/.*@participant[.]life-tracker[.]invalid$/) && !root.child('roomArchives/'+$room).exists() && !root.child('rooms/'+$room+'/archive').exists()",
@@ -153,6 +173,7 @@
               ".write": "auth != null && !root.child('roomArchives/'+$room).exists() && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() === $participant && root.child('rooms/'+$room+'/data/schedule/roster/'+$participant).exists()",
               "at": { ".validate": "newData.isNumber()" },
               "avatar": { ".validate": "newData.isString() && newData.val().length <= 220000" },
+              "dismissEffect": { ".validate": "newData.val() === 'shatter' || newData.val() === 'deflate'" },
               "alarmSound": { ".validate": "newData.isString() && newData.val().length <= 32" },
               "$other": { ".validate": false }
             }

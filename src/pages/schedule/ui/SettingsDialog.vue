@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 
 import { roomError, useRoomStore } from '@/entities/room'
 import { useDeviceStore, useScheduleStore } from '@/entities/schedule'
+import { PlaybackSettings } from '@/features/guest-playback'
 import { WeatherSettings } from '@/features/guest-weather'
 import { downloadScheduleBackup, ImportExportPanel } from '@/features/import-export'
 import { NotificationSettings } from '@/features/notifications'
@@ -103,6 +104,10 @@ function switchUser() {
         <h3 id="settings-guest" class="settings-dialog__title">Гостевой экран</h3>
         <SyncSettings />
         <WeatherSettings />
+        <PlaybackSettings
+          v-if="visible && (rooms.enabled ? rooms.session?.role === 'admin' && rooms.session.owner : device.role === 'admin')"
+          :key="rooms.session?.room ?? device.householdId ?? 'local'"
+        />
       </section>
       <RoomDevices v-if="rooms.enabled && visible" />
       <section v-if="device.householdId" aria-labelledby="settings-user">

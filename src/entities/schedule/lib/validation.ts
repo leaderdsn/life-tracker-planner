@@ -56,6 +56,7 @@ export function normalizeEvent(e: ScheduleEvent): ScheduleEvent {
     title,
     category: e.category,
   }
+  if (e.day && !e.date && typeof e.seriesId === 'string') out.seriesId = e.seriesId
   if (e.day) out.day = e.day
   if (e.date) out.date = e.date
   if (e.day && !e.date && Array.isArray(e.excludedDates)) {

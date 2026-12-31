@@ -129,6 +129,7 @@ export class FirebaseTransport implements SyncTransport {
       watch(`${this.base}/profiles`, (v) =>
         this.profilesEmitter.emit(
           decodeMap(v, (r): ParticipantProfile => ({
+            ...(r.dismissEffect === 'shatter' || r.dismissEffect === 'deflate' ? { dismissEffect: r.dismissEffect } : {}),
             ...(typeof r.avatar === 'string' ? { avatar: r.avatar } : {}),
             ...(ALARM_SOUNDS.find((s) => s === r.alarmSound) ? { alarmSound: r.alarmSound as AlarmSound } : {}),
           })),
@@ -215,17 +216,22 @@ export class FirebaseTransport implements SyncTransport {
     await update(ref(db, `${base}/schedule/entries`), JSON.parse(JSON.stringify(Object.fromEntries(entries))))
   }
 
-  async deleteOwnEvent(eventId: string, dates?: string[]): Promise<void> {
-    const entry = `schedule/entries/${encodeKey(eventId)}`
-    if (!dates) return this.write(entry, null)
-    if (!dates.length) return
+  async deleteOwnEvents(eventIds: string[], dates?: string[]): Promise<void> {
+    const changes: Record<string, true | null> = {}
+    for (const id of eventIds) {
+      const key = encodeKey(id)
+      if (dates) {
+        for (const date of dates) changes[`${key}/excluded/${encodeKey(date)}`] = true
+      } else changes[key] = null
+    }
+    if (!Object.keys(changes).length) return
     const db = this.db
     if (!db) throw new Error('Нет подключения к комнате')
     const session = this.session
     const base = this.base
     const { ref, update } = await import('firebase/database')
     if (session !== this.session) throw new Error('Подключение к комнате изменилось')
-    await update(ref(db, `${base}/${entry}/excluded`), Object.fromEntries(dates.map((date) => [encodeKey(date), true])))
+    await update(ref(db, `${base}/schedule/entries`), changes)
   }
 
   leaveSharedEvent(eventId: string, participantId: string): Promise<void> {
@@ -236,9 +242,17 @@ export class FirebaseTransport implements SyncTransport {
     return this.write(`ringing/${encodeKey(key)}`, info)
   }
 
-  pushProfile(participantId: string, profile: ParticipantProfile): Promise<void> {
-    // the stamp keeps the node alive when every field was cleared, since empty nodes vanish
-    return this.write(`profiles/${encodeKey(participantId)}`, { ...profile, at: Date.now() })
+  async pushProfile(participantId: string, profile: ParticipantProfile, patch?: ParticipantProfile): Promise<void> {
+    const path = `profiles/${encodeKey(participantId)}`
+    if (!patch) return this.write(path, { ...profile, at: Date.now() })
+    const db = this.db
+    if (!db) throw new Error('Нет подключения к комнате')
+    const session = this.session
+    const base = this.base
+    const { ref, update } = await import('firebase/database')
+    if (session !== this.session) throw new Error('Подключение к комнате изменилось')
+    const fields = Object.fromEntries(Object.entries(patch).map(([field, value]) => [field, value ?? null]))
+    await update(ref(db, `${base}/${path}`), { ...fields, at: Date.now() })
   }
 
   setCompletion(key: string, value: SyncedCompletion | null): Promise<void> {

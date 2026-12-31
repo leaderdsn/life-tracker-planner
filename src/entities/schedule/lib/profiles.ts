@@ -1,6 +1,7 @@
 import type { Participant, ParticipantProfile } from '../model/types'
 
-export const toProfile = ({ avatar, alarmSound }: ParticipantProfile): ParticipantProfile => ({
+export const toProfile = ({ avatar, alarmSound, dismissEffect }: ParticipantProfile): ParticipantProfile => ({
+  ...(dismissEffect ? { dismissEffect } : {}),
   ...(avatar ? { avatar } : {}),
   ...(alarmSound ? { alarmSound } : {}),
 })
@@ -8,6 +9,7 @@ export const toProfile = ({ avatar, alarmSound }: ParticipantProfile): Participa
 /** Profile fields travel separately from the schedule, so they are stripped before it is shared. */
 export function withoutProfile(p: Participant): Participant {
   const rest = { ...p }
+  delete rest.dismissEffect
   delete rest.avatar
   delete rest.alarmSound
   return rest

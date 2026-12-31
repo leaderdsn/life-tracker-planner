@@ -10,15 +10,13 @@ export type IsoDate = string
 /** 'HH:MM', 24h */
 export type Time = string
 
-export type Participant = {
+export type Participant = ParticipantProfile & {
   id: string
   name: string
   color: string
   order: number
   /** SHA-256 of `${householdId ?? "local"}:${id}:${pin}`; null/undefined = no PIN */
   pinHash?: string | null
-  avatar?: string
-  alarmSound?: AlarmSound
   birthDate?: IsoDate
 }
 
@@ -26,6 +24,7 @@ export type Participant = {
 export type ParticipantProfile = {
   /** data URL, 128×128 */
   avatar?: string
+  dismissEffect?: 'shatter' | 'deflate'
   alarmSound?: AlarmSound
 }
 
@@ -33,6 +32,7 @@ export type ParticipantProfile = {
 export type ScheduleEvent = {
   id: string
   participantIds: string[]
+  seriesId?: string
   day?: Weekday
   date?: IsoDate
   /** Calendar dates skipped by this weekly series. */
@@ -185,14 +185,14 @@ export type SyncTransport = {
   pushSchedule(schedule: SharedSchedule, baseline?: SharedSchedule): Promise<void>
   updateEventDetails?(event: ScheduleEvent): Promise<void>
   createOwnEvents?(events: ScheduleEvent[], participantId: string): Promise<void>
-  deleteOwnEvent?(eventId: string, dates?: IsoDate[]): Promise<void>
+  deleteOwnEvents?(eventIds: string[], dates?: IsoDate[]): Promise<void>
   leaveSharedEvent?(eventId: string, participantId: string): Promise<void>
   onSchedule(cb: (schedule: SharedSchedule | null) => void): Unsubscribe
   setRinging(key: AlarmKey, info: RingingInfo | null): Promise<void>
   onRinging(cb: (ringing: Record<AlarmKey, RingingInfo>) => void): Unsubscribe
   ack(key: AlarmKey, by: DeviceRole, credit?: AlarmAck['credit']): Promise<void>
   onAcks(cb: (acks: Record<AlarmKey, AlarmAck>) => void): Unsubscribe
-  pushProfile(participantId: string, profile: ParticipantProfile): Promise<void>
+  pushProfile(participantId: string, profile: ParticipantProfile, patch?: ParticipantProfile): Promise<void>
   onProfiles(cb: (profiles: Record<string, ParticipantProfile>) => void): Unsubscribe
   /** key = `${eventId}|${date}`; null clears */
   setCompletion(key: string, value: SyncedCompletion | null): Promise<void>

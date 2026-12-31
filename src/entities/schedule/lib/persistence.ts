@@ -24,6 +24,7 @@ function parseParticipants(raw: unknown): Participant[] {
       color: typeof p.color === 'string' ? p.color : '#E4D9F5',
       order: typeof p.order === 'number' ? p.order : order,
       ...(typeof p.pinHash === 'string' && p.pinHash ? { pinHash: p.pinHash } : {}),
+      ...(p.dismissEffect === 'shatter' || p.dismissEffect === 'deflate' ? { dismissEffect: p.dismissEffect } : {}),
       ...(typeof p.avatar === 'string' && p.avatar.startsWith('data:image/') ? { avatar: p.avatar } : {}),
       ...(ALARM_SOUNDS.find((x) => x === p.alarmSound) ? { alarmSound: p.alarmSound as AlarmSound } : {}),
       ...(isBirthDate(p.birthDate) ? { birthDate: p.birthDate } : {}),

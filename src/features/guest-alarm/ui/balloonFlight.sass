@@ -1,0 +1,36 @@
+.guest-balloon-flight
+  position: fixed
+  z-index: 9999
+  top: 0
+  left: 0
+  offset-anchor: center
+  offset-rotate: 0deg
+  pointer-events: none
+  user-select: none
+  .guest-balloon-flight__body
+    box-sizing: border-box
+    width: 100%
+    height: 100%
+    display: grid
+    place-content: center
+    padding: 18%
+    overflow: hidden
+    overflow-wrap: anywhere
+    text-align: center
+    font-weight: 700
+    border-radius: 50% 49% 46% 45% / 44% 43% 58% 59%
+    background-color: var(--latex)
+    background-image: radial-gradient(ellipse at 29% 21%, #ffffff73, transparent 17%), radial-gradient(ellipse at 70% 82%, #00000028, transparent 48%), var(--gloss)
+    backdrop-filter: var(--backdrop)
+    box-shadow: inset 1px 2px 3px #ffffff59, inset -3px -6px 12px #00000038, 0 3px 8px #0000001c
+  &::after
+    content: ''
+    position: absolute
+    left: 45%
+    top: 98%
+    width: 11%
+    height: 12%
+    background-color: var(--latex)
+    backdrop-filter: var(--backdrop)
+    box-shadow: inset 2px 0 3px #ffffff50, inset -3px 0 4px #00000045
+    clip-path: polygon(32% 0, 68% 0, 60% 32%, 100% 93%, 56% 100%, 0 90%, 40% 32%)

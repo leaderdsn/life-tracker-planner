@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { useDeviceStore, useScheduleStore, verifyPin } from '@/entities/schedule'
 import { GuestExit, PinKeypad } from '@/features/guest-exit'
+import { GuestPlayback, useGuestProgram } from '@/features/guest-playback'
 import { env, registerGuestScreen, ROUTE_NAMES } from '@/shared/config'
 import { AppDialog } from '@/shared/ui'
 import { GuestBoard } from '@/widgets/guest-board'
@@ -12,6 +13,7 @@ import { useGuestSession } from '../model/useGuestSession'
 
 const { started, audioReady, fullscreen, start, enableAudio, toggleFullscreen } = useGuestSession()
 onScopeDispose(registerGuestScreen())
+const { program, roomId } = useGuestProgram()
 const device = useDeviceStore()
 const router = useRouter()
 const store = useScheduleStore()
@@ -138,6 +140,7 @@ watch(muteDialogOpen, (open) => {
         </button>
       </template>
     </GuestBoard>
+    <GuestPlayback v-if="started" :key="roomId()" :program="program" :sound="audioReady && !device.muted" :volume="store.settings.alarmVolume" />
 
     <button v-if="!started" type="button" class="guest-page__start" @click="start">
       <i class="pi pi-play-circle guest-page__start-icon" aria-hidden="true" />

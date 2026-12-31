@@ -90,11 +90,14 @@ describe('participant store restrictions', () => {
     expect(JSON.stringify([store.participants, store.events, store.settings])).toBe(before)
   })
 
-  it('updates only the own profile', () => {
+  it('updates only the own profile', async () => {
     const store = participantStore('a')
-    store.updateOwnProfile('a', { alarmSound: 'bell', avatar: undefined })
+    await store.updateOwnProfile('a', { alarmSound: 'bell', dismissEffect: 'deflate', avatar: undefined })
     expect(store.ownParticipant?.alarmSound).toBe('bell')
     expect(store.ownParticipant?.avatar).toBeUndefined()
+    expect(store.ownParticipant?.dismissEffect).toBe('deflate')
+    await store.updateOwnProfile('a', { dismissEffect: undefined })
+    expect(store.ownParticipant?.dismissEffect).toBeUndefined()
     expect(() => store.updateOwnProfile('b', { alarmSound: 'beep' })).toThrow()
   })
 
@@ -147,7 +150,7 @@ describe('profile and completion sync between devices', () => {
     const target = store.participants[0]?.id as string
     await vi.waitFor(() => expect(sync.status).toBe('online'))
 
-    await other.pushProfile(target, { avatar: 'data:image/webp;base64,BBBB', alarmSound: 'bell' })
+    await other.pushProfile(target, { avatar: 'data:image/webp;base64,BBBB', alarmSound: 'bell', dismissEffect: 'shatter' })
     await vi.waitFor(() => expect(store.participantById(target)?.alarmSound).toBe('bell'))
 
     const pushed = vi.fn()
@@ -155,7 +158,8 @@ describe('profile and completion sync between devices', () => {
     store.updateSettings({ sound: false })
     await vi.waitFor(() => expect(pushed.mock.lastCall?.[0]?.settings.sound).toBe(false), { timeout: 3000 })
     const shared = pushed.mock.lastCall?.[0]
-    expect(shared.participants.every((p: Participant) => !p.avatar && !p.alarmSound)).toBe(true)
+    expect(shared.participants.every((p: Participant) => !p.avatar && !p.alarmSound && !p.dismissEffect)).toBe(true)
+    expect(store.participantById(target)?.dismissEffect).toBe('shatter')
     expect(store.participantById(target)?.avatar).toBe('data:image/webp;base64,BBBB')
   })
 
@@ -168,7 +172,7 @@ describe('profile and completion sync between devices', () => {
     other.onCompletions(marks)
     const ev = store.events[0] as ScheduleEvent
 
-    store.updateProfile('misha', { alarmSound: 'beep' })
+    await store.updateProfile('misha', { alarmSound: 'beep' })
     await vi.waitFor(() => expect(profiles).toHaveBeenLastCalledWith({ misha: { alarmSound: 'beep' } }))
 
     store.toggleCompletion(ev.id, DATE)

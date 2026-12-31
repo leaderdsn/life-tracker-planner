@@ -32,6 +32,11 @@ const editable = computed(() => creating.value ? (store.isAdmin || store.canMana
 const deletable = computed(() => !!event.value && (store.isAdmin || store.canDeleteOwnEvent(event.value)))
 const canLeave = computed(() => store.canLeaveSharedEvent(event.value))
 const recurring = computed(() => Boolean(event.value?.day && !event.value.date))
+const seriesDays = computed(() => {
+  if (!store.isAdmin || !event.value?.day) return undefined
+  const days = new Set(store.weeklySeries(event.value).map((member) => member.day))
+  return WEEKDAYS.filter((day) => days.has(day))
+})
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
 const dateLabel = computed(() => props.occurrenceDate ? dateFormat.format(parseIsoDate(props.occurrenceDate)) : '')
 const disabledDays = computed(() => {
@@ -64,7 +69,8 @@ async function save(events: NewEvent[]) {
         remindBefore: undefined,
         ...first,
       }
-      if (store.isAdmin) store.updateEvent(event.value.id, patch)
+      if (seriesDays.value) store.replaceWeeklySeries(event.value.id, events)
+      else if (store.isAdmin) store.updateEvent(event.value.id, patch)
       else await store.editAssignedEvent(event.value.id, patch)
     } else if (store.isAdmin) store.addEvents(events)
     else await store.addOwnEvents(events)
@@ -85,7 +91,7 @@ async function remove(dates?: string[]) {
   try {
     if (store.isAdmin) {
       if (dates && !store.removeEventOccurrences(item.id, dates)) throw new Error('На одну из выбранных дат занятия уже нет.')
-      if (!dates) store.removeEvent(item.id)
+      if (!dates) store.removeEvent(item.id, 'series')
       const when = dates?.length === 1 && dates[0] ? ` на ${dateFormat.format(parseIsoDate(dates[0]))}` : ''
       undoToast.show(`«${item.title}» удалено${when}${dates && dates.length > 1 ? ` · дат: ${dates.length}` : ''}`)
     } else await store.deleteOwnEvent(item.id, dates)
@@ -146,6 +152,7 @@ function confirmEvent() {
         :participant-ids="owners"
         :choose-participants="store.isAdmin"
         :initial="event"
+        :series-days="seriesDays"
         :lock-visibility="!store.isAdmin"
         :submit-label="creating ? 'Добавить' : 'Сохранить'"
         @submit="save"

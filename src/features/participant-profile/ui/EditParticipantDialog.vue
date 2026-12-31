@@ -10,6 +10,7 @@ import { isBirthDate, parseIsoDate, toIsoDate } from '@/shared/lib'
 import AvatarPicker from './AvatarPicker.vue'
 import ParticipantAccess from './ParticipantAccess.vue'
 import ParticipantPermissions from './ParticipantPermissions.vue'
+import DismissEffectPicker from './DismissEffectPicker.vue'
 import SoundPicker from './SoundPicker.vue'
 
 const props = defineProps<{
@@ -133,6 +134,7 @@ function removePin() {
           :model-value="participant.alarmSound"
           @update:model-value="store.updateOwnProfile(participant.id, { alarmSound: $event })"
         />
+        <DismissEffectPicker :participant="participant" />
       </section>
 
       <template v-if="rooms.enabled && visible">

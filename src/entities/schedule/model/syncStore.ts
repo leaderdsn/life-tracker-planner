@@ -179,9 +179,9 @@ export const useSyncStore = defineStore('sync', () => {
     await transport.createOwnEvents(events, participantId)
   }
 
-  async function deleteOwnEvent(eventId: string, dates?: string[]) {
-    if (!transport?.deleteOwnEvent) throw new Error('Нет подключения к комнате')
-    await transport.deleteOwnEvent(eventId, dates)
+  async function deleteOwnEvents(eventIds: string[], dates?: string[]) {
+    if (!transport?.deleteOwnEvents) throw new Error('Нет подключения к комнате')
+    await transport.deleteOwnEvents(eventIds, dates)
   }
 
   async function leaveSharedEvent(eventId: string, participantId: string) {
@@ -194,10 +194,18 @@ export const useSyncStore = defineStore('sync', () => {
     await transport.updateEventDetails(event)
   }
 
-  function pushProfile(participantId: string, profile: ParticipantProfile) {
-    if (!transport) return
-    remoteProfiles.value = { ...remoteProfiles.value, [participantId]: profile }
-    return transport.pushProfile(participantId, profile).catch(() => undefined)
+  async function pushProfile(participantId: string, profile: ParticipantProfile, patch?: ParticipantProfile) {
+    if (!transport) return env.firebase ? 'Нет подключения к комнате' : true
+    try {
+      await transport.pushProfile(participantId, profile, patch)
+      return true
+    } catch (reason) {
+      const code = (reason as { code?: string } | null)?.code
+      if (code === 'PERMISSION_DENIED' || code === 'permission-denied') {
+        return 'Firebase отказал в записи (PERMISSION_DENIED). Проверьте права на профиль и опубликованные правила базы.'
+      }
+      return reason instanceof Error ? reason.message : 'Ошибка записи профиля'
+    }
   }
 
   function setCompletion(key: string, value: SyncedCompletion | null) {
@@ -258,7 +266,7 @@ export const useSyncStore = defineStore('sync', () => {
     pushSchedule,
     prepareSchedule,
     createOwnEvents,
-    deleteOwnEvent,
+    deleteOwnEvents,
     leaveSharedEvent,
     updateEventDetails,
     pushProfile,

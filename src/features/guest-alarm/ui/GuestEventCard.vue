@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import { chipBackground, EventCategoryIcon, initialOf } from '@/entities/schedule'
 import { readableInkForAll } from '@/shared/lib'
 import type { EventCategory, EventStatus, Participant } from '@/entities/schedule'
+
+import { releaseBalloon } from './releaseBalloon'
 
 const props = defineProps<{
   title: string
@@ -13,6 +15,7 @@ const props = defineProps<{
   description?: string
   participants: Participant[]
   status: EventStatus
+  effect?: Participant['dismissEffect']
   seen?: boolean
   ringing?: boolean
   showWho?: boolean
@@ -36,8 +39,19 @@ const tag = computed(() => {
   return ''
 })
 
-function onClick() {
-  if (props.ringing) emit('dismiss')
+const clicked = ref(false)
+watch(() => props.ringing, (ringing) => { if (ringing) clicked.value = false })
+const flying = ref(false)
+let cancelFlight: (() => void) | undefined
+onScopeDispose(() => cancelFlight?.())
+function onClick(event: MouseEvent) {
+  if (!props.ringing || clicked.value) return
+  if (props.effect === 'deflate' && event.currentTarget instanceof HTMLElement) {
+    cancelFlight = releaseBalloon(event.currentTarget, props.title, () => { flying.value = false })
+    flying.value = !!cancelFlight
+  }
+  clicked.value = true
+  emit('dismiss')
 }
 </script>
 
@@ -47,15 +61,32 @@ function onClick() {
     class="guest-card"
     :class="{
       'is-ringing': ringing,
+      'is-reacting': clicked && effect,
+      'is-flying': flying,
       'is-seen': seen && !ringing,
       'is-current': status === 'current',
       'is-next': status === 'next',
       'is-past': status === 'past',
     }"
+    :data-effect="effect"
     :type="ringing ? 'button' : undefined"
     :aria-live="ringing ? 'assertive' : undefined"
     @click="onClick"
   >
+    <svg v-if="effect === 'shatter' && (seen || clicked)" class="guest-card__fracture" viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".58" stroke-width=".8" stroke-linejoin="round">
+        <path d="M170 32 141 24 126 12 62 0H182L177 14Z" />
+        <path d="M170 32 177 14 182 0H240V11L203 17 194 24Z" />
+        <path d="M170 32 194 24 203 17 240 11V65L210 49 201 46Z" />
+        <path d="M170 32 201 46 210 49 240 65V80H188L183 55Z" />
+        <path d="M170 32 183 55 188 80H100L125 62 130 54Z" />
+        <path d="M170 32 130 54 125 62 100 80H0V65L68 55 81 47Z" />
+      </g>
+    </svg>
+    <svg v-if="effect === 'deflate' && (seen || clicked)" class="guest-card__latex" viewBox="0 0 300 88" preserveAspectRatio="none" aria-hidden="true">
+      <path class="guest-card__skin" d="M5 45C1 25 21 7 52 10Q83 14 112 8T189 9Q219 6 246 19T276 46L288 48L297 39L296 62L286 56L274 54Q257 62 242 64Q220 82 182 74Q162 70 132 77T73 74C43 66 13 83 5 45Z" />
+      <path class="guest-card__fold" d="M12 48Q24 62 61 57T118 63M139 71Q178 57 202 63T251 56M202 17Q236 21 257 44L277 50M263 59L278 51L290 53" />
+    </svg>
     <span v-if="ringing" class="guest-card__pulse" aria-hidden="true" />
     <span class="guest-card__row">
       <span class="guest-card__time">{{ time }}</span>
