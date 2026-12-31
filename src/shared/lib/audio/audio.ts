@@ -1,3 +1,5 @@
+import type { DismissEffect } from '../dismissEffects'
+
 export type AlarmSoundName =
   | 'chime'
   | 'bell'
@@ -40,7 +42,7 @@ export type AlarmSoundName =
   | 'tripleburst'
   | 'rise'
 
-export type PlaybackSound = AlarmSoundName | 'birthday' | 'shatter' | 'deflate'
+export type PlaybackSound = AlarmSoundName | 'birthday' | DismissEffect
 
 export type Note = {
   freq: number
@@ -227,6 +229,20 @@ function birthdayNotes(): Note[] {
 }
 
 function notesFor(sound: PlaybackSound): Note[] {
+  if (sound === 'stamp') return struck(124, 0.14, 0.12, 0.38, 2.1)
+  if (sound === 'bubble') return [{ freq: 820, to: 155, at: 0.53, length: 0.09, gain: 0.26 }]
+  if (sound === 'shot') return [
+    { freq: 1500, to: 120, at: 0, length: 0.055, type: 'sawtooth', attack: 0.001, gain: 0.19 },
+    { freq: 165, to: 55, at: 0.015, length: 0.14, gain: 0.32 },
+  ]
+  if (sound === 'plane' || sound === 'leaf' || sound === 'ticket') {
+    const beats = sound === 'plane' ? [0, .04, .18, .24, .45, .49] :
+      sound === 'leaf' ? [.04, .12, .43, .49, .85, .96, 1.22] : [.14, .17, .20, .23, .27, .32]
+    return beats.map((at, i) => ({
+      at, freq: 1460 + (i % 3) * 295, to: 480 + (i % 2) * 210,
+      length: sound === 'leaf' ? .12 : .055, type: 'sawtooth', gain: sound === 'ticket' ? .068 : .038,
+    }))
+  }
   if (sound === 'shatter') {
     // An initial crack followed by irregular, increasingly quiet shard impacts.
     return [

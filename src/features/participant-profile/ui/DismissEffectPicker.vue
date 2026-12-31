@@ -2,6 +2,7 @@
 import { ref, useId, watch } from 'vue'
 
 import { useScheduleStore } from '@/entities/schedule'
+import { dismissEffectLabels } from '@/shared/lib'
 import type { Participant } from '@/entities/schedule'
 
 type Option = NonNullable<Participant['dismissEffect']> | 'standard'
@@ -11,8 +12,7 @@ const store = useScheduleStore()
 const id = useId()
 const options = [
   { label: 'Стандартный', value: 'standard' },
-  { label: 'Разбитое стекло', value: 'shatter' },
-  { label: 'Сдувающийся шарик', value: 'deflate' },
+  ...Object.entries(dismissEffectLabels).map(([value, label]) => ({ value: value as keyof typeof dismissEffectLabels, label })),
 ] as const
 const pending = ref<Option>()
 const error = ref('')

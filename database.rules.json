@@ -173,7 +173,7 @@
               ".write": "auth != null && !root.child('roomArchives/'+$room).exists() && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/status').val() === 'approved' && root.child('rooms/'+$room+'/requests/'+auth.uid+'/accountId').val() === root.child('rooms/'+$room+'/accounts/'+root.child('rooms/'+$room+'/requests/'+auth.uid+'/login').val()+'/directory/id').val() && root.child('rooms/'+$room+'/requests/'+auth.uid+'/participantKey').val() === $participant && root.child('rooms/'+$room+'/data/schedule/roster/'+$participant).exists()",
               "at": { ".validate": "newData.isNumber()" },
               "avatar": { ".validate": "newData.isString() && newData.val().length <= 220000" },
-              "dismissEffect": { ".validate": "newData.val() === 'shatter' || newData.val() === 'deflate'" },
+              "dismissEffect": { ".validate": "newData.isString() && newData.val().matches(/^(shatter|deflate|plane|stamp|bubble|leaf|ticket|shot)$/)" },
               "alarmSound": { ".validate": "newData.isString() && newData.val().length <= 32" },
               "$other": { ".validate": false }
             }

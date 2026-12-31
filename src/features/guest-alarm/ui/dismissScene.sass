@@ -1,0 +1,58 @@
+@keyframes dismiss-title-fold
+  to
+    opacity: 0
+
+@keyframes dismiss-bubble-glint
+  from
+    transform: translateX(-55%)
+  to
+    transform: translateX(55%)
+
+.dismiss-scene
+  position: fixed
+  pointer-events: none
+  z-index: 9999
+  box-sizing: border-box
+  color: var(--ink)
+  background-color: var(--skin)
+  box-shadow: inset 0 0 0 1px currentColor
+  &__title
+    display: grid
+    place-items: center
+    height: 100%
+    padding-inline: 8%
+    overflow: hidden
+    font-weight: 700
+    animation: dismiss-title-fold .35s ease-in both
+  &--plane
+    background-image: conic-gradient(from 254deg at 100% 45%, #0003 0deg 5deg, #fff8 6deg 9deg, transparent 10deg)
+  &--leaf
+    background-image: linear-gradient(18deg, transparent 48%, currentColor 50%, transparent 52%), repeating-linear-gradient(45deg, transparent 0 13%, #ffffff38 14%, transparent 15%)
+  &--bubble
+    overflow: hidden
+    &::before
+      content: ''
+      position: absolute
+      inset: -35%
+      background: linear-gradient(115deg, transparent 40%, #ffffff80 50%, transparent 58%)
+      animation: dismiss-bubble-glint .55s linear both
+    background-image: radial-gradient(ellipse at 32% 20%, #fffc, transparent 12%), linear-gradient(135deg,#efa9ff75,#5fcfff45,#b8ffd382,#f9c9ff80)
+    border: 2px solid #e6deff
+  &--stamp
+    width: auto !important
+    height: auto !important
+    margin: .4em
+    padding: .18em .55em
+    border: 3px double currentColor
+    border-radius: .25em
+    font-weight: 900
+    letter-spacing: .12em
+  &--ticket
+    clip-path: polygon(85% 0,100% 0,100% 100%,85% 100%,83% 90%,85% 80%,83% 70%,85% 60%,83% 50%,85% 40%,83% 30%,85% 20%,83% 10%)
+    transform-origin: 85% 10%
+    background-image: repeating-linear-gradient(90deg, transparent 0 4px, #8885 5px 6px)
+  &--shot
+    width: 44px !important
+    height: 44px !important
+    background: radial-gradient(circle,#fff 8%,#ffd978 27%,#f89043 60%,transparent 73%)
+    clip-path: polygon(50% 0,58% 35%,86% 9%,69% 42%,100% 48%,67% 56%,92% 87%,56% 68%,47% 100%,42% 65%,8% 87%,32% 55%,0 44%,35% 40%,16% 9%,44% 34%)

@@ -20,9 +20,9 @@ function setup() {
 }
 
 describe('DismissEffectPicker', () => {
-  it('selects and saves all three choices through the visible controls', async () => {
+  it('selects and saves all choices through the visible controls', async () => {
     const { wrapper, store, id } = setup()
-    for (const effect of ['shatter', 'deflate', 'standard']) {
+    for (const effect of ['shatter', 'deflate', 'plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot', 'standard']) {
       const radio = wrapper.get<HTMLInputElement>(`input[value="${effect}"]`)
       await radio.setValue()
       await flushPromises()

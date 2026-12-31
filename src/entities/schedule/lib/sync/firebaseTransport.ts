@@ -1,4 +1,4 @@
-import { databaseKey as encodeKey } from '@/shared/lib'
+import { databaseKey as encodeKey, isDismissEffect } from '@/shared/lib'
 
 import { ALARM_SOUNDS } from '../../config'
 
@@ -129,7 +129,7 @@ export class FirebaseTransport implements SyncTransport {
       watch(`${this.base}/profiles`, (v) =>
         this.profilesEmitter.emit(
           decodeMap(v, (r): ParticipantProfile => ({
-            ...(r.dismissEffect === 'shatter' || r.dismissEffect === 'deflate' ? { dismissEffect: r.dismissEffect } : {}),
+            ...(isDismissEffect(r.dismissEffect) ? { dismissEffect: r.dismissEffect } : {}),
             ...(typeof r.avatar === 'string' ? { avatar: r.avatar } : {}),
             ...(ALARM_SOUNDS.find((s) => s === r.alarmSound) ? { alarmSound: r.alarmSound as AlarmSound } : {}),
           })),

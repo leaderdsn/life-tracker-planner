@@ -1,4 +1,4 @@
-import type { AlarmSoundName } from '@/shared/lib'
+import type { AlarmSoundName, DismissEffect } from '@/shared/lib'
 
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
@@ -24,7 +24,7 @@ export type Participant = ParticipantProfile & {
 export type ParticipantProfile = {
   /** data URL, 128×128 */
   avatar?: string
-  dismissEffect?: 'shatter' | 'deflate'
+  dismissEffect?: DismissEffect
   alarmSound?: AlarmSound
 }
 

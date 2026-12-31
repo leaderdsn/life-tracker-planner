@@ -241,6 +241,53 @@
   backdrop-filter: none
   .guest-card__row
     padding: 1em 10% 1.15em 6%
+.guest-card__stamp
+  display: inline-block
+  padding: .18em .35em
+  border: 3px double currentColor
+  border-radius: .2em
+  font-family: inherit
+  font-size: .55em
+  font-weight: 800
+  text-transform: uppercase
+  transform: rotate(-8deg)
+
+.guest-card__leaf, .guest-card__hole
+  display: inline-block
+  width: 1.1em
+  height: .65em
+
+.guest-card__leaf
+  border-radius: 0 90%
+  background: linear-gradient(27deg, transparent 46%, var(--app-card) 50%, transparent 54%), currentColor
+  transform: rotate(-12deg)
+
+.guest-card__hole
+  width: .85em
+  height: .85em
+  background: radial-gradient(circle, #221d21 28%, #645a5b 39%, currentColor 50%, transparent 73%)
+  clip-path: polygon(50% 0,62% 20%,87% 9%,82% 35%,100% 51%,79% 63%,88% 90%,60% 83%,44% 100%,32% 80%,7% 86%,18% 60%,0 41%,26% 32%,21% 9%,42% 23%)
+
+.guest-card[data-effect=bubble].is-seen .guest-card__seen
+  border-radius: 50%
+  padding: .15em
+  border: 2px solid #90cfe8
+  box-shadow: inset 1px 1px #dcaef1, 1px 1px #a5e0bb
+  display: inline-flex
+
+.guest-card[data-effect=plane].is-seen::after
+  content: ''
+  position: absolute
+  top: 0
+  right: 0
+  width: 1.05em
+  height: 1.05em
+  background: linear-gradient(45deg, var(--app-card-muted) 46%, transparent 50%)
+
+.guest-card[data-effect=ticket].is-seen
+  border-inline-end: .3em dotted var(--app-card-muted)
+  mask: radial-gradient(circle at right center, transparent 3px, black 3.5px) right top / 100% 9px repeat-y
+
 .guest-card.is-flying
   visibility: hidden
 

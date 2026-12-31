@@ -345,6 +345,9 @@ test('only the invited verified email can administer the room; only the owner ca
   await db(profile, owner, 'PATCH', { at: Date.now(), dismissEffect: 'deflate' })
   await db(profile, verified, 'PATCH', { at: Date.now(), dismissEffect: 'shatter' })
   assert.equal((await db(profile, owner)).dismissEffect, 'shatter')
+  for (const dismissEffect of ['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot']) {
+    await db(profile, verified, 'PATCH', { dismissEffect })
+  }
   await db(profile, verified, 'PATCH', { at: Date.now(), dismissEffect: null })
   assert.equal((await db(profile, owner)).dismissEffect, undefined)
   await db(`${room}/data/schedule/version`, verified, 'PUT', 3)

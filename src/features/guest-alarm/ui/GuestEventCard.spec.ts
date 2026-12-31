@@ -43,6 +43,17 @@ describe('GuestEventCard', () => {
     expect(reopened.classes()).not.toContain('is-reacting')
   })
 
+  it.each(['plane', 'stamp', 'bubble', 'leaf', 'ticket', 'shot'] as const)('acknowledges %s once and preserves its seen state', async (effect) => {
+    const card = mountCard({ effect, ringing: true })
+    await card.trigger('click')
+    await card.trigger('click')
+    expect(card.emitted('dismiss')).toHaveLength(1)
+    const seen = mountCard({ effect, seen: true })
+    expect(seen.attributes('data-effect')).toBe(effect)
+    expect(seen.get('.guest-card__seen').text()).toContain('Увидено')
+    expect(seen.classes()).not.toContain('is-reacting')
+  })
+
   it('обычная карточка не отправляет dismiss по нажатию', async () => {
     const wrapper = mountCard({ status: 'current' })
     await wrapper.trigger('click')

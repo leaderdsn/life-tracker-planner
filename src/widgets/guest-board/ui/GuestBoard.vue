@@ -187,7 +187,7 @@ function dismiss(key: string, columnId?: string) {
     const timer = setTimeout(() => {
       finishing.value = finishing.value.filter((item) => item.key !== key)
       finishTimers.delete(timer)
-    }, effect === 'deflate' ? 2700 : 800)
+    }, effect === 'deflate' ? 2700 : effect === 'leaf' || effect === 'plane' ? 1600 : 800)
     finishTimers.add(timer)
   }
   if (effect && props.audioEnabled && store.settings.sound && !device.muted) playOnce(effect, store.settings.alarmVolume)

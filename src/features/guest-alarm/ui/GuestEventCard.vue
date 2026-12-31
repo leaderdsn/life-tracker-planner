@@ -5,6 +5,7 @@ import { chipBackground, EventCategoryIcon, initialOf } from '@/entities/schedul
 import { readableInkForAll } from '@/shared/lib'
 import type { EventCategory, EventStatus, Participant } from '@/entities/schedule'
 
+import { playDismissScene } from './dismissScene'
 import { releaseBalloon } from './releaseBalloon'
 
 const props = defineProps<{
@@ -49,6 +50,9 @@ function onClick(event: MouseEvent) {
   if (props.effect === 'deflate' && event.currentTarget instanceof HTMLElement) {
     cancelFlight = releaseBalloon(event.currentTarget, props.title, () => { flying.value = false })
     flying.value = !!cancelFlight
+  } else if (props.effect && props.effect !== 'shatter' && props.effect !== 'deflate' && event.currentTarget instanceof HTMLElement) {
+    cancelFlight = playDismissScene(event.currentTarget, props.effect, event, () => { flying.value = false })
+    flying.value = !!cancelFlight && ['plane', 'leaf', 'bubble'].includes(props.effect)
   }
   clicked.value = true
   emit('dismiss')
@@ -100,7 +104,10 @@ function onClick(event: MouseEvent) {
       </span>
       <span v-if="showWho && initials" class="guest-card__who" :style="whoStyle" :title="participants.map((p) => p.name).join(', ')" aria-hidden="true">{{ initials }}</span>
       <span v-if="seen && !ringing" class="guest-card__seen">
-        <i class="pi pi-check-circle" aria-hidden="true" />
+        <span v-if="effect === 'stamp'" class="guest-card__stamp" aria-hidden="true">Готово</span>
+        <span v-else-if="effect === 'leaf'" class="guest-card__leaf" aria-hidden="true" />
+        <span v-else-if="effect === 'shot'" class="guest-card__hole" aria-hidden="true" />
+        <i v-else class="pi pi-check-circle" aria-hidden="true" />
         <span class="guest-card__sr">Увидено</span>
       </span>
       <span v-else-if="tag && !ringing" class="guest-card__tag">{{ tag }}</span>
