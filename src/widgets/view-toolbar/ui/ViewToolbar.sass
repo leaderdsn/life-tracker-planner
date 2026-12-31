@@ -45,10 +45,9 @@
     align-items: center
     gap: ds.$space-1
     padding: 3px
-    border: 1px solid var(--app-border)
     border-radius: ds.$radius-full
-    background: var(--app-surface)
     box-shadow: var(--app-shadow-1)
+    +ds.theme-surface
 
     +ds.media(md)
       height: var(--toolbar-control-height)
@@ -96,8 +95,8 @@
       left: 3px
       width: calc((100% - 6px) / 3)
       border-radius: ds.$radius-full
-      background: #ffffff
-      box-shadow: var(--app-card-shadow)
+      background: var(--app-accent)
+      box-shadow: var(--app-shadow-2)
       transition: transform 260ms ds.$ease-out
 
     &[data-view="week"]::before
@@ -120,10 +119,10 @@
         box-shadow: none
 
       &.p-togglebutton-checked
-        color: #172b4d
+        color: var(--app-accent-contrast)
 
       &:not(.p-disabled):not(.p-togglebutton-checked):hover
-        color: var(--app-on-board)
+        color: var(--app-ink)
 
     .p-togglebutton-content
       display: flex
@@ -152,16 +151,37 @@
       min-width: 0
       max-width: 24rem
       margin-inline: auto
-      border-color: transparent
-      background: rgb(23 43 77 / 90%)
       box-shadow: var(--app-shadow-3)
-      backdrop-filter: blur(16px)
-
-      &::before
-        box-shadow: none
 
       .p-togglebutton
         min-height: 2.75rem
 
+.transparent-panels .view-toolbar
+  :deep(.view-toolbar__switch.p-selectbutton)
+    border-color: transparent
+    background: var(--app-on-board-soft)
+
+    &::before
+      background: #ffffff
+      box-shadow: var(--app-shadow-2)
+
+    .p-togglebutton
+      &.p-togglebutton-checked
+        color: #172b4d
+
+      &:not(.p-disabled):not(.p-togglebutton-checked):hover
+        color: var(--app-on-board)
+
+  @media (max-width: 47.99rem)
+    :deep(.view-toolbar__switch.p-selectbutton)
+      border-color: transparent
+      background: rgb(23 43 77 / 90%)
+      backdrop-filter: blur(16px)
+
+      &::before
+        background: #ffffff
+        box-shadow: none
+
+      .p-togglebutton
         &.p-togglebutton-checked
           color: var(--app-accent-strong)

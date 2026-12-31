@@ -17,15 +17,15 @@
   border-color: var(--app-on-board-soft)
   box-shadow: var(--app-shadow-1), 0 0 .35rem rgb(255 194 117 / 12%)
 
-.ringing-panel
-  +board-panel
-  box-shadow: var(--app-shadow-1), 0 0 0 1px rgb(255 227 186 / 32%), 0 0 1.2rem rgb(255 194 117 / 28%)
-  @media (prefers-reduced-motion: no-preference)
-    animation: board-panel-glow 3s ease-in-out infinite
-
 :root.transparent-panels
   --access-badge-background: rgb(255 255 255 / 14%)
   --access-badge-ink: #fff
+
+  .ringing-panel
+    +board-panel
+    box-shadow: var(--app-shadow-1), 0 0 0 1px rgb(255 227 186 / 32%), 0 0 1.2rem rgb(255 194 117 / 28%)
+    @media (prefers-reduced-motion: no-preference)
+      animation: board-panel-glow 3s ease-in-out infinite
 
   .view-toolbar__nav
     +board-panel
@@ -396,9 +396,10 @@
     display: inline-flex
     gap: 2px
     padding: 3px
-    border: 1px solid transparent
+    border: 1px solid var(--dialog-border, var(--app-border))
     border-radius: ds.$radius-full
-    background: var(--app-on-board-soft)
+    background: var(--dialog-surface-raised, var(--app-surface-raised))
+    color: var(--app-ink)
 
   .p-selectbutton .p-togglebutton
     position: relative
@@ -407,7 +408,7 @@
     border: 0
     border-radius: ds.$radius-full
     background: transparent
-    color: var(--app-on-board)
+    color: var(--app-ink)
     box-shadow: none
     font-weight: 600
     transition: color ds.$transition-fast, background ds.$transition-fast
@@ -416,16 +417,16 @@
       display: none
 
     &:not(.p-disabled):not(.p-togglebutton-checked):hover
-      background: var(--app-on-board-hover)
-      color: var(--app-on-board)
+      background: var(--dialog-surface-muted, var(--app-surface-muted))
+      color: var(--app-ink)
 
     &.p-togglebutton-checked
-      background: #ffffff
-      color: #172b4d
-      box-shadow: var(--app-shadow-2)
+      background: var(--app-accent)
+      color: var(--app-accent-contrast)
+      box-shadow: var(--app-shadow-1)
 
     &:focus-visible
-      outline: 2px solid #ffffff
+      outline: 2px solid var(--app-accent)
       outline-offset: 2px
 
   .p-selectbutton .p-togglebutton-content
@@ -433,3 +434,23 @@
     border-radius: inherit
     background: transparent
     box-shadow: none
+
+  .transparent-panels .p-selectbutton
+    border-color: transparent
+    background: var(--app-on-board-soft)
+    color: var(--app-on-board)
+
+    .p-togglebutton
+      color: var(--app-on-board)
+
+      &:not(.p-disabled):not(.p-togglebutton-checked):hover
+        background: var(--app-on-board-hover)
+        color: var(--app-on-board)
+
+      &.p-togglebutton-checked
+        background: #ffffff
+        color: #172b4d
+        box-shadow: var(--app-shadow-2)
+
+      &:focus-visible
+        outline: 2px solid #ffffff

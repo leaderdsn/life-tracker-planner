@@ -3,5 +3,28 @@
 .legend-button
   flex-shrink: 0
 
+  :deep(.p-button.p-button-secondary)
+    +ds.theme-surface
+
+    .p-button-icon,
+    .p-button-label
+      color: inherit
+
+    &:not(:disabled):hover
+      +ds.theme-surface-hover
+
   +ds.media(xl)
     display: none
+
+.transparent-panels .legend-button
+  :deep(.p-button.p-button-secondary)
+    border-color: var(--app-on-board-soft)
+    border-radius: ds.$radius-full
+    background: var(--app-on-board-soft)
+    color: var(--app-on-board)
+    box-shadow: none
+
+    &:not(:disabled):hover
+      border-color: var(--app-on-board-hover)
+      background: var(--app-on-board-hover)
+      color: var(--app-on-board)

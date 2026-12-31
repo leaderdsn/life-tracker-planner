@@ -24,9 +24,8 @@
     place-items: center
     width: min(3.5rem, 2.4em)
     height: min(3.5rem, 2.4em)
-    border: 1px solid var(--app-border)
+    +ds.theme-surface
     border-radius: ds.$radius-full
-    background: var(--app-surface)
     color: var(--app-ink-muted)
     font-size: 1em
     cursor: pointer
@@ -40,6 +39,68 @@
 
   &__tool
     flex-shrink: 0
+
+  &__tool.p-button.p-button-secondary
+    +ds.theme-surface
+
+    :deep(.p-button-icon),
+    :deep(.p-button-label)
+      color: inherit
+
+    &:not(:disabled):hover
+      +ds.theme-surface-hover
+
+  .transparent-panels &
+    &__fullscreen
+      border-color: var(--app-on-board-soft)
+      background: var(--app-on-board-soft)
+      color: var(--app-on-board)
+      font-size: clamp(.875rem, .85em, 1.35rem)
+      transition: background ds.$transition-fast, border-color ds.$transition-fast, color ds.$transition-fast
+
+      i
+        font-size: 1.15em
+
+      &:hover
+        border-color: var(--app-on-board-hover)
+        background: var(--app-on-board-hover)
+
+    &__tool.p-button
+      height: min(3.5rem, 2.4em)
+      padding: 0 min(1.25rem, 1em)
+      border: 1px solid var(--app-on-board-soft)
+      border-radius: ds.$radius-full
+      background: var(--app-on-board-soft)
+      color: var(--app-on-board)
+      box-shadow: none
+      font-size: clamp(.875rem, .85em, 1.35rem)
+      white-space: nowrap
+      transition: background ds.$transition-fast, border-color ds.$transition-fast, color ds.$transition-fast
+
+      :deep(.p-button-icon),
+      :deep(.p-button-label)
+        color: inherit
+
+      :deep(.p-button-icon)
+        font-size: 1.1em
+
+      &:not(:disabled):hover
+        border-color: var(--app-on-board-hover)
+        background: var(--app-on-board-hover)
+        color: var(--app-on-board)
+
+      &:focus-visible
+        +ds.focus-ring
+
+      &.is-active
+        border-color: var(--app-accent)
+        background: var(--app-accent)
+        color: var(--app-accent-contrast)
+
+        &:not(:disabled):hover
+          border-color: var(--app-accent-strong)
+          background: var(--app-accent-strong)
+          color: var(--app-accent-contrast)
 
   &__start
     position: fixed
@@ -76,12 +137,12 @@
     color: var(--app-ink-muted)
     font-size: clamp(1.125rem, 2.6vmin, 2rem)
 
-  &__mute-dialog
+  &__pin-dialog
     display: flex
     flex-direction: column
     gap: ds.$space-4
 
-  &__mute-hint
+  &__pin-hint
     margin: 0
     color: var(--app-ink-muted)
     font-size: ds.$font-size-sm
@@ -100,3 +161,7 @@
 
     :deep(.p-button-icon)
       margin: 0
+
+  .transparent-panels .guest-page__tool.p-button
+    width: min(3.5rem, 2.4em)
+    padding: 0

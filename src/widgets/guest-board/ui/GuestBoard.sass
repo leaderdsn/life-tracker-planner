@@ -80,7 +80,7 @@
     min-width: 2.2em
     min-height: 2.2em
     border-radius: ds.$radius-full
-    background: rgb(255 255 255 / 85%)
+    +ds.theme-surface
 
   &__offline
     display: inline-flex
@@ -121,10 +121,10 @@
     gap: .25rem
     padding-inline: .25rem
     border-radius: ds.$radius-full
-    background: var(--app-surface)
     color: var(--app-ink)
     font-size: .85em
     font-variant-numeric: tabular-nums
+    +ds.theme-surface
 
   &__columns
     display: grid
@@ -148,3 +148,16 @@
   @container guest-top (max-width: 70em)
     &__tools
       gap: 0.4em
+
+  .transparent-panels &
+    &__sync
+      border-color: transparent
+      background: rgb(255 255 255 / 85%)
+
+    &__pages
+      border: 1px solid var(--app-on-board-soft)
+      background: var(--app-on-board-soft)
+      color: var(--app-on-board)
+
+      :deep(button)
+        color: inherit

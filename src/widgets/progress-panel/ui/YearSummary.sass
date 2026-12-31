@@ -28,15 +28,13 @@
     justify-content: center
     width: 2.5rem
     height: 2.5rem
-    border: 0
-    border-radius: ds.$radius-md
-    background: transparent
-    color: var(--app-on-board)
+    border-radius: ds.$radius-full
     cursor: pointer
-    transition: background ds.$transition-fast
+    transition: background ds.$transition-fast, border-color ds.$transition-fast, color ds.$transition-fast
+    +ds.theme-surface
 
     &:hover
-      background: rgb(255 255 255 / 14%)
+      +ds.theme-surface-hover
 
     &:focus-visible
       +ds.focus-ring
@@ -92,3 +90,12 @@
     margin: 0
     color: var(--app-card-muted)
     font-size: ds.$font-size-sm
+
+  .transparent-panels &
+    &__toggle
+      border: 0
+      background: transparent
+      color: var(--app-on-board)
+
+      &:hover
+        background: rgb(255 255 255 / 14%)

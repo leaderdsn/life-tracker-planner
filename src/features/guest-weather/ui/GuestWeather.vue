@@ -96,7 +96,7 @@ watch(() => settings.places, (places, _, cleanUp) => {
   gap: .45em
   max-width: 100%
   min-width: 0
-  color: var(--app-on-board)
+  color: var(--app-ink)
   font-size: .76em
   overflow-wrap: anywhere
 
@@ -105,9 +105,8 @@ watch(() => settings.places, (places, _, cleanUp) => {
     gap: .15em
     min-width: 0
     padding: .45em .7em
-    border: 1px solid rgb(255 255 255 / 28%)
     border-radius: .8em
-    background: rgb(0 0 0 / 22%)
+    +ds.theme-surface
 
   &__reading, &__details
     display: flex
@@ -120,7 +119,7 @@ watch(() => settings.places, (places, _, cleanUp) => {
     font-variant-numeric: tabular-nums
 
   &__details
-    color: rgb(255 255 255 / 86%)
+    color: var(--app-ink-muted)
 
   &__source
     position: relative
@@ -147,4 +146,14 @@ watch(() => settings.places, (places, _, cleanUp) => {
 
   &__location
     font-weight: 650
+
+  .transparent-panels &
+    color: var(--app-on-board)
+
+    &__place
+      border-color: rgb(255 255 255 / 28%)
+      background: var(--board-panel-item)
+
+    &__details
+      color: rgb(255 255 255 / 86%)
 </style>

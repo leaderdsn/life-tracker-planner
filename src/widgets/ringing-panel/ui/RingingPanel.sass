@@ -10,8 +10,9 @@
 
 .ringing-panel
   padding: ds.$space-4
-  border: 1px solid var(--app-on-board-soft)
   border-radius: ds.$radius-xl
+  box-shadow: var(--app-shadow-2)
+  +ds.theme-surface
 
   &__head
     display: flex
@@ -59,9 +60,9 @@
     justify-content: space-between
     gap: ds.$space-3
     padding: ds.$space-3
-    border: 1px solid var(--app-on-board-soft)
+    border: 1px solid var(--dialog-border, var(--app-border))
     border-radius: ds.$radius-md
-    background: var(--board-panel-item)
+    background: var(--dialog-surface-muted, var(--app-surface-muted))
 
   :deep(.p-button)
     background: var(--app-surface)
@@ -83,3 +84,8 @@
   &__meta
     font-size: ds.$font-size-sm
     overflow-wrap: anywhere
+
+  .transparent-panels &
+    &__item
+      border-color: var(--app-on-board-soft)
+      background: var(--board-panel-item)

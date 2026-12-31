@@ -19,14 +19,26 @@ const router = useRouter()
 const store = useScheduleStore()
 const isAdmin = computed(() => device.role === 'admin')
 const muteLabel = computed(() => (device.muted ? 'Включить звук' : 'Выключить звук'))
-const muteKeypad = useTemplateRef<{ clear: () => void }>('muteKeypad')
-const muteDialogOpen = ref(false)
-const muteError = ref('')
-const muteBusy = ref(false)
-const mutePinHash = computed(() => store.settings.guestPinHash ?? (env.firebase ? null : store.settings.adminPinHash))
-const mutePinHint = computed(() => store.settings.guestPinHash
-  ? 'Введите PIN гостевого экрана, чтобы отключить звук.'
-  : 'Введите PIN администратора, чтобы отключить звук.')
+type PinAction = 'mute' | 'fullscreen'
+const pinKeypad = useTemplateRef<{ clear: () => void }>('pinKeypad')
+const pinAction = ref<PinAction | null>(null)
+const pinError = ref('')
+const pinBusy = ref(false)
+const pinHash = computed(() => store.settings.guestPinHash ?? (env.firebase ? null : store.settings.adminPinHash))
+const pinDialogOpen = computed({
+  get: () => pinAction.value !== null,
+  set: (open) => {
+    if (!open && !pinBusy.value) pinAction.value = null
+  },
+})
+const pinDialogHeader = computed(() => (pinAction.value === 'fullscreen' ? 'Выход из полноэкранного режима' : 'Отключение звука'))
+const pinDialogHint = computed(() => {
+  const goal = pinAction.value === 'fullscreen' ? 'выйти из полноэкранного режима' : 'отключить звук'
+  if (!pinHash.value) return `Чтобы ${goal}, сначала задайте PIN в разделе «Настройки → Гостевой экран».`
+  return store.settings.guestPinHash
+    ? `Введите PIN гостевого экрана, чтобы ${goal}.`
+    : `Введите PIN администратора, чтобы ${goal}.`
+})
 const MOTION_KEY = 'life-tracker:guest-alarm-motion'
 const alarmMotion = ref(false)
 const motionLabel = computed(() => (alarmMotion.value ? 'Отключить анимацию' : 'Включить анимацию'))
@@ -43,36 +55,50 @@ function requestMuteToggle() {
     device.toggleMuted()
     return
   }
-  muteError.value = ''
-  muteDialogOpen.value = true
+  pinError.value = ''
+  pinAction.value = 'mute'
 }
 
-async function submitMutePin(pin: string) {
-  const hash = mutePinHash.value
-  if (!hash || !isAdmin.value || muteBusy.value || !muteDialogOpen.value) return
+function requestFullscreenToggle() {
+  if (!document.fullscreenElement) {
+    void toggleFullscreen()
+    return
+  }
+  pinError.value = ''
+  pinAction.value = 'fullscreen'
+}
+
+async function submitPin(pin: string) {
+  const action = pinAction.value
+  const hash = pinHash.value
+  if (!action || !hash || pinBusy.value || (action === 'mute' && !isAdmin.value)) return
   const household = device.householdId
-  muteBusy.value = true
-  muteError.value = ''
+  pinBusy.value = true
+  pinError.value = ''
   try {
     const verified = await verifyPin(pin, hash)
-    if (!isAdmin.value || device.householdId !== household || mutePinHash.value !== hash || !muteDialogOpen.value) return
+    if (pinAction.value !== action || device.householdId !== household || pinHash.value !== hash) return
     if (verified) {
-      if (!device.muted) device.toggleMuted()
-      muteDialogOpen.value = false
+      pinAction.value = null
+      if (action === 'mute') {
+        if (!device.muted) device.toggleMuted()
+      } else if (document.fullscreenElement) {
+        await toggleFullscreen()
+      }
       return
     }
-    muteError.value = 'Неверный PIN'
-    muteKeypad.value?.clear()
+    pinError.value = 'Неверный PIN'
+    pinKeypad.value?.clear()
   } catch {
-    muteError.value = 'Не удалось проверить PIN. Попробуйте ещё раз.'
-    muteKeypad.value?.clear()
+    pinError.value = 'Не удалось проверить PIN. Попробуйте ещё раз.'
+    pinKeypad.value?.clear()
   } finally {
-    muteBusy.value = false
+    pinBusy.value = false
   }
 }
 
-function closeMuteDialog() {
-  if (!muteBusy.value) muteDialogOpen.value = false
+function closePinDialog() {
+  if (!pinBusy.value) pinAction.value = null
 }
 
 async function leaveParticipantBoard() {
@@ -81,10 +107,10 @@ async function leaveParticipantBoard() {
   await router.replace({ name: ROUTE_NAMES.participant, params: { id: device.participantId } })
 }
 
-watch(muteDialogOpen, (open) => {
-  if (open) return
-  muteError.value = ''
-  muteKeypad.value?.clear()
+watch(pinAction, (action) => {
+  if (action) return
+  pinError.value = ''
+  pinKeypad.value?.clear()
 })
 </script>
 
@@ -92,7 +118,14 @@ watch(muteDialogOpen, (open) => {
   <div class="guest-page">
     <GuestBoard :audio-enabled="audioReady" :class="{ 'guest-board--alarm-motion': alarmMotion }">
       <template #actions>
-        <Button v-if="store.isParticipant" label="К расписанию" icon="pi pi-arrow-left" size="small" @click="leaveParticipantBoard" />
+        <Button
+          v-if="store.isParticipant"
+          class="guest-page__tool"
+          label="К расписанию"
+          icon="pi pi-arrow-left"
+          size="small"
+          @click="leaveParticipantBoard"
+        />
         <GuestExit v-else />
         <Button
           v-if="started && !audioReady"
@@ -108,6 +141,7 @@ watch(muteDialogOpen, (open) => {
         <Button
           v-if="started && audioReady && isAdmin"
           class="guest-page__tool"
+          :class="{ 'is-active': device.muted }"
           :label="muteLabel"
           :icon="device.muted ? 'pi pi-volume-off' : 'pi pi-volume-up'"
           :severity="device.muted ? 'primary' : 'secondary'"
@@ -134,7 +168,7 @@ watch(muteDialogOpen, (open) => {
           type="button"
           class="guest-page__fullscreen"
           :aria-label="fullscreen ? 'Выйти из полноэкранного режима' : 'Во весь экран'"
-          @click="toggleFullscreen"
+          @click="requestFullscreenToggle"
         >
           <i :class="fullscreen ? 'pi pi-window-minimize' : 'pi pi-window-maximize'" aria-hidden="true" />
         </button>
@@ -148,18 +182,17 @@ watch(muteDialogOpen, (open) => {
       <span class="guest-page__start-hint">Включим звук и полноэкранный режим</span>
     </button>
 
-    <AppDialog v-model:visible="muteDialogOpen" header="Отключение звука" :busy="muteBusy">
-      <div class="guest-page__mute-dialog">
-        <p v-if="mutePinHash" class="guest-page__mute-hint">{{ mutePinHint }}</p>
-        <p v-else class="guest-page__mute-hint">Чтобы отключать звук, сначала задайте PIN в разделе «Настройки → Гостевой экран».</p>
+    <AppDialog v-model:visible="pinDialogOpen" :header="pinDialogHeader" :busy="pinBusy">
+      <div class="guest-page__pin-dialog">
+        <p class="guest-page__pin-hint">{{ pinDialogHint }}</p>
         <PinKeypad
-          v-if="mutePinHash"
-          ref="muteKeypad"
+          v-if="pinHash"
+          ref="pinKeypad"
           :keyboard="false"
-          :error="muteError"
-          :busy="muteBusy"
-          @submit="submitMutePin"
-          @cancel="closeMuteDialog"
+          :error="pinError"
+          :busy="pinBusy"
+          @submit="submitPin"
+          @cancel="closePinDialog"
         />
       </div>
     </AppDialog>

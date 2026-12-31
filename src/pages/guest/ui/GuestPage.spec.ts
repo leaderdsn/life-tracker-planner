@@ -14,6 +14,12 @@ vi.mock('@/features/guest-exit', async (importOriginal) => {
   const actual = await importOriginal<typeof GuestExitModule>()
   return { ...actual, GuestExit: { template: '<span />' } }
 })
+const sessionMocks = vi.hoisted(() => ({
+  start: vi.fn(),
+  enableAudio: vi.fn(),
+  toggleFullscreen: vi.fn(),
+}))
+
 vi.mock('../model/useGuestSession', async () => {
   const { ref } = await import('vue')
   return {
@@ -21,9 +27,9 @@ vi.mock('../model/useGuestSession', async () => {
       started: ref(true),
       audioReady: ref(true),
       fullscreen: ref(false),
-      start: vi.fn(),
-      enableAudio: vi.fn(),
-      toggleFullscreen: vi.fn(),
+      start: sessionMocks.start,
+      enableAudio: sessionMocks.enableAudio,
+      toggleFullscreen: sessionMocks.toggleFullscreen,
     }),
   }
 })
@@ -56,7 +62,15 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
+  Reflect.deleteProperty(document, 'fullscreenElement')
 })
+
+function setFullscreen(active: boolean) {
+  Object.defineProperty(document, 'fullscreenElement', {
+    configurable: true,
+    get: () => (active ? document.documentElement : null),
+  })
+}
 
 describe('GuestPage mute toggle', () => {
   it('does not mute when no PIN has been configured', async () => {
@@ -133,5 +147,38 @@ describe('GuestPage mute toggle', () => {
     await flushPromises()
     expect(useDeviceStore().muted).toBe(false)
     expect(wrapper.findAll('.pin-keypad__dot.is-filled')).toHaveLength(0)
+  })
+})
+
+describe('GuestPage fullscreen', () => {
+  it('enters fullscreen without asking for a PIN', async () => {
+    setFullscreen(false)
+    const wrapper = mountGuest()
+    await wrapper.get('.guest-page__fullscreen').trigger('click')
+    expect(sessionMocks.toggleFullscreen).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('.app-dialog-stub').exists()).toBe(false)
+  })
+
+  it('requires the on-screen PIN to leave fullscreen', async () => {
+    useScheduleStore().updateSettings({ guestPinHash: await hashPin('1234') })
+    setFullscreen(true)
+    const wrapper = mountGuest()
+
+    await wrapper.get('.guest-page__fullscreen').trigger('click')
+    expect(sessionMocks.toggleFullscreen).not.toHaveBeenCalled()
+    expect(wrapper.get('.app-dialog-stub').text()).toContain('Введите PIN гостевого экрана')
+
+    await enterPin(wrapper, '1234')
+    await flushPromises()
+    await vi.waitFor(() => expect(sessionMocks.toggleFullscreen).toHaveBeenCalledTimes(1))
+    expect(wrapper.find('.app-dialog-stub').exists()).toBe(false)
+  })
+
+  it('asks to configure a PIN before leaving fullscreen without one', async () => {
+    setFullscreen(true)
+    const wrapper = mountGuest()
+    await wrapper.get('.guest-page__fullscreen').trigger('click')
+    expect(wrapper.get('.app-dialog-stub').text()).toContain('сначала задайте PIN')
+    expect(wrapper.find('.pin-keypad').exists()).toBe(false)
   })
 })

@@ -107,7 +107,6 @@
 
   &__actions
     display: flex
-    color: var(--app-on-board)
     flex-shrink: 0
     align-items: center
     gap: ds.$space-2
@@ -118,8 +117,27 @@
       grid-column: 3
       grid-row: 1
 
-    > :deep(:not(.p-selectbutton))
-      color: var(--app-on-board)
+    :deep(.sync-badge)
+      +ds.theme-surface
+      min-height: 2.25rem
+      padding: 0 ds.$space-3
+      border-radius: ds.$radius-full
+
+    :deep(.sync-badge__retry:hover)
+      background: var(--dialog-surface-muted, var(--app-surface-muted))
+
+    :deep(.p-button.p-button-text.p-button-secondary)
+      +ds.theme-surface
+
+      &:not(:disabled):hover
+        +ds.theme-surface-hover
+
+    :deep(.p-button.p-button-text:not(.p-button-secondary):not(.p-button-plain))
+      color: var(--app-ink)
+
+      &:not(:disabled):hover
+        background: var(--dialog-surface-muted, var(--app-surface-muted))
+        color: var(--app-ink)
 
   &__tabs
     position: relative
@@ -140,23 +158,21 @@
     gap: ds.$space-2
     min-height: 2.5rem
     padding: 0 ds.$space-4 0 ds.$space-3
-    border: 1px solid transparent
     border-radius: ds.$radius-full
-    background: var(--app-on-board-soft)
-    color: var(--app-on-board)
+    color: var(--app-ink)
     font: inherit
     font-size: ds.$font-size-sm
     font-weight: 600
     text-decoration: none
     cursor: pointer
-    transition: background ds.$transition-fast, color ds.$transition-fast, box-shadow ds.$transition-fast, transform ds.$transition-press
+    transition: background ds.$transition-fast, border-color ds.$transition-fast, color ds.$transition-fast, box-shadow ds.$transition-fast, transform ds.$transition-press
+    +ds.theme-surface
 
     &--all
       padding-left: ds.$space-4
 
     &:hover
-      background: var(--app-on-board-hover)
-      color: var(--app-on-board)
+      +ds.theme-surface-hover
 
     &:active
       transform: scale(0.97)
@@ -165,36 +181,31 @@
       +ds.focus-ring
 
     &.is-active
-      border-color: #ffffff
-      background: #ffffff
-      color: #172b4d
+      border-color: var(--app-accent)
+      background: var(--app-accent)
+      color: var(--app-accent-contrast)
       box-shadow: var(--app-shadow-1)
 
     &.is-birthday
       border-color: #ffd166
       box-shadow: 0 0 0 2px rgb(255 209 102 / 24%), 0 0 16px rgb(255 187 92 / 42%)
 
-      &:not(.is-active)
-        background: rgb(255 209 102 / 14%)
-
-        &:hover
-          background: rgb(255 209 102 / 23%)
-
       &.is-active
+        border-color: #ffd166
         background: #fff8e6
         color: #4b2e05
 
     &--add
       padding-inline: ds.$space-3
-      border: 1px dashed rgb(255 255 255 / 70%)
-      color: var(--app-on-board)
+      border: 1px dashed var(--dialog-border-strong, var(--app-border-strong))
+      color: var(--app-ink)
 
       +ds.media(md)
         padding-inline: ds.$space-4 ds.$space-4
 
       &:hover
-        border-color: #ffffff
-        color: var(--app-on-board)
+        border-color: var(--app-accent)
+        color: var(--app-ink)
 
   &__tab-text
     display: grid
@@ -205,11 +216,14 @@
     line-height: 1.15
 
   &__tab-greeting
-    color: #ffe08a
+    color: #a55a00
     font-size: .66rem
     font-weight: 700
     line-height: 1.1
     white-space: nowrap
+
+    :global(.app-dark) &
+      color: #ffd166
 
     .is-active &
       color: #a55a00
@@ -224,3 +238,73 @@
       margin: 0
       overflow: visible
       clip-path: none
+
+  .transparent-panels &
+    &__actions
+      :deep(.sync-badge)
+        min-height: 0
+        padding: 0
+        border-color: transparent
+        border-radius: 0
+        background: transparent
+        color: var(--app-on-board)
+        box-shadow: none
+
+      :deep(.sync-badge__retry:hover)
+        background: var(--app-on-board-soft)
+
+      :deep(.p-button.p-button-text.p-button-secondary),
+      :deep(.p-button.p-button-text:not(.p-button-secondary):not(.p-button-plain))
+        border-color: transparent
+        background: transparent
+        color: var(--app-on-board)
+        box-shadow: none
+
+        &:not(:disabled):hover
+          border-color: transparent
+          background: var(--calendar-accent-hover, var(--app-on-board-hover))
+          color: var(--app-on-board)
+
+        &:not(:disabled):active
+          background: var(--calendar-accent-selected, var(--app-on-board-hover))
+
+    &__tab
+      border-color: transparent
+      background: var(--app-on-board-soft)
+      color: var(--app-on-board)
+
+      &:hover
+        border-color: transparent
+        background: var(--app-on-board-hover)
+        color: var(--app-on-board)
+
+      &.is-active
+        border-color: #ffffff
+        background: #ffffff
+        color: #172b4d
+
+      &.is-birthday
+        border-color: #ffd166
+        box-shadow: 0 0 0 2px rgb(255 209 102 / 24%), 0 0 16px rgb(255 187 92 / 42%)
+
+        &:not(.is-active)
+          background: rgb(255 209 102 / 14%)
+
+          &:hover
+            background: rgb(255 209 102 / 23%)
+
+        &.is-active
+          background: #fff8e6
+          color: #4b2e05
+
+      &--add
+        border: 1px dashed rgb(255 255 255 / 70%)
+        background: transparent
+        color: var(--app-on-board)
+
+        &:hover
+          border-color: #ffffff
+          color: var(--app-on-board)
+
+    &__tab-greeting
+      color: #ffe08a

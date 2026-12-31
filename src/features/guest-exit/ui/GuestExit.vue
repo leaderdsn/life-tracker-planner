@@ -192,15 +192,43 @@ async function submitPin(pin: string) {
 <style lang="sass" scoped>
 .guest-exit-button
   flex-shrink: 0
-  color: var(--app-on-board)
+  border-radius: ds.$radius-full
+  color: var(--app-ink)
   white-space: nowrap
+  +ds.theme-surface
 
   :deep(.p-button-label)
     color: inherit
 
   &:hover
-    background: rgb(255 255 255 / 16%)
-    color: #fff
+    +ds.theme-surface-hover
+
+.transparent-panels .guest-exit-button
+  height: min(3.5rem, 2.4em)
+  padding: 0 min(1.25rem, 1em)
+  border: 1px solid var(--app-on-board-soft)
+  border-radius: ds.$radius-full
+  background: var(--app-on-board-soft)
+  color: var(--app-on-board)
+  box-shadow: none
+  font-size: clamp(.875rem, .85em, 1.35rem)
+  white-space: nowrap
+  transition: background ds.$transition-fast, border-color ds.$transition-fast, color ds.$transition-fast
+
+  :deep(.p-button-icon),
+  :deep(.p-button-label)
+    color: inherit
+
+  :deep(.p-button-icon)
+    font-size: 1.1em
+
+  &:not(:disabled):hover
+    border-color: var(--app-on-board-hover)
+    background: var(--app-on-board-hover)
+    color: var(--app-on-board)
+
+  &:focus-visible
+    +ds.focus-ring
 
 @container guest-top (max-width: 70em)
   .guest-exit-button
@@ -208,9 +236,8 @@ async function submitPin(pin: string) {
     width: 2.4rem
     height: 2.4rem
     padding: 0
-    border: 1px solid var(--app-border)
+    +ds.theme-surface
     border-radius: ds.$radius-full
-    background: var(--app-surface)
     color: var(--app-ink-muted)
 
     :deep(.p-button-label)
@@ -220,8 +247,11 @@ async function submitPin(pin: string) {
       margin: 0
 
     &:hover
-      background: var(--app-surface-muted)
-      color: var(--app-ink)
+      +ds.theme-surface-hover
+
+  .transparent-panels .guest-exit-button
+    width: min(3.5rem, 2.4em)
+    padding: 0
 
 .guest-exit-pin
   display: grid

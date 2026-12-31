@@ -44,14 +44,13 @@
     min-height: var(--toolbar-control-height)
     padding-inline: ds.$space-3
     border-radius: ds.$radius-full
-    background: rgb(0 0 0 / 18%)
-    color: var(--app-on-board)
+    color: var(--app-ink)
     font-weight: 650
     text-decoration: none
+    +ds.theme-surface
 
     &:hover
-      background: rgb(0 0 0 / 28%)
-      color: var(--app-on-board)
+      +ds.theme-surface-hover
 
     &:focus-visible
       +ds.focus-ring
@@ -61,6 +60,47 @@
     flex-wrap: wrap
     align-items: center
     gap: ds.$space-2
+
+  &__personal,
+  &__empty-actions
+    :deep(.p-button-secondary)
+      +ds.theme-surface
+
+      .p-button-icon,
+      .p-button-label
+        color: inherit
+
+      &:not(:disabled):hover
+        +ds.theme-surface-hover
+
+  .transparent-panels &
+    &__guest-link
+      border-color: transparent
+      background: rgb(0 0 0 / 18%)
+      color: var(--app-on-board)
+
+      &:hover
+        border-color: transparent
+        background: rgb(0 0 0 / 28%)
+        color: var(--app-on-board)
+
+    &__personal,
+    &__empty-actions
+      :deep(.p-button-secondary)
+        border-color: var(--app-on-board-soft)
+        border-radius: ds.$radius-full
+        background: var(--app-on-board-soft)
+        box-shadow: none
+        color: var(--app-on-board)
+
+        .p-button-icon,
+        .p-button-label
+          color: inherit
+
+        &:not(:disabled):hover
+          border-color: var(--app-on-board-hover)
+          background: var(--app-on-board-hover)
+          color: var(--app-on-board)
 
 .schedule-page__empty
   display: grid

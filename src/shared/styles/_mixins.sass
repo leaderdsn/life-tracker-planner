@@ -23,6 +23,17 @@
   outline: 2px solid var(--app-accent)
   outline-offset: 2px
 
+// Surface and hover colors for controls on the board, matching AppDialog.
+=theme-surface
+  border: 1px solid var(--dialog-border, var(--app-border))
+  background: var(--dialog-surface-raised, var(--app-surface-raised))
+  color: var(--app-ink)
+
+=theme-surface-hover
+  border-color: var(--dialog-border-strong, var(--app-border-strong))
+  background: var(--dialog-surface-muted, var(--app-surface-muted))
+  color: var(--app-ink)
+
 // Shared surface for schedule cards on the main and guest screens.
 =schedule-card-surface
   background: var(--app-card)
