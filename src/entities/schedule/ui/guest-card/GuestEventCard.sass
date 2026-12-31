@@ -294,14 +294,14 @@
   top: clamp(.5em, var(--impact-y, 50%), calc(100% - .5em))
   translate: -50% -50%
 
-@media (prefers-reduced-motion: no-preference)
-  .guest-card.is-reacting .guest-card__stamp
-    animation: stamp-arrives .46s step-end both
-  @keyframes stamp-arrives
-    from
-      opacity: 0
-    to
-      opacity: 1
+// Reduced motion is handled globally in main.sass, where the guest screen opt-in is honored.
+.guest-card.is-reacting .guest-card__stamp
+  animation: stamp-arrives .46s step-end both
+@keyframes stamp-arrives
+  from
+    opacity: 0
+  to
+    opacity: 1
 
 .guest-card.is-flying
   visibility: hidden
@@ -309,25 +309,24 @@
 .guest-card__row
   position: relative
 
-@media (prefers-reduced-motion: no-preference)
-  .guest-card.is-reacting .guest-card__fracture path
-    transform-box: fill-box
-    transform-origin: center
-    animation: guest-glass-split .62s ease-out both
-    &:nth-child(even)
-      --slide: -5px
-      --turn: -3deg
-  @keyframes guest-glass-split
-    0%
-      opacity: 0
-    14%
-      opacity: 1
-      fill-opacity: .38
-    38%
-      transform: perspective(200px) translate(var(--slide, 5px), 5px) rotateY(18deg) rotate(var(--turn, 3deg))
-      fill-opacity: .28
-    75%
-      transform: translate(1px, -1px) rotate(-1deg)
-      fill-opacity: .12
-    100%
-      transform: none
+.guest-card.is-reacting .guest-card__fracture path
+  transform-box: fill-box
+  transform-origin: center
+  animation: guest-glass-split .62s ease-out both
+  &:nth-child(even)
+    --slide: -5px
+    --turn: -3deg
+@keyframes guest-glass-split
+  0%
+    opacity: 0
+  14%
+    opacity: 1
+    fill-opacity: .38
+  38%
+    transform: perspective(200px) translate(var(--slide, 5px), 5px) rotateY(18deg) rotate(var(--turn, 3deg))
+    fill-opacity: .28
+  75%
+    transform: translate(1px, -1px) rotate(-1deg)
+    fill-opacity: .12
+  100%
+    transform: none

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { playDismissScene } from './dismissScene'
+import { mixColor, playDismissScene } from './dismissScene'
 
 function makeCard() {
   const card = document.createElement('button')
@@ -39,5 +39,22 @@ describe('dismissal scenes', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
     expect(playDismissScene(card, 'shot', new MouseEvent('click'), vi.fn())).toBeUndefined()
     expect(animate).not.toHaveBeenCalled()
+  })
+
+  it('honors the guest motion opt-in when reduced motion is enabled', () => {
+    const { card, animate } = makeCard()
+    const board = document.createElement('div')
+    board.className = 'guest-board--alarm-motion'
+    board.append(card)
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    playDismissScene(card, 'plane', new MouseEvent('click'), vi.fn())
+    expect(animate).toHaveBeenCalledOnce()
+    expect(document.querySelector('.dismiss-scene')?.classList.contains('is-alarm-motion')).toBe(true)
+  })
+
+  it('mixes effect colors without CSS color-mix', () => {
+    expect(mixColor('#ffffff', '#000000', .9)).toBe('rgb(230, 230, 230)')
+    expect(mixColor('rgba(255, 0, 0, 0.5)', 'rgb(0, 0, 255)', .5)).toBe('rgba(85, 0, 170, 0.75)')
+    expect(mixColor('not-a-color', '#000000', .5)).toBeNull()
   })
 })

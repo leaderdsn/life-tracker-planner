@@ -378,8 +378,17 @@
       transform: none
 
   @media (prefers-reduced-motion: reduce)
-    // The guest display can explicitly opt in to motion on these two alarm indicators.
-    :not(:where(.guest-board--alarm-motion .guest-card__bell, .guest-board--alarm-motion .guest-card__pulse)),
+    // The guest display can explicitly opt in to motion for reminders and their dismissal effects.
+    :not(:where(
+      .guest-board--alarm-motion .guest-card__bell,
+      .guest-board--alarm-motion .guest-card__pulse,
+      .guest-board--alarm-motion .guest-card.is-reacting .guest-card__stamp,
+      .guest-board--alarm-motion .guest-card.is-reacting .guest-card__fracture path,
+      .dismiss-scene.is-alarm-motion,
+      .dismiss-scene.is-alarm-motion *,
+      .guest-balloon-flight.is-alarm-motion,
+      .guest-balloon-flight.is-alarm-motion *
+    )),
     *::before,
     *::after
       animation-duration: 0.01ms !important

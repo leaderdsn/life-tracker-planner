@@ -36,16 +36,66 @@ function flightPath(scene: HTMLElement, effect: 'leaf' | 'plane', box: DOMRect) 
   scene.style.setProperty('--route', `path("${path}")`)
 }
 
+type Rgba = { r: number; g: number; b: number; a: number }
+
+function parseColor(value: string): Rgba | null {
+  const text = value.trim()
+  const hex = /^#([0-9a-f]{3,8})$/i.exec(text)
+  if (hex) {
+    const digits = hex[1] as string
+    if (![3, 4, 6, 8].includes(digits.length)) return null
+    const full = digits.length <= 4 ? [...digits].map((digit) => digit + digit).join('') : digits
+    const channel = (offset: number) => Number.parseInt(full.slice(offset, offset + 2), 16)
+    return { r: channel(0), g: channel(2), b: channel(4), a: full.length === 8 ? channel(6) / 255 : 1 }
+  }
+  const rgb = /^rgba?\(\s*([^)]+)\)$/i.exec(text)
+  if (!rgb) return null
+  const [channelsPart, alphaPart] = (rgb[1] as string).split('/')
+  const parts = (channelsPart as string).trim().split(/[\s,]+/)
+  if (parts.length < 3) return null
+  const channel = (part: string) => (part.endsWith('%') ? Number.parseFloat(part) * 2.55 : Number.parseFloat(part))
+  const alphaText = alphaPart ?? parts[3]
+  const alpha = alphaText === undefined ? 1 : alphaText.endsWith('%') ? Number.parseFloat(alphaText) / 100 : Number.parseFloat(alphaText)
+  const [r, g, b] = [channel(parts[0] as string), channel(parts[1] as string), channel(parts[2] as string)]
+  if ([r, g, b, alpha].some((number) => !Number.isFinite(number))) return null
+  return { r, g, b, a: Math.min(1, Math.max(0, alpha)) }
+}
+
+/** sRGB `color-mix(in srgb, first amount, second)`, with an alpha-aware fallback for Chrome 109. */
+export function mixColor(first: string, second: string, amount: number): string | null {
+  const a = parseColor(first)
+  const b = parseColor(second)
+  if (!a || !b) return null
+  const p = Math.min(1, Math.max(0, amount))
+  const q = 1 - p
+  const alpha = a.a * p + b.a * q
+  if (alpha <= 0) return 'rgba(0, 0, 0, 0)'
+  const channel = (x: number, y: number) => Math.round((x * a.a * p + y * b.a * q) / alpha)
+  const [r, g, bl] = [channel(a.r, b.r), channel(a.g, b.g), channel(a.b, b.b)]
+  return alpha < .9995 ? `rgba(${r}, ${g}, ${bl}, ${Number(alpha.toFixed(4))})` : `rgb(${r}, ${g}, ${bl})`
+}
+
 export function playDismissScene(card: HTMLElement, effect: Scene, click: MouseEvent, finished: () => void) {
   const box = card.getBoundingClientRect()
-  if (!box.width || !box.height || !card.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const explicitMotion = !!reducedMotion && card.closest('.guest-board--alarm-motion') !== null
+  if (!box.width || !box.height || !card.animate || (reducedMotion && !explicitMotion)) return
   const scene = document.createElement('div')
   const theme = getComputedStyle(card)
   scene.className = 'dismiss-scene dismiss-scene--' + effect
+  if (explicitMotion) scene.classList.add('is-alarm-motion')
   scene.setAttribute('aria-hidden', 'true')
   scene.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`
-  scene.style.setProperty('--skin', document.documentElement.classList.contains('transparent-panels') ? theme.backgroundColor : theme.getPropertyValue('--app-card'))
+  const skin = document.documentElement.classList.contains('transparent-panels') ? theme.backgroundColor : theme.getPropertyValue('--app-card').trim() || theme.backgroundColor
+  scene.style.setProperty('--skin', skin)
   scene.style.setProperty('--ink', theme.color)
+  // Chrome 109 cannot evaluate color-mix(), including through custom properties.
+  const paper = mixColor(skin, theme.color, .9)
+  const shade = mixColor(skin, theme.color, .68)
+  const blade = mixColor(skin, '#a39642', .42)
+  if (paper) scene.style.setProperty('--paper', paper)
+  if (shade) scene.style.setProperty('--shade', shade)
+  if (blade) scene.style.setProperty('--leaf', blade)
   scene.style.setProperty('--time', dismissDuration[effect] + 'ms')
   // Only developer-authored shapes enter this markup.
   scene.innerHTML = artwork[effect]

@@ -2,7 +2,9 @@ import './balloonFlight.sass'
 
 /** Fly in viewport coordinates so the balloon can leave its scrolling column. */
 export function releaseBalloon(card: HTMLElement, title: string, finished: () => void) {
-  if (typeof card.animate !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const explicitMotion = !!reducedMotion && card.closest('.guest-board--alarm-motion') !== null
+  if (typeof card.animate !== 'function' || (reducedMotion && !explicitMotion)) return
   const rect = card.getBoundingClientRect()
   if (!rect.width || !rect.height) return
   const skin = getComputedStyle(card)
@@ -10,6 +12,7 @@ export function releaseBalloon(card: HTMLElement, title: string, finished: () =>
   const height = width * 1.16
   const balloon = document.createElement('div')
   balloon.className = 'guest-balloon-flight'
+  if (explicitMotion) balloon.classList.add('is-alarm-motion')
   balloon.setAttribute('aria-hidden', 'true')
   const body = document.createElement('div')
   body.className = 'guest-balloon-flight__body'
