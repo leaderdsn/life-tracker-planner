@@ -240,7 +240,7 @@ function notesFor(sound: PlaybackSound): Note[] {
   ]
   if (sound === 'plane' || sound === 'leaf' || sound === 'ticket') {
     const beats = sound === 'plane' ? [.07, .16, .37, .45, .68, .84, 1.05, 1.2] :
-      sound === 'leaf' ? [.04, .24, .49, .85, 1.27, 1.64, 2.1] : [.39, .46, .54, .62, .69, .74, .82, .9, .98]
+      sound === 'leaf' ? [.04, .24, .49, .85, 1.27, 1.64, 2.1] : [.32, .48, .63, .77, .89, .99, 1.07, 1.14, 1.2]
     return beats.map((at, i) => ({
       at, freq: 1460 + (i % 3) * 295, to: 480 + (i % 2) * 210,
       length: sound === 'leaf' ? .42 : .09, noise: 'bandpass', attack: sound === 'leaf' ? .13 : .006, gain: sound === 'ticket' ? .26 : .16,

@@ -122,7 +122,8 @@
     padding-inline: 7%
     border-right: 2px dashed currentColor
     border-radius: .5em 0 0 .5em
-    animation: ticket-pull var(--time) both
+    transform-origin: right bottom
+    animation: ticket-pull var(--time) ease-in-out both
     b
       letter-spacing: .24em
       font-size: .73em
@@ -138,8 +139,8 @@
     align-items: center
     border-left: 1px dashed currentColor
     border-radius: 0 .5em .5em 0
-    transform-origin: 0 95%
-    animation: tear-stub var(--time) both
+    transform-origin: left bottom
+    animation: peel-ticket var(--time) both, release-ticket var(--time) both
     b
       font-size: clamp(7px, 1vw, 13px)
     i
@@ -294,23 +295,31 @@
     filter: blur(2px)
 
 @keyframes ticket-pull
-  0%, 22%, 100%
-    transform: none
-  54%
-    transform: translateX(-3px) rotate(-2deg)
+  0%, 12%, 92%, 100%
+    rotate: 0deg
+  60%
+    rotate: -1.6deg
 
-@keyframes tear-stub
-  0%, 22%
-    transform: none
-  43%
-    transform: rotate(5deg) translateX(1px)
-  56%
-    transform: rotate(12deg) translateX(4px)
-  68%
-    transform: rotate(18deg) translateX(12px)
+// Keep the bottom corner attached as the top edge peels away.
+@keyframes peel-ticket
+  0%, 10%
+    transform: perspective(350px) rotateZ(0deg) rotateY(0deg)
+    animation-timing-function: cubic-bezier(.36, 0, .66, .52)
+  65%
+    transform: perspective(350px) rotateZ(19deg) rotateY(-16deg)
+    animation-timing-function: cubic-bezier(.29, .42, .62, 1)
+  100%
+    transform: perspective(350px) rotateZ(38deg) rotateY(-27deg)
+
+@keyframes release-ticket
+  0%, 64%
+    translate: 0 0
+    animation-timing-function: cubic-bezier(.36, 0, .74, .44)
+  100%
+    translate: 36px 48px
+  0%, 78%
     opacity: 1
   100%
-    transform: translate(43px,39px) rotate(53deg)
     opacity: 0
 
 @keyframes swell-film
