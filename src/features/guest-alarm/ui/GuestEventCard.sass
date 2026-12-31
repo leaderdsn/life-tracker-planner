@@ -217,6 +217,10 @@
   color: var(--app-card-muted)
   overflow: hidden
 
+:root:not(.transparent-panels) .guest-card[data-effect=deflate]
+  --guest-card-surface: var(--app-card)
+  --guest-card-backdrop: none
+
 .guest-card__skin
   fill: var(--guest-card-surface, var(--app-card))
   stroke: var(--guest-card-edge, var(--app-card-muted))
