@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useToast } from 'primevue/usetoast'
-import { watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { forceLongPolling, getDatabase, goOffline, goOnline } from 'firebase/database'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useRoomStore } from '@/entities/room'
@@ -8,7 +9,7 @@ import { useDeviceStore, useScheduleStore, useSyncStore } from '@/entities/sched
 import { useGuestRingingNotifier, useReminderScheduler } from '@/features/notifications'
 import { ArchivedRoom } from '@/features/room-access'
 import { useCalendarAppearance, useThemeStore } from '@/features/toggle-theme'
-import { ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
+import { firebaseApp, ROUTE_NAMES, setGuestScreenLocked } from '@/shared/config'
 import { useIsMobile, UndoToast } from '@/shared/ui'
 
 const REMINDER_TOAST_MS = 10_000
@@ -25,6 +26,30 @@ const isMobile = useIsMobile()
 const rooms = useRoomStore()
 const router = useRouter()
 const route = useRoute()
+const waitingForRoom = computed(() => rooms.enabled && !!rooms.session && !rooms.archive &&
+  (rooms.archiveLoading || !(sync.remoteReceived || (route.name === ROUTE_NAMES.guest && sync.remoteSchedule))))
+const slowConnection = ref(false)
+
+function reconnectRoom() {
+  const db = getDatabase(firebaseApp())
+  forceLongPolling()
+  goOffline(db)
+  goOnline(db)
+  if (!rooms.archiveLoading && !rooms.archive && !sync.remoteReceived) {
+    sync.stop()
+    sync.start(rooms.session?.role === 'admin' ? rooms.session.email : null)
+  }
+}
+
+watch([waitingForRoom, () => rooms.session?.room], ([waiting], _, onCleanup) => {
+  slowConnection.value = false
+  if (!waiting) return
+  const timer = setTimeout(() => {
+    slowConnection.value = true
+    if (sync.status !== 'denied') reconnectRoom()
+  }, 15_000)
+  onCleanup(() => clearTimeout(timer))
+}, { immediate: true })
 
 if (rooms.enabled) {
   watch(() => rooms.canEditAssigned, (allowed) => { device.canEditAssigned = allowed }, { immediate: true, flush: 'sync' })
@@ -66,7 +91,10 @@ useGuestRingingNotifier({ onToast })
   <ArchivedRoom v-if="rooms.archive && rooms.session?.role === 'admin' && rooms.session.owner" />
   <RouterView v-else-if="!rooms.enabled || route.name === ROUTE_NAMES.login || route.name === ROUTE_NAMES.register || (rooms.session && !rooms.archiveLoading && (sync.remoteReceived || (route.name === ROUTE_NAMES.guest && sync.remoteSchedule)))" />
   <main v-else-if="rooms.session" class="room-loading" role="status">
-    <p>{{ ['offline', 'denied'].includes(sync.status) ? 'Не удалось загрузить комнату. Проверьте подключение и доступ.' : 'Загружаем расписание…' }}</p>
+    <p v-if="sync.status === 'denied'">Нет доступа к расписанию. Проверьте права на комнату.</p>
+    <p v-else-if="slowConnection || sync.status === 'offline'">Ждём ответа комнаты. Проверьте подключение к интернету.</p>
+    <p v-else>Загружаем расписание…</p>
+    <Button v-if="slowConnection || ['offline', 'denied'].includes(sync.status)" label="Повторить подключение" @click="reconnectRoom" />
     <Button label="Выйти" severity="secondary" @click="rooms.logout()" />
   </main>
   <Toast position="top-center" />
